@@ -1,0 +1,339 @@
+/* Newsstand, open: a folder whose linen is a bookcase (js/newsstand.js).
+ *
+ * The panel, its clip, the parting and the timing are the folder's own
+ * (css/folder.css, js/folder-view.js); this is only what shows in the gap.
+ * Every piece of wood is SpringBoard's, lifted by ImportIOS6Assets.py, and
+ * every size is iOS 6's own points times --s, the Home screen's scale, read
+ * off the owner's capture. --lt, which folder-view.js sets, is where the
+ * wood starts in the panel: under the notch, or at the top when the notch
+ * points down out of a case opened from the dock.
+ *
+ * What keeps the opening smooth. The folder's clip is redrawn on every
+ * frame of the parting, so what it clips must cost nothing to redraw: the
+ * shelf is a layer of its own, painted once, and the clip only masks it.
+ * The case that scrolls is another layer inside it and moves by transform
+ * alone. Nothing here is a filter, a blur or a shadow the browser must
+ * compute -- every shadow is one of Apple's pictures or a flat shape.
+ */
+
+.folder--newsstand .folder__linen,
+.folder--newsstand .folder__title,
+.folder--newsstand .folder__icons {
+  display: none;
+}
+
+/* The whole panel, notch included. Its own colour is the wood's, which is
+   what fills a notch that points down. */
+.folder__shelf {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #a8743a;
+  will-change: transform;
+  contain: layout paint style;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.folder:not(.folder--newsstand) .folder__shelf { display: none; }
+
+.folder__shelf img {
+  display: block;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------ the case */
+
+/* The window the shelves are seen through: from under the bar to the foot
+   of the panel. */
+.ns-well {
+  position: absolute;
+  top: calc(var(--lt) + 44px * var(--s));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* What scrolls behind it: the wall above the first shelf, then the shelves.
+   Its top edge is the first shelf's; it runs 260pt above that and four
+   shelves below (js/newsstand.js has the same numbers). A finger moves it
+   directly; let go, it returns on UIScrollView's kind of curve -- fast away
+   from the finger, a long settle. */
+.ns-case {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.ns-case.is-returning {
+  transition: transform 520ms cubic-bezier(0.16, 0.84, 0.3, 1);
+}
+
+.is-folder-snap .ns-case { transition: none !important; }
+
+.ns-case > * { position: absolute; }
+
+/* The back wall, NewsstandBGWoodTile: 400x260pt of it, above the first
+   shelf, where a hard pull down brings it into sight. The shelves below are
+   drawn with their own wall in them. */
+.ns-wall {
+  top: calc(-260px * var(--s));
+  left: 0;
+  right: 0;
+  height: calc(261px * var(--s));
+  background: #cfa25e url("../images/newsstand/wall.png") 50% 100% / calc(400px * var(--s)) calc(260px * var(--s)) repeat-x;
+}
+
+/* The apple cut into the wall, SpringBoard's own `applelogo`, 50x60pt: its
+   top 108pt above the first shelf, as the owner's photograph has it. */
+.ns-apple {
+  top: calc(-108px * var(--s));
+  left: calc(50% - 25px * var(--s));
+  width: calc(50px * var(--s));
+  height: calc(60px * var(--s));
+}
+
+/* The case's two sides, 17pt each, darker wood seen edge on, from the top
+   of the wall to the last shelf. */
+.ns-side {
+  top: calc(-260px * var(--s));
+  width: calc(17px * var(--s));
+  height: calc((260px + 4 * 123px) * var(--s));
+}
+
+.ns-side--left { left: 0; }
+.ns-side--right { right: 0; }
+
+/* A shelf: 123pt, the wall behind it and the board itself drawn into three
+   pieces. The ends are 34pt and keep their size; the middle is 252pt on a
+   320pt screen and is drawn out across a wider one. Shelves repeat every
+   123pt (--i counts them). */
+.ns-shelf,
+.ns-cast {
+  left: 0;
+  right: 0;
+  display: flex;
+  top: calc(var(--i) * 123px * var(--s));
+}
+
+.ns-shelf { height: calc(123px * var(--s)); }
+
+.ns-shelf > img,
+.ns-cast > img {
+  flex: none;
+  width: calc(34px * var(--s));
+  height: 100%;
+}
+
+.ns-shelf > .ns-shelf__middle,
+.ns-cast > .ns-cast__middle {
+  flex: 1 1 0;
+  min-width: 0;
+  /* A hair of overlap: two pieces that meet on a fraction of a pixel leave
+     a line of the wall showing between them. */
+  margin: 0 -0.5px;
+}
+
+/* The shadow a board throws on the shelf under it, 46pt: over that shelf,
+   which comes after it in the markup. */
+.ns-cast {
+  z-index: 1;
+  height: calc(46px * var(--s));
+  pointer-events: none;
+}
+
+/* The card: a sheet of white leaning on the wall, its foot on the first
+   board 110pt down the shelf. SpringBoard drew it; there is no file. Its
+   shadow is three flat shapes (js/newsstand.js), not a blur. */
+.ns-card {
+  top: calc(33px * var(--s));
+  left: calc(50% - 58px * var(--s));
+  width: calc(116px * var(--s));
+  height: calc(77px * var(--s));
+  overflow: visible;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 11pt, grey, pressed into the paper: a white copy under each line. */
+.ns-card__type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  font-kerning: none;
+  text-anchor: middle;
+  fill: #7a7a7a;
+}
+
+.ns-card__type--under { fill: #fff; }
+
+.ns-card__rule {
+  fill: none;
+  stroke: #9c9c9c;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+}
+
+.ns-card__rule--under { stroke: #fff; }
+
+/* ------------------------------------------------------------------- the bar */
+
+/* A line of light where the wall meets the bar, between the two sides, and
+   the bar's shadow down whatever is under it, 55pt. Both are the bar's and
+   stay put while the case moves. */
+.ns-wall-light {
+  position: absolute;
+  top: calc(var(--lt) + 44px * var(--s));
+  left: calc(17px * var(--s));
+  right: calc(17px * var(--s));
+  height: calc(1px * var(--s));
+  background: url("../images/newsstand/wall-light.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.ns-bar-shadow {
+  position: absolute;
+  top: calc(var(--lt) + 44px * var(--s));
+  left: 0;
+  right: 0;
+  height: calc(55px * var(--s));
+  background: url("../images/newsstand/bar-shadow.png") 0 0 / 1px 100% repeat-x;
+  pointer-events: none;
+}
+
+/* The bar, NewsstandNavbar: 56pt, of which the top 12 is the wood that
+   shows through the notch. */
+.ns-bar {
+  position: absolute;
+  top: calc(var(--lt) - 12px * var(--s));
+  left: 0;
+  width: 100%;
+  height: calc(56px * var(--s));
+}
+
+/* "Newsstand", 20.5pt bold, burnt into the wood: #733809 with a line of
+   light under it. SVG text, so its baseline lands 29.5pt down the bar on
+   any platform. */
+.ns-title {
+  position: absolute;
+  top: var(--lt);
+  left: 0;
+  width: calc(200px * var(--s));
+  height: calc(44px * var(--s));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ns-title__type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 20.5px;
+  font-weight: 700;
+  font-kerning: none;
+  fill: #733809;
+}
+
+.ns-title__type--under { fill: rgba(255, 236, 190, 0.55); }
+
+/* Store: NewsstandNavButton, 55x30pt, 5pt in from the right and 8pt down
+   the bar. A dead button -- it lights and nothing follows. */
+.ns-store {
+  position: absolute;
+  display: block;
+  top: calc(var(--lt) + 8px * var(--s));
+  right: calc(5px * var(--s));
+  width: calc(55px * var(--s));
+  height: calc(30px * var(--s));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ns-store:focus { outline: none; }
+.ns-store:focus-visible {
+  outline: calc(2px * var(--s)) solid #662f00;
+  outline-offset: calc(1px * var(--s));
+}
+
+/* 5pt caps round a middle drawn out. Translucent, so each face is laid up
+   whole (.is-whole) once it has loaded; the slices show until then. */
+.ns-store__face,
+.ns-store__held {
+  position: absolute;
+  inset: 0;
+  border: 0 solid transparent;
+  border-width: 0 calc(5px * var(--s));
+  border-image: url("../images/newsstand/button.png") 0 10 fill / 0 calc(5px * var(--s)) stretch;
+}
+
+.ns-store__held {
+  border-image-source: url("../images/newsstand/button-pressed.png");
+  opacity: 0;
+}
+
+.ns-store__face.is-whole,
+.ns-store__held.is-whole {
+  border: 0;
+  border-image: none;
+  background: 0 0 / 100% 100% no-repeat;
+}
+
+.ns-store.is-pressed .ns-store__held { opacity: 1; }
+.ns-store.is-pressed .ns-store__face { opacity: 0; }
+
+.ns-store__label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 12pt bold, the pale of the wood, a dark copy a point above it. */
+.ns-store__type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  font-kerning: none;
+  text-anchor: middle;
+  fill: #e3c79e;
+}
+
+.ns-store__type--under { fill: rgba(70, 35, 0, 0.55); }
+
+/* ------------------------------------------------- the Home screen's shadows */
+
+/* What each half of the parted Home screen casts on the wood: SpringBoard's
+   own Newsstand pieces, shallower than a folder's -- 8pt from above, 2pt
+   from below. The notches are 24pt wide with their flat part at the strips'
+   depth, so each edge is strip + notch + strip, as on linen. */
+.folder--newsstand .folder__strip--top {
+  background: url("../images/newsstand/shadow-top.png") 0 0 / 1px calc(8px * var(--s)) repeat-x;
+}
+
+.folder--newsstand .folder__strip--bottom {
+  background: url("../images/newsstand/shadow-bottom.png") 0 0 / 1px calc(2px * var(--s)) repeat-x;
+}
+
+.folder--newsstand .folder__notch--top {
+  height: calc(20px * var(--s));
+  background: url("../images/newsstand/shadow-top-notch.png") 0 0 / 100% calc(20px * var(--s)) no-repeat;
+}
+
+.folder--newsstand .folder__notch--bottom {
+  height: calc(14px * var(--s));
+  background: url("../images/newsstand/shadow-bottom-notch.png") 0 0 / 100% calc(14px * var(--s)) no-repeat;
+}

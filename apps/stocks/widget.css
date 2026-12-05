@@ -1,0 +1,87 @@
+/* Stocks' widget (widget.js): the ticker, on Notification Center's panel.
+ *
+ * Measured off the owner's 2x capture, in points from the panel's own top
+ * left corner (the panel is 2pt in from the screen's edge and 101pt down):
+ *
+ *   a stock    its name in capitals and, 10.5pt after it, its price, both
+ *              18pt bold on a baseline 34.5pt down; under them, 12pt bold on
+ *              a baseline 48.5pt down, what it is and what it changed by,
+ *              the first under the name and the second ending where the
+ *              price ends
+ *   between    39pt from one stock's price to the next one's name
+ *
+ * Every rule is under .wee--stocks. --pt is Notification Center's point.
+ */
+
+.wee--stocks .wees {
+  overflow: hidden;
+}
+
+/* From one end of the panel to the other, as on the capture, where a
+   price runs out under its ring. */
+.wee--stocks .wees__run {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  white-space: nowrap;
+}
+
+.wee--stocks .wees__line {
+  flex: none;
+  display: flex;
+  /* Where the capture has it standing: DOW J's name 49.5pt along the
+     screen. */
+  transform: translate3d(calc(45.5 * var(--pt)), 0, 0);
+}
+
+.wee--stocks .wees__run.is-running .wees__line {
+  animation: wees-run var(--wees-pass, 30s) linear infinite;
+}
+
+@keyframes wees-run {
+  from { transform: translate3d(calc(45.5 * var(--pt)), 0, 0); }
+  to { transform: translate3d(calc(45.5 * var(--pt) - 100%), 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wee--stocks .wees__run.is-running .wees__line { animation: none; }
+}
+
+/* A stock is a grid of two columns and two rows: its name and its price,
+   and under them what it is and its change. */
+.wee--stocks .wees__stock {
+  --k: var(--k-bold, 0.35);
+  flex: none;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-content: start;
+  column-gap: calc(8 * var(--pt));
+  margin-right: calc(37.5 * var(--pt));
+  color: #fff;
+  font-weight: 700;
+  font-kerning: none;
+  text-shadow: 0 calc(1 * var(--pt)) calc(1 * var(--pt)) rgba(0, 0, 0, 0.55);
+}
+
+.wee--stocks .wees__symbol,
+.wee--stocks .wees__price {
+  height: calc(37 * var(--pt));
+  padding-top: calc((34.5 - 11 - var(--k) * 18) * var(--pt));
+  font-size: calc(18 * var(--pt));
+  line-height: calc(22 * var(--pt));
+}
+
+.wee--stocks .wees__name,
+.wee--stocks .wees__change {
+  padding-top: calc((48.5 - 37 - 7 - var(--k) * 11) * var(--pt));
+  font-size: calc(11 * var(--pt));
+  line-height: calc(14 * var(--pt));
+}
+
+.wee--stocks .wees__price,
+.wee--stocks .wees__change {
+  text-align: right;
+}

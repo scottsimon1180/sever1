@@ -1,2355 +1,506 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Opsin — Image Studio</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="assets/images/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="16x16" href="assets/images/logo-16.png">
-<link rel="icon" type="image/png" sizes="32x32" href="assets/images/logo-32.png">
-<link rel="icon" type="image/png" sizes="96x96" href="assets/images/logo-96.png">
-<link rel="icon" type="image/png" sizes="1024x1024" href="assets/images/logo-1024.png">
-<link rel="apple-touch-icon" href="assets/images/logo-1024.png">
-<meta name="application-name" content="Opsin">
-<meta name="apple-mobile-web-app-title" content="Opsin">
+<meta charset="utf-8">
+<title>iOS 6</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<!-- The status bar is iOS's own. `default` keeps the page below it, and iOS
+     paints it with the background-color of the fixed band at the top edge
+     (css/status-bar.css), iOS 6's slate, and blurs if it finds no such band.
+     `black-translucent` put the page under it, and iOS 26 and later lay a
+     Liquid Glass blur over whatever is up there. iOS reads this once, when
+     the app is added to the Home Screen: changing it means adding it again.
+     Older Safari tabs tint their bar from theme-color, so that is the slate
+     too. -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="iOS 6">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#41464c">
+<meta name="color-scheme" content="dark">
+<meta name="format-detection" content="telephone=no">
+<!-- The Home Screen icon: the knob of "slide to unlock" at the head of its
+     track, cut from the lock screen's own artwork by MakeHomeScreenIcon.py.
+     180px is an @3x iPhone's and 120px an @2x one's. They are opaque squares;
+     iOS rounds the corners. Without these iOS makes the icon from a
+     screenshot of the page. Like the status bar style, iOS reads it once,
+     when the app is added to the Home Screen. -->
+<link rel="apple-touch-icon" sizes="180x180" href="images/icon/icon-180.png">
+<link rel="apple-touch-icon" sizes="120x120" href="images/icon/icon-120.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
-<script>
-  // Theme bootstrap — runs before CSS paints to prevent a flash of the wrong
-  // color scheme when the user has saved "Light" or the system prefers light.
-  (function(){
-    try {
-      var m = localStorage.getItem('opsin.settings.colorMode');
-      if (m !== 'light' && m !== 'dark' && m !== 'system') m = 'dark';
-      var effective = m;
-      if (m === 'system') {
-        effective = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
-      }
-      if (effective === 'light') document.documentElement.setAttribute('data-theme','light');
-    } catch(e) {}
-  })();
-</script>
+
+<!-- Everything the first screen needs, asked for now rather than when the
+     stylesheets or the modules get round to naming it. Without these the
+     browser finds each module only once the one importing it has arrived,
+     five round trips deep, and the fonts and the lock screen's pieces only
+     once all of that has run. The text waits for its fonts
+     (font-display: block), so they come first. The modules are every one
+     main.js imports, directly or not: add a line with a new import.
+     `node --test tests/check-preloads.mjs` says which are missing. The
+     wallpapers are not here: which file each screen shows is decided below. -->
+<link rel="preload" href="fonts/ios6-helvetica-neue-ui-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ios6-helvetica-neue-ui-bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/lock-clock-light.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="images/lock/bar-lcd.png" as="image">
+<link rel="preload" href="images/lock/bar-bottom.png" as="image">
+<link rel="preload" href="images/lock/well.png" as="image">
+<link rel="preload" href="images/lock/knob.png" as="image">
+<link rel="preload" href="images/lock/camera-grabber.png" as="image">
+<link rel="preload" href="images/springboard/wallpaper-top.png" as="image">
+<link rel="preload" href="images/springboard/wallpaper-bottom.png" as="image">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/portrait.js">
+<link rel="modulepreload" href="js/springboard.js">
+<link rel="modulepreload" href="js/paging.js">
+<link rel="modulepreload" href="js/edit-mode.js">
+<link rel="modulepreload" href="js/folder-view.js">
+<link rel="modulepreload" href="js/newsstand.js">
+<link rel="modulepreload" href="js/press.js">
+<link rel="modulepreload" href="js/spotlight.js">
+<link rel="modulepreload" href="js/lock-screen.js">
+<link rel="modulepreload" href="js/power-off.js">
+<link rel="modulepreload" href="js/app-host.js">
+<link rel="modulepreload" href="js/assistive-touch.js">
+<link rel="modulepreload" href="js/home-button.js">
+<link rel="modulepreload" href="js/home-style.js">
+<link rel="modulepreload" href="js/audio.js">
+<link rel="modulepreload" href="js/input.js">
+<link rel="modulepreload" href="js/keyboard.js">
+<link rel="modulepreload" href="js/switcher.js">
+<link rel="modulepreload" href="js/notification-center.js">
+<link rel="modulepreload" href="js/notifications.js">
+<link rel="modulepreload" href="js/storage.js">
+<link rel="modulepreload" href="js/notes-store.js">
+<link rel="modulepreload" href="js/clock.js">
+<link rel="modulepreload" href="js/alarms.js">
+<link rel="modulepreload" href="js/alarm-time.js">
+<link rel="modulepreload" href="js/clock-store.js">
+<link rel="modulepreload" href="js/weather-store.js">
+<link rel="modulepreload" href="js/tones.js">
+<link rel="modulepreload" href="js/brightness.js">
+<link rel="modulepreload" href="js/icon-size.js">
+<link rel="modulepreload" href="js/invert-colors.js">
+<link rel="modulepreload" href="js/wallpaper.js">
+<link rel="modulepreload" href="js/pwa.js">
+<link rel="modulepreload" href="js/layout.js">
+<link rel="modulepreload" href="js/icon-view.js">
+<link rel="modulepreload" href="js/apps.js">
+<link rel="modulepreload" href="js/alert.js">
+<link rel="modulepreload" href="js/motion.js">
+<link rel="modulepreload" href="js/slider.js">
+<link rel="modulepreload" href="js/wheel.js">
+<link rel="modulepreload" href="js/icon-art.js">
 </head>
 <body>
 
-<!-- ═══════════════════ MENU BAR ═══════════════════ -->
-<div class="menubar">
-  <div class="menu-item" data-menu="file">File
-    <div class="menu-dropdown" id="menu-file">
-      <button class="menu-action" onclick="newImage()"><span class="menu-label">New</span><span class="shortcut">Ctrl+N</span></button>
-      <button class="menu-action" onclick="openImage()"><span class="menu-label">Open</span><span class="shortcut">Ctrl+O</span></button>
-      <button class="menu-action" onclick="window.OpsinPsdImport && window.OpsinPsdImport.openPicker()"><span class="menu-label">Open .PSD</span></button>
-      <button class="menu-action" onclick="window.IEM && window.IEM.openNewProjectModal()"><span class="menu-label">New ICO Project</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" data-export-type="quickpng" onclick="PngExport.quickExport()"><span class="menu-label">Quick Export as PNG</span></button>
-      <div class="menu-action menu-has-submenu"><span class="menu-label">Export as</span>
-        <div class="menu-submenu">
-          <button class="menu-action" data-export-type="png" onclick="PngExport.openDialog()"><span class="menu-label">PNG</span></button>
-          <button class="menu-action" data-export-type="jpg" onclick="JpgExport.openDialog()"><span class="menu-label">JPG</span></button>
-          <button class="menu-action" data-export-type="webp" onclick="saveImage('webp')"><span class="menu-label">WebP</span></button>
-          <button class="menu-action" data-export-type="svg" onclick="SvgExport.openDialog()"><span class="menu-label">SVG</span></button>
-          <button class="menu-action" data-export-type="tif" onclick="openExportModal('tif')"><span class="menu-label">TIF</span></button>
-          <button class="menu-action" data-export-type="bmp" onclick="openExportModal('bmp')"><span class="menu-label">BMP</span></button>
-          <button class="menu-action" data-export-type="ico" onclick="openExportIcoModal()"><span class="menu-label">ICO</span></button>
+<!-- The phone: the screen and, when Settings gives the simulator a Home
+     button of its own, the glass under the screen that the button sits in
+     (js/home-style.js). js/portrait.js turns this box, not the screen. -->
+<div class="phone" id="phone">
+<div class="device" id="device">
+
+  <!-- The app switcher's tray (js/switcher.js), under everything: an upward
+       swipe, or a double-click of the Home button, lifts the screen off it.
+       It pages sideways, as iOS 6's did. It comes up on the apps last used,
+       four to a page, which a long press sets wobbling to be quit. The
+       page to their left -- where iOS 6 kept the music controls, and beyond
+       them the volume -- holds the icon size's slider, and its value where
+       AirPlay was; the page left of that, the simulator's own buttons: Lock,
+       Refresh and Power Off, which js/switcher.js draws. -->
+  <div class="switcher" id="switcher" hidden>
+    <div class="switcher__strip" id="switcher-strip">
+      <div class="switcher__page" id="switcher-controls"></div>
+      <div class="switcher__page" id="switcher-size">
+        <div class="switcher__slider" id="switcher-slider">
+          <span class="switcher__track switcher__track--min"></span>
+          <span class="switcher__track switcher__track--max"></span>
+          <span class="switcher__thumb" id="switcher-thumb" role="slider" tabindex="0" aria-label="Icon size"
+                aria-valuemin="60" aria-valuemax="70"></span>
         </div>
+        <span class="switcher__value" id="switcher-value"></span>
       </div>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="window.OpsinFullscreenPreview && window.OpsinFullscreenPreview.open()"><span class="menu-label">Preview in Fullscreen</span><span class="shortcut">Ctrl+F</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="openInfoPopup()"><span class="menu-label">Info</span><svg class="menu-icon"><use href="#icon-info"/></svg></button>
-      <button class="menu-action" onclick="location.reload()"><span class="menu-label">Refresh Browser</span><svg class="menu-icon"><use href="#icon-menu-refresh"/></svg></button>
-    </div>
-  </div>
-  <div class="menu-item" data-menu="edit">Edit
-    <div class="menu-dropdown" id="menu-edit">
-      <button class="menu-action" onclick="doUndo()">Undo <span class="shortcut">Ctrl+Z</span></button>
-      <button class="menu-action" onclick="doRedo()">Redo <span class="shortcut">Ctrl+Y</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="doCopy()">Copy <span class="shortcut">Ctrl+C</span></button>
-      <button class="menu-action" onclick="doCut()">Cut <span class="shortcut">Ctrl+X</span></button>
-      <button class="menu-action" onclick="doPaste()">Paste <span class="shortcut">Ctrl+V</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="selectAll()">Select All <span class="shortcut">Ctrl+A</span></button>
-      <button class="menu-action" onclick="clearSelection()">Deselect <span class="shortcut">Ctrl+D</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="deleteSelection()">Delete Selection <span class="shortcut">Del</span></button>
-      <button class="menu-action" onclick="cropToSelection()">Crop to Selection</button>
-    </div>
-  </div>
-  <div class="menu-item" data-menu="image">Image
-    <div class="menu-dropdown" id="menu-image">
-      <button class="menu-action" onclick="openResizeDialog()">Resize Image</button>
-      <button class="menu-action" onclick="openCanvasSizeDialog()">Canvas Size</button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="flipHorizontal()">Flip Horizontal</button>
-      <button class="menu-action" onclick="flipVertical()">Flip Vertical</button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="rotateCW()">Rotate 90° CW</button>
-      <button class="menu-action" onclick="rotateCCW()">Rotate 90° CCW</button>
-      <button class="menu-action" onclick="rotate180()">Rotate 180°</button>
-    </div>
-  </div>
-  <div class="menu-item" data-menu="select">Select
-    <div class="menu-dropdown" id="menu-select">
-      <button class="menu-action" onclick="selectAll()">Select All <span class="shortcut">Ctrl+A</span></button>
-      <button class="menu-action" onclick="invertSelection()">Invert Selection <span class="shortcut">Ctrl+Shift+I</span></button>
-      <button class="menu-action" onclick="clearSelection()">Deselect <span class="shortcut">Ctrl+D</span></button>
-    </div>
-  </div>
-  <div class="menu-item" data-menu="filter">Adjustments
-    <div class="menu-dropdown" id="menu-filter">
-      <button class="menu-action" onclick="openFilter('brightness')">Brightness / Contrast</button>
-      <button class="menu-action" onclick="openFilter('hsl')">Hue / Saturation</button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="openFilter('blur')">Gaussian Blur</button>
-      <button class="menu-action" onclick="openFilter('sharpen')">Sharpen</button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="openFilter('invert')">Invert Colors</button>
-      <button class="menu-action" onclick="openFilter('grayscale')">Grayscale</button>
-    </div>
-  </div>
-  <div class="menu-item" data-menu="view">View
-    <div class="menu-dropdown" id="menu-view">
-      <button class="menu-action" id="toggleRulersBtn" onclick="toggleRulers()"><span class="menu-label">Rulers</span><span class="menu-check" id="rulerCheck">&#10003;</span></button>
-      <button class="menu-action" id="toggleGuidesBtn" onclick="toggleGuides()"><span class="menu-label">Guides</span><span class="menu-check" id="guideCheck">&#10003;</span></button>
-      <button class="menu-action" onclick="clearAllGuides()"><span class="menu-label">Clear Guides</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" id="toggleSnapBtn" onclick="SnapEngine.toggle()"><span class="menu-label">Snap</span><span class="menu-right"><span class="shortcut">Ctrl+Shift+;</span><span class="menu-check" id="snapCheck">&#10003;</span></span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="zoomIn()"><span class="menu-label">Zoom In</span><span class="shortcut">Ctrl+=</span></button>
-      <button class="menu-action" onclick="zoomOut()"><span class="menu-label">Zoom Out</span><span class="shortcut">Ctrl+-</span></button>
-      <button class="menu-action" onclick="zoomFit()"><span class="menu-label">Fit to Window</span><span class="shortcut">Ctrl+0</span></button>
-      <button class="menu-action" onclick="zoom100()"><span class="menu-label">100%</span><span class="shortcut">Ctrl+1</span></button>
-      <div class="menu-sep"></div>
-      <button class="menu-action" onclick="window.OpsinFullscreenPreview && window.OpsinFullscreenPreview.open()"><span class="menu-label">Preview in Fullscreen</span><span class="shortcut">Ctrl+F</span></button>
-    </div>
-  </div>
-  <button class="menu-item-action" id="settingsMenuBtn" onclick="openSettings()" title="Settings">
-    <svg class="menu-item-icon"><use href="#icon-settings-gear"/></svg>
-    <span>Settings</span>
-  </button>
-  <div class="iem-banner" id="iemBanner" hidden>
-    <span class="iem-banner-dot"></span>
-    <span class="iem-banner-text">Icon Editor Mode</span>
-  </div>
-  <span id="statusVersion" onclick="openInfoPopup()"></span>
-</div>
-
-<!-- ═══════════════════ OPTIONS BAR ═══════════════════ -->
-<div class="options-bar" id="optionsBar">
-  <!-- Tool Indicator -->
-  <div class="tool-indicator" id="toolIndicator">
-    <div class="tool-indicator-single" id="toolIndicatorSingle">
-      <svg><use id="toolIndicatorIcon" href="#icon-move"/></svg>
-      <span class="tool-indicator-bar"></span>
-    </div>
-    <div class="tool-indicator-group hidden" id="toolIndicatorSelect">
-      <button class="tool-indicator-btn active" id="optSelectRect" onclick="setSelectShape('rect')" title="Rectangle Select">
-        <svg><use href="#icon-select-rect"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optSelectEllipse" onclick="setSelectShape('ellipse')" title="Ellipse Select">
-        <svg><use href="#icon-select-ellipse"/></svg>
-      </button>
-    </div>
-    <div class="tool-indicator-group hidden" id="toolIndicatorLasso">
-      <button class="tool-indicator-btn active" id="optLassoFree" onclick="setLassoMode('free')" title="Freeform Lasso">
-        <svg><use href="#icon-lasso-free"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optLassoPoly" onclick="setLassoMode('poly')" title="Polygonal Lasso">
-        <svg><use href="#icon-lasso-poly"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optLassoMag" onclick="setLassoMode('magnetic')" title="Magnetic Lasso">
-        <svg><use href="#icon-lasso-magnetic"/></svg>
-      </button>
-    </div>
-    <div class="tool-indicator-group hidden" id="toolIndicatorShape">
-      <button class="tool-indicator-btn active" id="optShapeRect" onclick="setShapeType('rect')" title="Rectangle">
-        <svg><use href="#icon-shape-rect"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optShapeEllipse" onclick="setShapeType('ellipse')" title="Ellipse">
-        <svg><use href="#icon-shape-ellipse"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optShapeLine" onclick="setShapeType('line')" title="Line">
-        <svg><use href="#icon-shape-line"/></svg>
-      </button>
-    </div>
-    <div class="tool-indicator-group hidden" id="toolIndicatorBrush">
-      <button class="tool-indicator-btn active" id="optBrushVariantBrush" onclick="selectBrushGroupTool('brush')" title="Brush (B)">
-        <svg><use href="#icon-brush"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optBrushVariantPencil" onclick="selectBrushGroupTool('pencil')" title="Pencil (P)">
-        <svg><use href="#icon-pencil"/></svg>
-      </button>
-    </div>
-    <div class="tool-indicator-group hidden" id="toolIndicatorPathSelect">
-      <button class="tool-indicator-btn active" id="optPathSelectVariantSelect" onclick="selectPathSelectGroupTool('pathselect')" title="Selection">
-        <svg><use href="#icon-select-object"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optPathSelectVariantDirect" onclick="selectPathSelectGroupTool('directselect')" title="Direct Selection (A)">
-        <svg><use href="#icon-direct-select"/></svg>
-      </button>
-      <button class="tool-indicator-btn" id="optPathSelectVariantAnchor" onclick="selectPathSelectGroupTool('anchor')" title="Anchor Point">
-        <svg><use href="#icon-anchor-point"/></svg>
-      </button>
-    </div>
-  </div>
-  <!-- Move tool controls -->
-  <div class="opt-group hidden" id="opt-move">
-    <label class="opt-checkbox-label" title="Click any visible pixel to automatically target its layer">
-      <input type="checkbox" id="moveAutoSelect">
-      <span>Auto-Select Layer</span>
-    </label>
-    <button class="opt-action-btn opt-deselect-btn" id="optMoveDeselect" onclick="deselectMove()" title="Deselect (Ctrl+D) — commit the active transform and clear overlays" disabled>Deselect</button>
-  </div>
-  <!-- Direct Selection (Move Selection on shape layer) controls -->
-  <div class="opt-group hidden" id="opt-direct-select">
-    <span class="opt-label">Anchor X</span>
-    <input type="number" class="opt-input opt-input-md" id="dsAnchorX" disabled>
-    <span class="opt-label">Y</span>
-    <input type="number" class="opt-input opt-input-md" id="dsAnchorY" disabled>
-    <span class="ds-status-label" id="dsStatus">No anchors selected</span>
-    <button class="opt-action-btn" id="dsConvertBtn" title="Convert all primitive shapes on the active layer to editable paths">Convert to Path</button>
-  </div>
-  <!-- Brush / Eraser controls -->
-  <div class="opt-group hidden" id="opt-draw-size">
-    <span class="opt-label">Size</span>
-    <input type="range" class="opt-range" id="drawSize" min="1" max="500" value="20">
-    <input type="number" class="opt-input" id="drawSizeNum" value="20" min="1" max="5000">
-  </div>
-  <div class="opt-group hidden" id="opt-draw-soft">
-    <span class="opt-label">Hardness</span>
-    <input type="range" class="opt-range" id="drawHardness" min="0" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="drawHardnessNum" value="100" min="0" max="100">
-  </div>
-  <div class="opt-group hidden" id="opt-draw-opacity">
-    <span class="opt-label">Opacity</span>
-    <input type="range" class="opt-range" id="drawOpacity" min="0" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="drawOpacityNum" value="100" min="0" max="100">
-  </div>
-  <div class="opt-group hidden" id="opt-draw-smooth">
-    <span class="opt-label">Smoothing</span>
-    <input type="range" class="opt-range" id="drawSmooth" min="0" max="100" value="0">
-    <input type="number" class="opt-input opt-input-sm" id="drawSmoothNum" value="0" min="0" max="100">
-  </div>
-  <!-- Pencil controls -->
-  <div class="opt-group hidden" id="opt-pencil-size">
-    <span class="opt-label">Size</span>
-    <input type="range" class="opt-range" id="pencilSize" min="1" max="500" value="1">
-    <input type="number" class="opt-input" id="pencilSizeNum" value="1" min="1" max="5000">
-  </div>
-  <div class="opt-group hidden" id="opt-pencil-opacity">
-    <span class="opt-label">Opacity</span>
-    <input type="range" class="opt-range" id="pencilOpacity" min="0" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="pencilOpacityNum" value="100" min="0" max="100">
-  </div>
-  <!-- Shape/other tool opacity -->
-  <div class="opt-group hidden" id="opt-opacity">
-    <span class="opt-label">Opacity</span>
-    <input type="range" class="opt-range" id="toolOpacity" min="1" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="toolOpacityNum" value="100" min="1" max="100">
-    <span class="opt-unit">%</span>
-  </div>
-  <!-- Legacy hidden inputs preserved for any code reading them -->
-  <input type="hidden" id="shapeFillMode" value="both">
-  <input type="hidden" id="shapeStrokeWidth" value="2">
-
-  <!-- Shape tool — Illustrator-style fill/stroke chips -->
-  <!-- Pen tool — stripped-down options -->
-  <div class="opt-group hidden" id="opt-pen-mode">
-    <div class="opt-seg-bar">
-      <button class="opt-mode-btn active" id="optPenEdit" onclick="setPenMode('edit')" title="Edit anchors / draw new path">Edit</button>
-      <button class="opt-mode-btn" id="optPenAdd"  onclick="setPenMode('add')"  title="Add anchor on segment">Add</button>
-      <button class="opt-mode-btn" id="optPenSub"  onclick="setPenMode('minus')" title="Remove anchor">Minus</button>
-    </div>
-  </div>
-  <div class="opt-group hidden" id="opt-pen-fill">
-    <span class="opt-label">Fill</span>
-    <div class="sh-chip-stack">
-      <button type="button" class="sh-chip-btn" id="penFillBtn" title="Fill color">
-        <span class="sh-chip" id="penFillChip"></span>
-      </button>
-      <button type="button" class="sh-chip-mini" id="penFillNoneBtn" title="No fill">
-        <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-      </button>
-    </div>
-    <span class="opt-label">Stroke</span>
-    <div class="sh-chip-stack">
-      <button type="button" class="sh-chip-btn sh-chip-stroke" id="penStrokeBtn" title="Stroke color">
-        <span class="sh-chip" id="penStrokeChip"></span>
-      </button>
-      <button type="button" class="sh-chip-mini" id="penStrokeNoneBtn" title="No stroke">
-        <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="opt-group hidden" id="opt-pen-width">
-    <span class="opt-label">Width</span>
-    <input type="number" class="opt-input opt-input-sm" id="penStrokeWidth" value="2" min="0" max="500" step="0.5">
-    <span class="opt-unit">px</span>
-  </div>
-
-  <div class="opt-group hidden" id="opt-shape-fill">
-    <span class="opt-label">Fill</span>
-    <div class="sh-chip-stack">
-      <button type="button" class="sh-chip-btn" id="shFillBtn" title="Fill color">
-        <span class="sh-chip" id="shFillChip"></span>
-      </button>
-      <button type="button" class="sh-chip-mini" id="shFillNoneBtn" title="No fill">
-        <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-      </button>
-    </div>
-    <button type="button" class="sh-swap" id="shSwapBtn" title="Swap fill and stroke">
-      <svg viewBox="0 0 14 14"><use href="#icon-swap-horizontal-small"/></svg>
-    </button>
-    <span class="opt-label">Stroke</span>
-    <div class="sh-chip-stack">
-      <button type="button" class="sh-chip-btn sh-chip-stroke" id="shStrokeBtn" title="Stroke color">
-        <span class="sh-chip" id="shStrokeChip"></span>
-      </button>
-      <button type="button" class="sh-chip-mini" id="shStrokeNoneBtn" title="No stroke">
-        <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-      </button>
+      <div class="switcher__apps" id="switcher-apps"></div>
     </div>
   </div>
 
-  <!-- Stroke width + alignment + cap + join -->
-  <div class="opt-group hidden" id="opt-shape-stroke-style">
-    <span class="opt-label">Width</span>
-    <input type="number" class="opt-input opt-input-sm" id="shStrokeWidth" value="2" min="0" max="500" step="0.5">
-    <span class="opt-unit">px</span>
-    <div class="opt-icon-group" id="shAlignGroup" title="Stroke alignment">
-      <button type="button" class="opt-icon-btn active" data-align="center" title="Align Center">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-center"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-align="inner" title="Align Inside">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-inner"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-align="outer" title="Align Outside">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-outer"/></svg>
-      </button>
-    </div>
-    <div class="opt-icon-group" id="shCapGroup" title="Stroke cap">
-      <button type="button" class="opt-icon-btn active" data-cap="butt" title="Butt Cap">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-butt"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-cap="round" title="Round Cap">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-round"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-cap="square" title="Square Cap">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-square"/></svg>
-      </button>
-    </div>
-    <div class="opt-icon-group" id="shJoinGroup" title="Stroke join">
-      <button type="button" class="opt-icon-btn active" data-join="miter" title="Miter Join">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-miter"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-join="round" title="Round Join">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-round"/></svg>
-      </button>
-      <button type="button" class="opt-icon-btn" data-join="bevel" title="Bevel Join">
-        <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-bevel"/></svg>
-      </button>
-    </div>
+  <!-- Wallpaper: Apple's own water surface, iOS 6's stock Home screen
+       wallpaper off the device, with a drawn stand-in in case the image is
+       ever missing. The stand-in's filters are the costliest paint in the
+       app, so it is drawn only if the photo fails (js/main.js). An open
+       folder clones this whole block into two halves and parts them. The
+       photo has no src here: the script after the lock screen's wallpaper
+       gives it one. -->
+  <div class="backdrop" id="backdrop" aria-hidden="true">
+    <img class="wallpaper wallpaper--photo" data-stock="images/wallpapers/ios6-104.jpg" alt="" aria-hidden="true">
+    <svg class="wallpaper wallpaper--drawn" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="wp-water" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"    stop-color="#9cb6c4"/>
+          <stop offset="0.14" stop-color="#7ba1b5"/>
+          <stop offset="0.40" stop-color="#4f7c96"/>
+          <stop offset="0.70" stop-color="#2f5670"/>
+          <stop offset="1"    stop-color="#15293e"/>
+        </linearGradient>
+        <radialGradient id="wp-sheen" cx="0.5" cy="0.06" r="0.72">
+          <stop offset="0"   stop-color="#ffffff" stop-opacity="0.34"/>
+          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06"/>
+          <stop offset="1"   stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="wp-deep" cx="0.5" cy="1" r="0.9">
+          <stop offset="0"   stop-color="#0c1c2a" stop-opacity="0.55"/>
+          <stop offset="1"   stop-color="#0c1c2a" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="wp-ripple" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="3" seed="11" result="noise"/>
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/>
+          <feGaussianBlur stdDeviation="1.1"/>
+        </filter>
+      </defs>
+
+      <rect width="390" height="844" fill="url(#wp-water)"/>
+
+      <g filter="url(#wp-ripple)" opacity="0.7">
+        <g fill="#ffffff" opacity="0.34">
+          <rect x="-60" y="96"  width="520" height="3"/>
+          <rect x="-60" y="168" width="520" height="2"/>
+          <rect x="-60" y="246" width="520" height="4"/>
+          <rect x="-60" y="330" width="520" height="2"/>
+          <rect x="-60" y="404" width="520" height="3"/>
+          <rect x="-60" y="486" width="520" height="2"/>
+          <rect x="-60" y="562" width="520" height="3"/>
+          <rect x="-60" y="640" width="520" height="2"/>
+          <rect x="-60" y="714" width="520" height="3"/>
+          <rect x="-60" y="784" width="520" height="2"/>
+        </g>
+        <g fill="#0a1c2b" opacity="0.30">
+          <rect x="-60" y="112" width="520" height="6"/>
+          <rect x="-60" y="196" width="520" height="5"/>
+          <rect x="-60" y="272" width="520" height="7"/>
+          <rect x="-60" y="356" width="520" height="5"/>
+          <rect x="-60" y="432" width="520" height="8"/>
+          <rect x="-60" y="516" width="520" height="6"/>
+          <rect x="-60" y="592" width="520" height="8"/>
+          <rect x="-60" y="668" width="520" height="7"/>
+          <rect x="-60" y="742" width="520" height="9"/>
+          <rect x="-60" y="812" width="520" height="7"/>
+        </g>
+      </g>
+
+      <rect width="390" height="844" fill="url(#wp-sheen)"/>
+      <rect width="390" height="844" fill="url(#wp-deep)"/>
+    </svg>
+
+    <div class="wallpaper-shade wallpaper-shade--top"></div>
+    <div class="wallpaper-shade wallpaper-shade--bottom"></div>
   </div>
 
-  <!-- Stroke type: preset dropdown + 6-field custom + offset (custom only when type ≠ Solid) -->
-  <div class="opt-group hidden" id="opt-shape-dash">
-    <span class="opt-label">Type</span>
-    <div class="sh-preset-drop">
-      <button type="button" class="sh-preset-btn" id="shDashPresetBtn">Solid</button>
-      <div class="sh-preset-menu" id="shDashPresetMenu" role="listbox"></div>
-    </div>
-    <div class="sh-dash-grid" id="shDashGrid" title="Dash, Gap × 3 (Illustrator style)">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shDash1" value="0" min="0" step="1" title="Dash 1">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shGap1"  value="0" min="0" step="1" title="Gap 1">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shDash2" value="0" min="0" step="1" title="Dash 2">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shGap2"  value="0" min="0" step="1" title="Gap 2">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shDash3" value="0" min="0" step="1" title="Dash 3">
-      <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="shGap3"  value="0" min="0" step="1" title="Gap 3">
-    </div>
-    <span class="opt-label sh-tight" id="shDashOffsetLabel">Offset</span>
-    <input type="number" class="opt-input opt-input-sm" id="shDashOffset" value="0" step="1" title="Dash offset">
-  </div>
+  <!-- What iOS colours its own status bar from: a fixed, solid band at the
+       top edge (css/status-bar.css). We draw no status bar of our own, only
+       iOS 6's 1pt dark edge under the one iOS draws. -->
+  <div class="status-bar" id="status-bar" aria-hidden="true"></div>
 
-  <!-- Corner radius (rect only) -->
-  <div class="opt-group hidden" id="opt-shape-corner">
-    <span class="opt-label">Radius</span>
-    <input type="number" class="opt-input opt-input-sm" id="shCornerRadius" value="0" min="0" max="9999" step="1">
-    <span class="opt-unit">px</span>
-  </div>
+  <!-- SpringBoard -->
+  <div class="springboard" id="springboard">
+    <div class="track" id="track">
 
-  <!-- Z-order of the selected path within its shape layer -->
-  <div class="opt-group hidden" id="opt-shape-order">
-    <div class="sh-preset-drop sh-order-drop">
-      <button type="button" class="sh-preset-btn" id="shOrderBtn">Order</button>
-      <div class="sh-preset-menu sh-order-menu" id="shOrderMenu" role="menu">
-        <button type="button" class="layer-ctx-item" data-order="front">Send to Front</button>
-        <button type="button" class="layer-ctx-item" data-order="forward">Send Forward</button>
-        <button type="button" class="layer-ctx-item" data-order="backward">Send Backward</button>
-        <button type="button" class="layer-ctx-item" data-order="back">Send to Back</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Boolean combine of 2+ selected paths/shapes -->
-  <div class="opt-group hidden" id="opt-shape-combine">
-    <div class="sh-preset-drop sh-combine-drop">
-      <button type="button" class="sh-preset-btn" id="shCombineBtn">Combine</button>
-      <div class="sh-preset-menu sh-combine-menu" id="shCombineMenu" role="menu">
-        <button type="button" class="layer-ctx-item" data-combine="unite">Unite</button>
-        <button type="button" class="layer-ctx-item" data-combine="minus">Minus Front</button>
-        <button type="button" class="layer-ctx-item" data-combine="intersect">Intersect</button>
-        <button type="button" class="layer-ctx-item" data-combine="exclude">Exclude</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Text tool — Pixlr-inspired -->
-  <div class="opt-group hidden" id="opt-text-font">
-    <span class="opt-label">Font</span>
-    <div class="tx-fontdrop" id="txFontDrop">
-      <button type="button" class="tx-fontdrop-btn" id="txFontBtn">Arial</button>
-      <div class="tx-fontdrop-menu" id="txFontMenu" role="listbox"></div>
-      <input type="file" id="txFontFile" accept=".ttf,.otf,.woff,.woff2" hidden>
-    </div>
-  </div>
-  <div class="opt-group hidden" id="opt-text-size">
-    <span class="opt-label">Size</span>
-    <div class="tx-sizebox" id="txSizeBox">
-      <input type="text" class="opt-input" id="txSize" value="24">
-      <span class="tx-size-toggle" id="txSizeToggle"></span>
-      <div class="tx-size-menu" id="txSizeMenu"></div>
-    </div>
-    <span class="opt-unit">px</span>
-  </div>
-  <div class="opt-group hidden" id="opt-text-fill">
-    <span class="opt-label">Fill</span>
-    <button type="button" class="tx-fill-swatch" id="txFillBtn" title="Text Color">
-      <span class="tx-fill-chip" id="txFillChip"></span>
-    </button>
-  </div>
-  <div class="opt-group hidden" id="opt-text-format">
-    <button type="button" class="opt-action-btn" id="txFormatBtn">Format</button>
-  </div>
-
-  <!-- Format popover (anchored to txFormatBtn at runtime) -->
-  <div class="tx-popover" id="txFormatPopover" hidden>
-    <div class="tx-pop-row">
-      <span class="tx-pop-label">Line</span>
-      <input type="range" class="opt-range" id="txLineSpacing" min="0.5" max="3" step="0.05" value="1.2">
-      <input type="number" class="opt-input opt-input-md" id="txLineSpacingNum" value="1.20" step="0.05" min="0.5" max="3">
-    </div>
-    <div class="tx-pop-row">
-      <span class="tx-pop-label">Letter</span>
-      <input type="range" class="opt-range" id="txLetterSpacing" min="-10" max="40" value="0">
-      <input type="number" class="opt-input opt-input-sm" id="txLetterSpacingNum" value="0" min="-10" max="40">
-      <span class="opt-unit">px</span>
-    </div>
-    <div class="tx-pop-row">
-      <span class="tx-pop-label">Align</span>
-      <div class="opt-icon-group" id="txAlignGroup">
-        <button type="button" class="opt-icon-btn active" data-align="left"    title="Left"><svg viewBox="0 0 24 24"><use href="#icon-text-align-left"/></svg></button>
-        <button type="button" class="opt-icon-btn"        data-align="center"  title="Center"><svg viewBox="0 0 24 24"><use href="#icon-text-align-center"/></svg></button>
-        <button type="button" class="opt-icon-btn"        data-align="right"   title="Right"><svg viewBox="0 0 24 24"><use href="#icon-text-align-right"/></svg></button>
-        <button type="button" class="opt-icon-btn"        data-align="justify" title="Justify"><svg viewBox="0 0 24 24"><use href="#icon-text-align-justify"/></svg></button>
-      </div>
-    </div>
-    <div class="tx-pop-row">
-      <span class="tx-pop-label">Style</span>
-      <div class="opt-icon-group" id="txStyleGroup">
-        <button type="button" class="opt-icon-btn tx-style-b" data-style="bold"      title="Bold (Ctrl+B)"><b>B</b></button>
-        <button type="button" class="opt-icon-btn tx-style-i" data-style="italic"    title="Italic (Ctrl+I)"><i>I</i></button>
-        <button type="button" class="opt-icon-btn tx-style-u" data-style="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Rasterize confirmation modal -->
-  <div class="tx-rasterize-overlay" id="txRasterizeModal" hidden>
-    <div class="tx-rasterize-card">
-      <div class="tx-rasterize-head">
-        <div class="tx-rasterize-icon">!</div>
-        <div class="tx-rasterize-title" id="txRasterizeTitle">Rasterize Text Layer?</div>
-      </div>
-      <div class="tx-rasterize-body" id="txRasterizeBody">
-        This text layer must be rasterized before using the <strong id="txRasterizeToolName">Brush</strong> tool.
-        Rasterizing converts the editable text to pixels and cannot be undone in the edit history.
-      </div>
-      <div class="tx-rasterize-foot">
-        <button type="button" class="tx-btn tx-btn-secondary" id="txRasterizeCancel">Cancel</button>
-        <button type="button" class="tx-btn tx-btn-primary"   id="txRasterizeConfirm">Rasterize</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Layer-panel context menu (right-click) -->
-  <div class="layer-ctx-menu" id="layerCtxMenu" hidden>
-    <button type="button" class="layer-ctx-item" id="layerCtxRasterize">Rasterize Layer</button>
-    <button type="button" class="layer-ctx-item" id="layerCtxEditText">Edit Text</button>
-    <button type="button" class="layer-ctx-item" id="layerCtxMergeSvgs">Merge SVGs</button>
-    <button type="button" class="layer-ctx-item" id="layerCtxRasterizeMerge">Rasterize &amp; Merge</button>
-  </div>
-
-  <!-- Shape rasterize confirmation modal (mirrors the text-tool variant) -->
-  <div class="tx-rasterize-overlay" id="shRasterizeModal" hidden>
-    <div class="tx-rasterize-card">
-      <div class="tx-rasterize-head">
-        <div class="tx-rasterize-icon">!</div>
-        <div class="tx-rasterize-title">Rasterize Shape Layer?</div>
-      </div>
-      <div class="tx-rasterize-body">
-        This shape layer must be rasterized before using the <strong id="shRasterizeToolName">Brush</strong> tool.
-        Rasterizing converts the editable shapes to pixels and cannot be undone in the edit history.
-      </div>
-      <div class="tx-rasterize-foot">
-        <button type="button" class="tx-btn tx-btn-secondary" id="shRasterizeCancel">Cancel</button>
-        <button type="button" class="tx-btn tx-btn-primary"   id="shRasterizeConfirm">Rasterize</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shape right-click context menu (selected-shape actions) -->
-  <div class="layer-ctx-menu sh-ctx-menu" id="shapeCtxMenu" hidden>
-    <button type="button" class="layer-ctx-item" data-action="duplicate">Duplicate<span class="layer-ctx-shortcut">Ctrl+D</span></button>
-    <button type="button" class="layer-ctx-item" data-action="delete">Delete<span class="layer-ctx-shortcut">Del</span></button>
-  </div>
-  <div class="opt-group hidden" id="opt-gradient-opacity">
-    <span class="opt-label" id="gradOpacityLabel">Opacity</span>
-    <input type="range" class="opt-range" id="gradOpacity" min="0" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="gradOpacityNum" value="100" min="0" max="100">
-    <div class="opt-icon-group" id="gradActionGroup" title="Gradient actions">
-      <button type="button" class="opt-icon-btn" id="gradDistributeBtn" onclick="distributeGradientStops()" title="Evenly distribute colors">
-        <svg viewBox="0 0 24 24"><use href="#icon-gradient-distribute"/></svg>
-      </button>
-    </div>
-  </div>
-  <div class="opt-group hidden" id="opt-gradient-presets">
-    <button type="button" class="grad-preset-add" id="gradPresetAddBtn" onclick="saveCurrentGradientPreset()" title="Save Gradient Preset">
-      <svg viewBox="0 0 24 24"><use href="#icon-plus-small"/></svg>
-    </button>
-    <div class="sh-preset-drop grad-preset-drop">
-      <button type="button" class="sh-preset-btn grad-preset-btn" id="gradPresetBtn">Presets</button>
-      <div class="sh-preset-menu grad-preset-menu" id="gradPresetMenu" role="listbox"></div>
-    </div>
-  </div>
-  <div class="grad-preset-context-menu" id="gradPresetContextMenu" hidden>
-    <button type="button" class="grad-preset-delete" id="gradPresetDeleteBtn" title="Delete Gradient Preset">
-      <svg viewBox="0 0 24 24"><use href="#icon-layer-delete"/></svg>
-    </button>
-  </div>
-  <div class="opt-group hidden" id="opt-fill-opacity">
-    <span class="opt-label">Opacity</span>
-    <input type="range" class="opt-range" id="fillOpacity" min="0" max="100" value="100">
-    <input type="number" class="opt-input opt-input-sm" id="fillOpacityNum" value="100" min="0" max="100">
-  </div>
-  <div class="opt-group hidden" id="opt-fill-tolerance">
-    <span class="opt-label">Tolerance</span>
-    <input type="range" class="opt-range" id="fillTolerance" min="0" max="255" value="128">
-    <input type="number" class="opt-input opt-input-md" id="fillToleranceNum" value="128" min="0" max="255">
-  </div>
-  <div class="opt-group hidden" id="opt-sel-mode">
-    <div class="opt-seg-bar">
-      <button class="opt-mode-btn active" id="optSelNew" onclick="setSelectionMode('new')" title="New Selection">New</button>
-      <button class="opt-mode-btn" id="optSelAdd" onclick="setSelectionMode('add')" title="Add to Selection">Add</button>
-      <button class="opt-mode-btn" id="optSelSub" onclick="setSelectionMode('subtract')" title="Subtract from Selection">Sub</button>
-    </div>
-    <button class="opt-action-btn opt-deselect-btn" id="optDeselect" onclick="clearSelection()" title="Deselect (Ctrl+D)">Deselect</button>
-  </div>
-  <div class="opt-group hidden" id="opt-crop-selection">
-    <button class="opt-action-btn opt-crop-selection-btn" id="optCropSelection" onclick="cropToSelection()" title="Crop to Selection" disabled>Crop to Selection</button>
-  </div>
-  <div class="opt-group hidden" id="opt-wand-tolerance">
-    <span class="opt-label">Tolerance</span>
-    <input type="range" class="opt-range" id="wandTolerance" min="0" max="255" value="32">
-    <input type="number" class="opt-input opt-input-md" id="wandToleranceNum" value="32" min="0" max="255">
-  </div>
-  <div class="opt-group hidden" id="opt-wand-contiguous">
-    <label class="opt-checkbox-label">
-      <input type="checkbox" id="wandContiguous" checked>
-      <span>Contiguous</span>
-    </label>
-  </div>
-  <div class="opt-group hidden" id="opt-mag-width">
-    <span class="opt-label">Width</span>
-    <input type="range" class="opt-range" id="magWidth" min="1" max="40" value="10">
-    <input type="number" class="opt-input opt-input-sm" id="magWidthNum" value="10" min="1" max="40">
-    <span class="opt-unit">px</span>
-  </div>
-  <div class="opt-group hidden" id="opt-mag-contrast">
-    <span class="opt-label">Contrast</span>
-    <input type="range" class="opt-range" id="magContrast" min="1" max="100" value="50">
-    <input type="number" class="opt-input opt-input-sm" id="magContrastNum" value="50" min="1" max="100">
-  </div>
-  <div class="opt-group hidden" id="opt-mag-frequency">
-    <span class="opt-label">Frequency</span>
-    <input type="range" class="opt-range" id="magFrequency" min="0" max="100" value="57">
-    <input type="number" class="opt-input opt-input-sm" id="magFrequencyNum" value="57" min="0" max="100">
-  </div>
-  <div class="opt-group hidden" id="opt-ruler">
-    <span class="opt-pair"><span class="opt-label">Width</span><span class="opt-readout" id="rulerReadoutW">&mdash;</span></span>
-    <span class="opt-pair"><span class="opt-label">Height</span><span class="opt-readout" id="rulerReadoutH">&mdash;</span></span>
-    <span class="opt-pair"><span class="opt-label">Diagonal</span><span class="opt-readout" id="rulerReadoutD">&mdash;</span></span>
-    <span class="opt-pair"><span class="opt-label">Angle</span><span class="opt-readout" id="rulerReadoutA">&mdash;</span></span>
-    <button class="opt-btn-clear" id="rulerClearBtn" onclick="clearRuler()" title="Clear Ruler">Clear</button>
-  </div>
-  <div class="brand-badge" onclick="openInfoPopup()" title="About Opsin">
-    <svg class="brand-logo"><use href="#icon-logo-opsin"/></svg>
-    <span class="brand-name">Opsin</span>
-    <span class="brand-dot"></span>
-    <span class="brand-sub">Image Studio</span>
-  </div>
-</div>
-
-<!-- ═══════════════════ APP BODY ═══════════════════ -->
-<div class="app-body">
-
-  <!-- ═══ TOOLBAR ═══ -->
-  <div class="toolbar" id="toolbarEl">
-    <button class="tool-btn active" data-tool="move" id="moveToolBtn" title="Move (V)">
-      <svg><use href="#icon-move"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="movesel" id="moveSelectionToolBtn" title="Move Selection (Q)">
-      <svg><use href="#icon-move-selection"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="pan" id="panToolBtn" title="Pan / Hand (H)">
-      <svg><use href="#icon-pan"/></svg>
-    </button>
-
-    <div class="tool-sep"></div>
-
-    <button class="tool-btn" data-tool="select" id="selectToolBtn" title="Select (M)">
-      <svg><use href="#icon-select-rect"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="lasso" id="lassoToolBtn" title="Lasso (L)">
-      <svg><use href="#icon-lasso-free"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="wand" title="Magic Wand (W)">
-      <svg><use href="#icon-magic-wand"/></svg>
-    </button>
-
-    <div class="tool-sep"></div>
-
-    <button class="tool-btn" data-tool="brush" id="brushToolBtn" title="Brush (B)">
-      <svg><use id="brushToolIcon" href="#icon-brush"/></svg>
-    </button>
-    <!-- Clone Stamp placeholder: no data-tool until tool behavior is added later. -->
-    <button class="tool-btn" type="button" id="cloneStampToolBtn" title="Clone Stamp (coming soon)" aria-label="Clone Stamp (coming soon)">
-      <svg><use href="#icon-clone-stamp"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="eraser" title="Eraser (E)">
-      <svg><use href="#icon-eraser"/></svg>
-    </button>
-
-    <div class="tool-sep"></div>
-
-    <button class="tool-btn" data-tool="fill" title="Fill (G)">
-      <svg><use href="#icon-fill"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="gradient" title="Gradient (D)">
-      <svg><use href="#icon-gradient"/></svg>
-    </button>
-
-    <div class="tool-sep"></div>
-
-    <button class="tool-btn" data-tool="eyedropper" title="Eyedropper">
-      <svg><use href="#icon-eyedropper"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="ruler" title="Ruler (R)">
-      <svg><use href="#icon-ruler-tool"/></svg>
-    </button>
-
-    <div class="tool-sep"></div>
-
-    <button class="tool-btn" data-tool="text" title="Text (T)">
-      <svg><use href="#icon-text"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="pen" id="penToolBtn" title="Pen">
-      <svg><use href="#icon-pen"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="pathselect" id="pathSelectToolBtn" title="Selection">
-      <svg><use id="pathSelectToolIcon" href="#icon-select-object"/></svg>
-    </button>
-    <button class="tool-btn" data-tool="shape" id="shapeToolBtn" title="Shapes (U)">
-      <svg><use href="#icon-shape"/></svg>
-    </button>
-
-    <!-- Color wells -->
-    <div class="color-wells">
-      <div class="color-swap" onclick="swapColors()" title="Swap colors (X)">
-        <svg><use href="#icon-color-swap"/></svg>
-      </div>
-      <div class="color-well fg" id="fgWell" title="Foreground color"></div>
-      <div class="color-well bg" id="bgWell" title="Background color"></div>
-    </div>
-  </div>
-
-  <!-- ═══ WORKSPACE ═══ -->
-  <div class="workspace" id="workspace">
-    <div class="ruler-corner" id="rulerCorner"></div>
-    <canvas class="ruler ruler-h" id="rulerH"></canvas>
-    <canvas class="ruler ruler-v" id="rulerV"></canvas>
-    <div class="canvas-wrapper" id="canvasWrapper">
-      <canvas id="compositeCanvas"></canvas>
-    </div>
-    <canvas id="overlayCanvas"></canvas>
-    <canvas class="guide-overlay" id="guideOverlay"></canvas>
-    <canvas class="ui-overlay" id="uiOverlay"></canvas>
-    <!-- Gradient stop right-click delete menu -->
-    <div class="grad-stop-ctx" id="gradStopCtx">
-      <button class="grad-stop-delete" onclick="executeGradStopDelete()" title="Delete Stop">
-        <svg width="18" height="18" viewBox="0 0 24 24"><use href="#icon-trash-outline"/></svg>
-      </button>
-    </div>
-    <!-- Drag-and-drop open overlay — anchored to workspace -->
-    <div class="drop-overlay" id="dropOverlay">
-      <div class="drop-overlay-inner">
-        <svg><use href="#icon-image-landscape"/></svg>
-        <span>Drop image to open as new project</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- ═══ ICON SIZES PANEL (IEM only) ═══ -->
-  <aside class="icon-sizes-panel" id="iconSizesPanel" hidden></aside>
-
-  <!-- ═══ PANELS ═══ -->
-  <div class="panels">
-    <!-- Color Panel -->
-    <div class="panel">
-      <div class="panel-header">
-        <span class="panel-title">Color</span>
-      </div>
-      <div class="panel-body">
-        <div class="color-panel-sliders">
-          <div class="color-panel-slider-row">
-            <span class="color-panel-sl">R</span>
-            <input type="range" class="color-panel-range color-panel-range-r" id="rSlider" min="0" max="255" value="255">
-            <input type="number" class="color-panel-num" id="rInput" value="255" min="0" max="255">
-          </div>
-          <div class="color-panel-slider-row">
-            <span class="color-panel-sl">G</span>
-            <input type="range" class="color-panel-range color-panel-range-g" id="gSlider" min="0" max="255" value="255">
-            <input type="number" class="color-panel-num" id="gInput" value="255" min="0" max="255">
-          </div>
-          <div class="color-panel-slider-row">
-            <span class="color-panel-sl">B</span>
-            <input type="range" class="color-panel-range color-panel-range-b" id="bSlider" min="0" max="255" value="255">
-            <input type="number" class="color-panel-num" id="bInput" value="255" min="0" max="255">
+      <!-- Page 0: Spotlight -->
+      <section class="spotlight" id="spotlight" aria-hidden="true">
+        <div class="spotlight__bar">
+          <div class="search-field">
+            <!-- The era's magnifier, fitted to the Contacts capture: the
+                 ring's outer circle, its hole, and the handle. -->
+            <svg class="search-field__glass" viewBox="0 0 18.9 18.9" aria-hidden="true">
+              <path d="M 0 7.1 A 7.1 7.1 0 1 1 14.2 7.1 A 7.1 7.1 0 1 1 0 7.1 Z M 2.39 7.1 A 4.71 4.71 0 1 0 11.81 7.1 A 4.71 4.71 0 1 0 2.39 7.1 Z M 11.86 10.79 L 15.82 15.44 A 1.22 1.22 0 0 1 13.96 17.03 L 10 12.38 Z"/>
+            </svg>
+            <input class="search-field__input" id="search-input" type="search" placeholder="Search iPhone"
+                   inputmode="none"
+                   autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="search">
+            <button class="search-field__clear" id="search-clear" type="button" aria-label="Clear search" hidden>&#10005;</button>
           </div>
         </div>
-        <div class="color-panel-top" style="margin-top:10px; margin-bottom:0;">
-          <div class="color-preview-swatch" id="colorSwatchPreview" style="background:#ffffff" onclick="toggleColorPicker()" title="Open Color Picker">
-          </div>
-          <div class="color-hex-presets-row">
-            <div class="color-hex-row">
-              <span class="color-field-label">#</span>
-              <input class="color-field-input" id="hexInput" value="FFFFFF" maxlength="6">
-            </div>
-            <div class="color-panel-eyedropper" id="panelEyedropperBtn" onclick="togglePanelEyedropper()" title="Eyedropper (I)">
-              <svg><use href="#icon-eyedropper"/></svg>
-            </div>
-            <div class="color-presets-grid" id="colorPresetsGrid">
-            <div class="color-preset-swatch" data-color="#ffffff" style="background:#ffffff"></div>
-            <div class="color-preset-swatch" data-color="#ff0000" style="background:#ff0000"></div>
-            <div class="color-preset-swatch" data-color="#00ff00" style="background:#00ff00"></div>
-            <div class="color-preset-swatch" data-color="#0000ff" style="background:#0000ff"></div>
-            <div class="color-preset-swatch" data-color="#000000" style="background:#000000"></div>
-            <div class="color-preset-swatch" data-color="#00ffff" style="background:#00ffff"></div>
-            <div class="color-preset-swatch" data-color="#ff00ff" style="background:#ff00ff"></div>
-            <div class="color-preset-swatch" data-color="#ffff00" style="background:#ffff00"></div>
-          </div>
-          </div>
-        </div>
-      </div>
+        <ul class="results" id="results"></ul>
+      </section>
+
+      <!-- Pages 1..n: one canvas, icons placed by index -->
+      <div class="icons" id="icons"></div>
     </div>
 
-    <!-- Properties Panel -->
-    <div class="panel" id="propertiesPanel">
-      <div class="panel-header">
-        <span class="panel-title">Properties</span>
-      </div>
-      <div class="panel-body">
-        <div class="props-grid">
-          <div class="props-field" data-axis="x">
-            <label class="props-label" for="propX" id="propLabelX">X</label>
-            <div class="props-input-wrap">
-              <input type="number" class="props-input" id="propX" step="1" disabled>
-              <span class="props-unit">px</span>
-            </div>
-          </div>
-          <div class="props-field props-field--wide" data-axis="w">
-            <label class="props-label props-label--wide" for="propW">Width</label>
-            <div class="props-input-wrap">
-              <input type="number" class="props-input" id="propW" min="1" step="1" disabled>
-              <span class="props-unit">px</span>
-            </div>
-          </div>
-          <div class="props-lock-wrap">
-            <span class="props-lock-rail props-lock-rail--top" aria-hidden="true"></span>
-            <span class="props-lock-rail props-lock-rail--bot" aria-hidden="true"></span>
-            <button class="props-lock-btn" id="propAspectLock" title="Link Width &amp; Height" disabled>
-              <svg><use href="#icon-chain-unlinked"/></svg>
-            </button>
-          </div>
-          <div class="props-field" data-axis="y">
-            <label class="props-label" for="propY" id="propLabelY">Y</label>
-            <div class="props-input-wrap">
-              <input type="number" class="props-input" id="propY" step="1" disabled>
-              <span class="props-unit">px</span>
-            </div>
-          </div>
-          <div class="props-field props-field--wide" data-axis="h">
-            <label class="props-label props-label--wide" for="propH">Height</label>
-            <div class="props-input-wrap">
-              <input type="number" class="props-input" id="propH" min="1" step="1" disabled>
-              <span class="props-unit">px</span>
-            </div>
-          </div>
-        </div>
-        <hr class="props-section-sep" aria-hidden="true">
-        <div class="props-transform-row">
-          <div class="props-rotate-control" title="Rotation">
-            <svg class="props-rotate-glyph" aria-hidden="true"><use href="#icon-rotate"/></svg>
-            <div class="props-input-wrap props-rotate-wrap">
-              <input type="number" class="props-input props-rotate-input" id="propRotation" step="1" value="0" disabled>
-              <span class="props-unit">°</span>
-            </div>
-          </div>
-          <span class="props-transform-divider" aria-hidden="true"></span>
-          <button class="props-flip-btn" id="propFlipH" title="Flip Horizontal" disabled>
-            <svg aria-hidden="true"><use href="#icon-flip-horizontal"/></svg>
-          </button>
-          <button class="props-flip-btn" id="propFlipV" title="Flip Vertical" disabled>
-            <svg aria-hidden="true"><use href="#icon-flip-vertical"/></svg>
-          </button>
-        </div>
-        <div class="props-align-row" id="propAlignBar" role="group" aria-label="Align to canvas">
-          <button class="props-align-btn" data-align="l" title="Align Left Edges" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-left"/></svg>
-          </button>
-          <button class="props-align-btn" data-align="ch" title="Align Horizontal Centers" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-center-h"/></svg>
-          </button>
-          <button class="props-align-btn" data-align="r" title="Align Right Edges" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-right"/></svg>
-          </button>
-          <span class="props-align-sep" aria-hidden="true"></span>
-          <button class="props-align-btn" data-align="t" title="Align Top Edges" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-top"/></svg>
-          </button>
-          <button class="props-align-btn" data-align="cv" title="Align Vertical Centers" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-center-v"/></svg>
-          </button>
-          <button class="props-align-btn" data-align="b" title="Align Bottom Edges" disabled>
-            <svg aria-hidden="true"><use href="#icon-align-bottom"/></svg>
-          </button>
-        </div>
+    <div class="page-dots" id="page-dots"></div>
 
-        <!-- ── Shape-tool extension (visible only when shape tool active) ── -->
-        <section class="props-shape" id="propsShapeSection" hidden aria-label="Shape properties">
-          <div class="props-shape-divider" aria-hidden="true">
-            <span class="props-shape-divider-line"></span>
-            <span class="props-shape-divider-tag">SHAPE</span>
-            <span class="props-shape-divider-line"></span>
-          </div>
-
-          <!-- Appearance: fill + stroke chips -->
-          <div class="props-shape-row props-shape-row--chips">
-            <div class="props-shape-chipset">
-              <span class="props-shape-tag">Fill</span>
-              <button type="button" class="sh-chip-btn" id="pshFillBtn" title="Fill color">
-                <span class="sh-chip" id="pshFillChip"></span>
-              </button>
-              <button type="button" class="sh-chip-mini" id="pshFillNoneBtn" title="No fill">
-                <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-              </button>
-            </div>
-            <button type="button" class="sh-swap props-shape-swap" id="pshSwapBtn" title="Swap fill and stroke">
-              <svg viewBox="0 0 14 14"><use href="#icon-swap-horizontal-small"/></svg>
-            </button>
-            <div class="props-shape-chipset">
-              <span class="props-shape-tag">Stroke</span>
-              <button type="button" class="sh-chip-btn sh-chip-stroke" id="pshStrokeBtn" title="Stroke color">
-                <span class="sh-chip" id="pshStrokeChip"></span>
-              </button>
-              <button type="button" class="sh-chip-mini" id="pshStrokeNoneBtn" title="No stroke">
-                <svg viewBox="0 0 12 12"><use href="#icon-no-color"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Stroke width + alignment -->
-          <div class="props-shape-row">
-            <label class="props-shape-label" for="pshStrokeWidth">Stroke</label>
-            <div class="props-input-wrap props-shape-numwrap">
-              <input type="number" class="props-input" id="pshStrokeWidth" value="2" min="0" max="500" step="0.5">
-              <span class="props-unit">px</span>
-            </div>
-            <div class="opt-icon-group props-shape-icongroup" id="pshAlignGroup" title="Stroke alignment">
-              <button type="button" class="opt-icon-btn active" data-align="center" title="Align Center">
-                <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-center"/></svg>
-              </button>
-              <button type="button" class="opt-icon-btn" data-align="inner" title="Align Inside">
-                <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-inner"/></svg>
-              </button>
-              <button type="button" class="opt-icon-btn" data-align="outer" title="Align Outside">
-                <svg viewBox="0 0 24 24"><use href="#icon-stroke-align-outer"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <!-- Stroke type (preset dropdown) -->
-          <div class="props-shape-row">
-            <label class="props-shape-label">Type</label>
-            <div class="sh-preset-drop props-shape-preset">
-              <button type="button" class="sh-preset-btn" id="pshDashPresetBtn">Solid</button>
-              <div class="sh-preset-menu" id="pshDashPresetMenu" role="listbox"></div>
-            </div>
-          </div>
-
-          <!-- Custom dash editor (only when dashed) -->
-          <div class="props-shape-row props-shape-dash-row" id="pshDashRow">
-            <div class="sh-dash-grid props-shape-dashgrid" id="pshDashGrid" title="Dash, Gap × 3 (Illustrator style)">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshDash1" value="0" min="0" step="1" title="Dash 1">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshGap1"  value="0" min="0" step="1" title="Gap 1">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshDash2" value="0" min="0" step="1" title="Dash 2">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshGap2"  value="0" min="0" step="1" title="Gap 2">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshDash3" value="0" min="0" step="1" title="Dash 3">
-              <input type="number" class="opt-input opt-input-sm sh-dash-inp" id="pshGap3"  value="0" min="0" step="1" title="Gap 3">
-            </div>
-            <div class="props-shape-offset">
-              <span class="props-shape-label props-shape-label--mini" id="pshDashOffsetLabel">Offset</span>
-              <input type="number" class="opt-input opt-input-sm" id="pshDashOffset" value="0" step="1" title="Dash offset">
-            </div>
-          </div>
-
-          <!-- Corner radius (rect only) -->
-          <div class="props-shape-row" id="pshCornerRow">
-            <label class="props-shape-label" for="pshCornerRadius">Radius</label>
-            <div class="props-input-wrap props-shape-numwrap">
-              <input type="number" class="props-input" id="pshCornerRadius" value="0" min="0" max="9999" step="1">
-              <span class="props-unit">px</span>
-            </div>
-          </div>
-
-          <!-- Cap + join -->
-          <div class="props-shape-row props-shape-row--split">
-            <div class="props-shape-cell">
-              <span class="props-shape-label props-shape-label--mini">Cap</span>
-              <div class="opt-icon-group props-shape-icongroup" id="pshCapGroup">
-                <button type="button" class="opt-icon-btn active" data-cap="butt" title="Butt Cap">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-butt"/></svg>
-                </button>
-                <button type="button" class="opt-icon-btn" data-cap="round" title="Round Cap">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-round"/></svg>
-                </button>
-                <button type="button" class="opt-icon-btn" data-cap="square" title="Square Cap">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-cap-square"/></svg>
-                </button>
-              </div>
-            </div>
-            <div class="props-shape-cell">
-              <span class="props-shape-label props-shape-label--mini">Join</span>
-              <div class="opt-icon-group props-shape-icongroup" id="pshJoinGroup">
-                <button type="button" class="opt-icon-btn active" data-join="miter" title="Miter Join">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-miter"/></svg>
-                </button>
-                <button type="button" class="opt-icon-btn" data-join="round" title="Round Join">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-round"/></svg>
-                </button>
-                <button type="button" class="opt-icon-btn" data-join="bevel" title="Bevel Join">
-                  <svg viewBox="0 0 24 24"><use href="#icon-stroke-join-bevel"/></svg>
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </section>
-
-        <!-- ── Text-tool extension (visible only when text tool active) ── -->
-        <section class="props-shape props-text" id="propsTextSection" hidden aria-label="Text properties">
-          <div class="props-shape-divider" aria-hidden="true">
-            <span class="props-shape-divider-line"></span>
-            <span class="props-shape-divider-tag">TEXT</span>
-            <span class="props-shape-divider-line"></span>
-          </div>
-
-          <!-- Font dropdown -->
-          <div class="props-shape-row props-text-row--font">
-            <label class="props-shape-label">Font</label>
-            <div class="tx-fontdrop props-text-fontdrop" id="ptxFontDrop">
-              <button type="button" class="tx-fontdrop-btn" id="ptxFontBtn">Arial</button>
-              <div class="tx-fontdrop-menu" id="ptxFontMenu" role="listbox"></div>
-            </div>
-          </div>
-
-          <!-- Size + Fill (split row) -->
-          <div class="props-shape-row props-shape-row--split">
-            <div class="props-shape-cell">
-              <span class="props-shape-label props-shape-label--mini">Size</span>
-              <div class="tx-sizebox props-text-sizebox" id="ptxSizeBox">
-                <input type="text" class="opt-input opt-input-sm" id="ptxSize" value="24">
-                <span class="tx-size-toggle" id="ptxSizeToggle"></span>
-                <div class="tx-size-menu" id="ptxSizeMenu"></div>
-              </div>
-            </div>
-            <div class="props-shape-cell">
-              <span class="props-shape-label props-shape-label--mini">Fill</span>
-              <button type="button" class="tx-fill-swatch" id="ptxFillBtn" title="Text Color">
-                <span class="tx-fill-chip" id="ptxFillChip"></span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Line spacing -->
-          <div class="props-shape-row props-text-row--spacing">
-            <label class="props-shape-label" for="ptxLineSpacingNum">Line</label>
-            <input type="range" class="opt-range props-text-range" id="ptxLineSpacing" min="0.5" max="3" step="0.05" value="1.2">
-            <input type="number" class="opt-input opt-input-sm" id="ptxLineSpacingNum" value="1.20" step="0.05" min="0.5" max="3">
-          </div>
-
-          <!-- Letter spacing -->
-          <div class="props-shape-row props-text-row--spacing">
-            <label class="props-shape-label" for="ptxLetterSpacingNum">Letter</label>
-            <input type="range" class="opt-range props-text-range" id="ptxLetterSpacing" min="-10" max="40" value="0">
-            <input type="number" class="opt-input opt-input-sm" id="ptxLetterSpacingNum" value="0" min="-10" max="40">
-            <span class="props-unit">px</span>
-          </div>
-
-          <!-- Alignment -->
-          <div class="props-shape-row">
-            <label class="props-shape-label">Align</label>
-            <div class="opt-icon-group props-shape-icongroup" id="ptxAlignGroup">
-              <button type="button" class="opt-icon-btn active" data-align="left" title="Left"><svg viewBox="0 0 24 24"><use href="#icon-text-align-left"/></svg></button>
-              <button type="button" class="opt-icon-btn" data-align="center" title="Center"><svg viewBox="0 0 24 24"><use href="#icon-text-align-center"/></svg></button>
-              <button type="button" class="opt-icon-btn" data-align="right" title="Right"><svg viewBox="0 0 24 24"><use href="#icon-text-align-right"/></svg></button>
-              <button type="button" class="opt-icon-btn" data-align="justify" title="Justify"><svg viewBox="0 0 24 24"><use href="#icon-text-align-justify"/></svg></button>
-            </div>
-          </div>
-
-          <!-- Style -->
-          <div class="props-shape-row">
-            <label class="props-shape-label">Style</label>
-            <div class="opt-icon-group props-shape-icongroup" id="ptxStyleGroup">
-              <button type="button" class="opt-icon-btn tx-style-b" data-style="bold"      title="Bold (Ctrl+B)"><b>B</b></button>
-              <button type="button" class="opt-icon-btn tx-style-i" data-style="italic"    title="Italic (Ctrl+I)"><i>I</i></button>
-              <button type="button" class="opt-icon-btn tx-style-u" data-style="underline" title="Underline (Ctrl+U)"><u>U</u></button>
-            </div>
-          </div>
-        </section>
-      </div>
+    <div class="dock" id="dock">
+      <div class="dock__icons" id="dock-icons"></div>
     </div>
 
-    <!-- Layers / History (combined springboard panel) -->
-    <div class="panel panel--bottom" id="layersHistoryPanel" data-active-tab="layers">
-      <div class="panel-header panel-header--tabs">
-        <div class="panel-tabs" role="tablist" aria-label="Layers and History">
-          <button class="panel-tab active" type="button" role="tab" aria-selected="true" data-tab="layers" onclick="switchLayersHistoryTab('layers')">Layers</button>
-          <button class="panel-tab" type="button" role="tab" aria-selected="false" data-tab="history" onclick="switchLayersHistoryTab('history')">History</button>
-        </div>
-        <div class="panel-actions" data-actions-for="history" hidden>
-          <button class="panel-btn" onclick="doUndo()" title="Undo (Ctrl+Z)">
-            <svg><use href="#icon-undo"/></svg>
-          </button>
-          <button class="panel-btn" onclick="doRedo()" title="Redo (Ctrl+Y)">
-            <svg><use href="#icon-redo"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Layers tab pane -->
-      <div class="panel-body panel-body--tabbed" data-tab-pane="layers">
-        <div class="opt-group" id="layerOpacityGroup">
-          <span class="opt-label">Opacity</span>
-          <input type="range" class="opt-range" id="layerOpacity" min="0" max="100" value="100">
-          <span id="layerOpacityVal">100%</span>
-        </div>
-        <div class="layers-list" id="layersList"></div>
-        <div class="layer-actions">
-          <div class="layer-actions-group">
-            <button class="panel-btn" onclick="addLayer()" title="Add Layer">
-              <svg><use href="#icon-layer-add"/></svg>
-            </button>
-            <button class="panel-btn" onclick="triggerImportLayer()" title="Import Image as Layer">
-              <svg><use href="#icon-import-layer"/></svg>
-            </button>
-            <button class="panel-btn" onclick="deleteLayer()" title="Delete Layer">
-              <svg><use href="#icon-layer-delete"/></svg>
-            </button>
-          </div>
-          <div class="layer-actions-group">
-            <button class="panel-btn" onclick="mergeLayers()" title="Merge Layers">
-              <svg><use href="#icon-merge-layers"/></svg>
-            </button>
-            <button class="panel-btn" onclick="duplicateLayer()" title="Duplicate Layer">
-              <svg><use href="#icon-duplicate-layer"/></svg>
-            </button>
-            <button class="panel-btn" onclick="moveLayerUp()" title="Move Up">
-              <svg><use href="#icon-layer-move-up"/></svg>
-            </button>
-            <button class="panel-btn" onclick="moveLayerDown()" title="Move Down">
-              <svg><use href="#icon-layer-move-down"/></svg>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- History tab pane -->
-      <div class="panel-body panel-body--tabbed history-panel-body" data-tab-pane="history" hidden>
-        <div class="history-list" id="historyList"></div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ STATUS BAR ═══════════════════ -->
-<div class="statusbar">
-  <span class="status-item" id="statusSize">1920 × 1080</span>
-  <span class="status-sep"></span>
-  <span class="status-item" id="statusPos">X: 0  Y: 0</span>
-  <span class="status-sep"></span>
-  <span class="status-item" id="statusZoom">100%</span>
-  <span class="status-sep"></span>
-  <span class="status-item" id="statusTool">Move</span>
-  <span class="status-spacer"></span>
-  <span class="status-item" id="statusVersionAlt" onclick="openInfoPopup()"></span>
-  <span class="status-item status-system-monitor" id="statusSystemMonitor" title="Waiting for performance data"><span class="status-system-monitor__metric status-system-monitor__metric--cpu">CPU--%</span><span class="status-system-monitor__sep">|</span><span class="status-system-monitor__metric status-system-monitor__metric--gpu">GPU--%</span><span class="status-system-monitor__sep">|</span><span class="status-system-monitor__metric status-system-monitor__metric--ram">RAM-- GB</span></span>
-</div>
-
-<!-- ═══════════════════ NEW IMAGE MODAL ═══════════════════ -->
-<div class="modal-overlay" id="newImageModal">
-  <div class="modal">
-    <div class="modal-title">New Image</div>
-    <div class="dim-pair">
-      <div class="modal-row">
-        <span class="modal-label">Width</span>
-        <input type="number" class="modal-input" id="newWidth" value="1920" min="1" max="8192">
-      </div>
-      <div class="modal-row">
-        <span class="modal-label">Height</span>
-        <input type="number" class="modal-input" id="newHeight" value="1080" min="1" max="8192">
-      </div>
-      <div class="dim-lock-wrap">
-        <span class="dim-lock-rail dim-lock-rail--top" aria-hidden="true"></span>
-        <span class="dim-lock-rail dim-lock-rail--bot" aria-hidden="true"></span>
-        <button type="button" class="dim-lock-btn locked" id="newDimLock" title="Link Width &amp; Height">
-          <svg><use href="#icon-chain-linked"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="modal-row">
-      <span class="modal-label">Background</span>
-      <select class="opt-select" id="newBg" style="flex:1;height:32px">
-        <option value="white">White</option>
-        <option value="black">Black</option>
-        <option value="transparent">Transparent</option>
-      </select>
-    </div>
-    <div class="preset-row">
-      <span class="preset-row-label">Presets</span>
-      <div class="preset-chips" id="newImagePresets">
-        <button type="button" class="preset-chip" data-w="1920" data-h="1080">
-          <span class="preset-chip-name">Full HD</span>
-          <span class="preset-chip-dim">1920 × 1080</span>
-        </button>
-        <button type="button" class="preset-chip" data-w="3840" data-h="2160">
-          <span class="preset-chip-name">4K UHD</span>
-          <span class="preset-chip-dim">3840 × 2160</span>
-        </button>
-        <button type="button" class="preset-chip" data-w="24" data-h="24">
-          <span class="preset-chip-name">Icon 24</span>
-          <span class="preset-chip-dim">24 × 24</span>
-        </button>
-        <button type="button" class="preset-chip" data-w="1024" data-h="1024">
-          <span class="preset-chip-name">Square 1K</span>
-          <span class="preset-chip-dim">1024 × 1024</span>
-        </button>
-        <button type="button" class="preset-chip" data-w="2048" data-h="2048">
-          <span class="preset-chip-name">Square 2K</span>
-          <span class="preset-chip-dim">2048 × 2048</span>
-        </button>
-      </div>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('newImageModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="createNewImage()">Create</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ FILTER MODAL ═══════════════════ -->
-<div class="modal-overlay" id="filterModal">
-  <div class="modal" style="min-width:380px">
-    <div class="modal-title" id="filterTitle">Filter</div>
-    <div class="filter-preview"><canvas id="filterPreviewCanvas"></canvas></div>
-    <div id="filterControls"></div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('filterModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="applyFilter()">Apply</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ ADJUSTMENT PANEL (Brightness/Contrast & Hue/Saturation) ═══════════════════ -->
-<div class="adj-overlay" id="adjOverlay">
-  <div class="adj-panel" id="adjustmentPanel">
-    <div class="adj-titlebar" id="adjTitlebar">
-      <span class="adj-title" id="adjTitle">Adjustment</span>
-      <button class="adj-close" id="adjCloseBtn" onclick="cancelAdjustment()" title="Close">&times;</button>
-    </div>
-    <div class="adj-body" id="adjControls"></div>
-    <div class="adj-footer">
-      <button class="adj-btn" onclick="cancelAdjustment()">Cancel</button>
-      <button class="adj-btn primary" onclick="commitAdjustment()">OK</button>
-    </div>
-  </div>
-</div>
-
-<!-- Hidden file input (open image) -->
-<input type="file" id="fileInput" accept="image/*,image/x-icon,image/vnd.microsoft.icon,.ico,.psd,.psb,image/vnd.adobe.photoshop">
-<input type="file" id="psdFileInput" accept=".psd,image/vnd.adobe.photoshop" hidden>
-
-<!-- Hidden file input — import as layer (multiple raster files) -->
-<input type="file" id="importLayerInput" accept="image/png,image/jpeg,image/jpg,image/gif,image/webp,image/bmp,image/avif" multiple>
-
-<!-- ═══════════════════ BRUSH CURSOR ═══════════════════ -->
-<div id="brushCursor"></div>
-
-<!-- ═══════════════════ RESIZE IMAGE MODAL ═══════════════════ -->
-<div class="modal-overlay" id="resizeImageModal">
-  <div class="modal">
-    <div class="modal-title">Resize Image</div>
-    <div class="dim-pair">
-      <div class="modal-row">
-        <span class="modal-label">Width</span>
-        <input type="number" class="modal-input" id="resizeW" value="1920" min="1" max="16384">
-      </div>
-      <div class="modal-row">
-        <span class="modal-label">Height</span>
-        <input type="number" class="modal-input" id="resizeH" value="1080" min="1" max="16384">
-      </div>
-      <div class="dim-lock-wrap">
-        <span class="dim-lock-rail dim-lock-rail--top" aria-hidden="true"></span>
-        <span class="dim-lock-rail dim-lock-rail--bot" aria-hidden="true"></span>
-        <button type="button" class="dim-lock-btn locked" id="resizeDimLock" title="Link Width &amp; Height">
-          <svg><use href="#icon-chain-linked"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('resizeImageModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="applyResizeImage()">Resize</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ CANVAS SIZE MODAL ═══════════════════ -->
-<div class="modal-overlay" id="canvasSizeModal">
-  <div class="modal">
-    <div class="modal-title">Canvas Size</div>
-    <div class="dim-pair">
-      <div class="modal-row">
-        <span class="modal-label">Width</span>
-        <input type="number" class="modal-input" id="canvasSizeW" value="1920" min="1" max="16384">
-      </div>
-      <div class="modal-row">
-        <span class="modal-label">Height</span>
-        <input type="number" class="modal-input" id="canvasSizeH" value="1080" min="1" max="16384">
-      </div>
-      <div class="dim-lock-wrap">
-        <span class="dim-lock-rail dim-lock-rail--top" aria-hidden="true"></span>
-        <span class="dim-lock-rail dim-lock-rail--bot" aria-hidden="true"></span>
-        <button type="button" class="dim-lock-btn" id="canvasSizeDimLock" title="Link Width &amp; Height">
-          <svg><use href="#icon-chain-unlinked"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="modal-row">
-      <span class="modal-label">Anchor</span>
-      <div class="anchor-grid" id="anchorGrid">
-        <button class="anchor-btn" data-anchor="tl"></button><button class="anchor-btn" data-anchor="tc"></button><button class="anchor-btn" data-anchor="tr"></button>
-        <button class="anchor-btn" data-anchor="ml"></button><button class="anchor-btn active" data-anchor="mc"></button><button class="anchor-btn" data-anchor="mr"></button>
-        <button class="anchor-btn" data-anchor="bl"></button><button class="anchor-btn" data-anchor="bc"></button><button class="anchor-btn" data-anchor="br"></button>
-      </div>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('canvasSizeModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="applyCanvasSize()">Apply</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ IMPORT SIZE MODAL ═══════════════════ -->
-<div class="modal-overlay" id="importSizeModal">
-  <div class="modal import-size-modal">
-    <div class="modal-title">Image Larger Than Canvas</div>
-    <div class="import-size-body">
-      <div class="import-size-desc">
-        <span id="importSizeDims">The incoming image is larger than the canvas.</span>
-        <span class="import-size-desc-q">What would you like to do?</span>
-      </div>
-      <button type="button" class="import-size-card is-default" id="importSizeExpand" data-choice="expand">
-        <div class="import-size-card-icon">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#icon-canvas-expand"/></svg>
-        </div>
-        <div class="import-size-card-text">
-          <div class="import-size-card-title">Expand Canvas</div>
-          <div class="import-size-card-desc">Grow the canvas to fit the entire image. Existing content stays anchored to the top-left.</div>
-        </div>
-        <div class="import-size-card-kbd">Enter</div>
-      </button>
-      <button type="button" class="import-size-card" id="importSizeKeep" data-choice="keep">
-        <div class="import-size-card-icon">
-          <svg viewBox="0 0 40 40" aria-hidden="true"><use href="#icon-canvas-keep"/></svg>
-        </div>
-        <div class="import-size-card-text">
-          <div class="import-size-card-title">Keep Canvas Size</div>
-          <div class="import-size-card-desc">Place the image on the canvas in Free Transform to scale and position before committing.</div>
-        </div>
-      </button>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" id="importSizeCancel">Cancel</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ EXPORT BIT-DEPTH MODAL ═══════════════════ -->
-<div class="modal-overlay" id="exportBitDepthModal">
-  <div class="modal export-modal">
-    <div class="modal-title" id="exportModalTitle">Export BMP</div>
-    <div class="export-options">
-      <label class="export-option selected">
-        <input type="radio" name="exportBitDepth" value="auto" checked>
-        <span class="export-radio"></span>
-        <span class="export-option-text">
-          <span class="export-option-label">Auto Detect</span>
-          <span class="export-option-desc">Scans for transparency. Uses 32-bit RGBA if alpha data is present, otherwise 24-bit RGB.</span>
-        </span>
-      </label>
-      <label class="export-option">
-        <input type="radio" name="exportBitDepth" value="32">
-        <span class="export-radio"></span>
-        <span class="export-option-text">
-          <span class="export-option-label">32-bit (RGBA)</span>
-          <span class="export-option-desc">Four channels (R, G, B, A). Preserves full alpha transparency data in the output file.</span>
-        </span>
-      </label>
-      <label class="export-option">
-        <input type="radio" name="exportBitDepth" value="24">
-        <span class="export-radio"></span>
-        <span class="export-option-text">
-          <span class="export-option-label">24-bit (RGB)</span>
-          <span class="export-option-desc">Three channels (R, G, B). Transparent regions are composited onto a white background.</span>
-        </span>
-      </label>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('exportBitDepthModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="executeExport()">Export</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ EXPORT ICO MODAL ═══════════════════ -->
-<div class="modal-overlay" id="exportIcoModal">
-  <div class="modal ico-modal">
-    <div class="modal-title">Export ICO</div>
-    <div class="ico-size-list">
-      <div class="ico-select-all">
-        <label class="ico-select-all-trigger">
-          <input type="checkbox" id="icoSelectAll" onchange="toggleIcoSelectAll()">
-          <span class="ico-check"></span>
-          <span class="ico-all-label">Select All</span>
+    <!-- An open folder: linen revealed between the parted halves. -->
+    <div class="folder" id="folder" role="dialog" hidden>
+      <div class="folder__linen"></div>
+      <div class="folder__edge" id="folder-edge-top"></div>
+      <div class="folder__edge" id="folder-edge-bottom"></div>
+      <div class="folder__title" id="folder-title">
+        <span class="folder__name" id="folder-name"></span>
+        <label class="folder__field">
+          <input class="folder__input" id="folder-input" type="text" maxlength="40" aria-label="Folder name"
+                 inputmode="none"
+                 autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+          <button class="folder__clear" id="folder-clear" type="button" aria-label="Clear name" hidden></button>
         </label>
       </div>
-      <div class="ico-list-sep"></div>
-      <label class="ico-size-row" data-ico-size="256" data-fmt="png">
-        <input type="checkbox" class="ico-size-cb" value="256" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">256 x 256</span>
-        <span class="ico-format-badge png" onclick="event.preventDefault();toggleIcoRowFormat(this)">PNG</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="128" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="128" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">128 x 128</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="96" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="96" onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">96 x 96</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="64" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="64" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">64 x 64</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="48" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="48" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">48 x 48</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="40" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="40" onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">40 x 40</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="32" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="32" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">32 x 32</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="24" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="24" onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">24 x 24</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="20" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="20" onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">20 x 20</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <label class="ico-size-row" data-ico-size="16" data-fmt="bmp">
-        <input type="checkbox" class="ico-size-cb" value="16" checked onchange="updateIcoSelectAll()">
-        <span class="ico-check"></span>
-        <span class="ico-size-label">16 x 16</span>
-        <span class="ico-format-badge bmp" onclick="event.preventDefault();toggleIcoRowFormat(this)">BMP</span>
-      </label>
-      <div class="ico-ghost-row" id="icoGhostRow" onclick="activateIcoGhostRow()">
-        <span class="ico-ghost-icon">+</span>
-        <span class="ico-ghost-text">Custom size...</span>
-      </div>
-      <div class="ico-ghost-input" id="icoGhostInput" style="display:none">
-        <input type="number" id="icoCustomSizeInput" min="1" max="512" placeholder="e.g. 72">
-        <button class="ico-ghost-add" onclick="addIcoCustomSize()">Add</button>
-      </div>
+      <div class="folder__icons" id="folder-icons"></div>
     </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="closeModal('exportIcoModal')">Cancel</button>
-      <button class="modal-btn primary" onclick="executeIcoExport()">Export</button>
+
+    <!-- A dragged icon rides above everything, pages, dock and folder alike. -->
+    <div class="drag-layer" id="drag-layer"></div>
+  </div>
+
+  <!-- The apps (js/app-host.js), over the Home screen and under the lock
+       screen. Each builds itself inside an element the host adds here, and
+       stays there in the background until it is quit; idle, with none in
+       front, the layer is hidden but never `display: none`. -->
+  <div class="app-layer is-idle" id="app-layer"></div>
+
+  <!-- The keyboard: iOS 6's, the simulator's own (js/keyboard.js), for
+       whatever field has the focus -- on the Home screen or in an app, on a
+       phone or a desktop. The phone's own keyboard never comes up: every
+       text field in the simulator is marked inputmode="none". -->
+  <div class="kb" id="keyboard" aria-hidden="true" hidden></div>
+
+  <!-- Notification Center (js/notification-center.js): iOS 6's sheet of
+       linen, pulled down from the top edge of the screen over the Home
+       screen or an app -- the keyboard too -- and under AssistiveTouch, the
+       lock screen and an alert. What casts its shadow is the sheet's bottom
+       edge, which is what follows the finger. The widgets and the sections
+       are drawn by js/nc/list.js; the words are SVG text, so each baseline
+       lands where it was measured. -->
+  <div class="nc" id="notification-center" hidden>
+    <div class="nc__shadow" id="nc-shadow" aria-hidden="true"></div>
+    <div class="nc__sheet" id="nc-sheet" role="dialog" aria-label="Notification Center">
+      <div class="nc__list" id="nc-list">
+        <div class="nc__widgets" id="nc-widgets"></div>
+        <div class="nc__sections" id="nc-sections"></div>
+      </div>
+      <svg class="nc__empty" id="nc-empty" viewBox="0 0 320 24" preserveAspectRatio="xMidYMid meet" role="img" aria-label="No New Notifications" hidden>
+        <text class="nc__empty-shadow" x="160" y="18.5" aria-hidden="true">No New Notifications</text>
+        <text class="nc__empty-text" x="160" y="17.5" aria-hidden="true">No New Notifications</text>
+      </svg>
+      <span class="nc__corner nc__corner--left" aria-hidden="true"></span>
+      <span class="nc__corner nc__corner--right" aria-hidden="true"></span>
+      <div class="nc__handle" id="nc-handle" role="button" aria-label="Close Notification Center">
+        <span class="nc__grabber" aria-hidden="true"></span>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- ═══════════════════ PNG EXPORT DIALOG ═══════════════════ -->
-<!-- JPG EXPORT DIALOG -->
-<div class="modal-overlay" id="jpgExportModal">
-  <div class="modal jpg-export-modal">
-    <div class="modal-title">Export JPG</div>
-    <div class="jpg-export-body">
-      <div class="jpg-export-preview-pane">
-        <div class="jpg-export-preview-stage" id="jpgExportPreviewStage">
-          <canvas id="jpgExportPreviewCanvas"></canvas>
-          <div class="png-export-working-badge" id="jpgExportWorkingBadge">
-            <span class="png-export-spinner"></span>
-            <span id="jpgExportWorkingLabel">Encoding...</span>
-          </div>
-        </div>
-        <div class="png-export-zoom-bar">
-          <button class="png-export-zb-btn" id="jpgExportZoomOut" title="Zoom out (-)">-</button>
-          <button class="png-export-zb-btn" id="jpgExportZoomIn" title="Zoom in (+)">+</button>
-          <span class="png-export-zb-divider"></span>
-          <button class="png-export-zb-btn" id="jpgExportZoomFit" title="Fit (0)">Fit</button>
-          <button class="png-export-zb-btn" id="jpgExportZoom100" title="100% (1)">100%</button>
-          <button class="png-export-zb-btn" id="jpgExportZoom200" title="200% (2)">200%</button>
-          <button class="png-export-zb-btn" id="jpgExportZoom400" title="400% (3)">400%</button>
-          <span class="png-export-zb-spacer"></span>
-          <span class="png-export-zoom-readout" id="jpgExportZoomReadout">100%</span>
-          <span class="png-export-zb-divider"></span>
-          <span class="png-export-fmt-readout" id="jpgExportFormatReadout">JPG</span>
-          <span class="png-export-size-readout" id="jpgExportSizeReadout">- x -</span>
-        </div>
-      </div>
+  <!-- A banner: a notification as it arrives, rolled in over the top of the
+       screen and away again (js/nc/banner.js). -->
+  <div class="banner" id="banner" role="status" hidden></div>
 
-      <div class="svg-export-options-pane jpg-export-options-pane">
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Encoding</div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="jpgExportQualitySlider">Quality</label>
-            <input type="range" class="png-export-slider jpg-export-slider" id="jpgExportQualitySlider" min="1" max="100" value="90">
-            <div class="svg-export-input-wrap jpg-export-percent-wrap">
-              <input type="number" class="svg-export-input-num" id="jpgExportQualityInput" min="1" max="100" step="1" value="90">
-              <span class="svg-export-input-suffix">%</span>
-            </div>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="jpgExportOptimizeSelect">Optimize</label>
-            <div class="svg-export-cs">
-              <select id="jpgExportOptimizeSelect">
-                <option value="standard">Standard</option>
-                <option value="optimized" selected>Optimized</option>
-                <option value="target">Target size</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row jpg-export-target-row" id="jpgExportTargetRow" hidden>
-            <label class="svg-export-row-label" for="jpgExportTargetInput">Target</label>
-            <div class="svg-export-input-wrap jpg-export-target-wrap">
-              <input type="number" class="svg-export-input-num" id="jpgExportTargetInput" min="1" max="999999" step="1" value="512">
-              <span class="svg-export-input-suffix">KB</span>
-            </div>
-          </div>
-        </div>
+  <!-- AssistiveTouch's button: the Home button, while an app is open
+       (js/assistive-touch.js). -->
+  <button class="assistive-touch" id="assistive-touch" type="button" aria-label="Home" hidden></button>
 
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Color</div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="jpgExportChromaSelect">Chroma</label>
-            <div class="svg-export-cs">
-              <select id="jpgExportChromaSelect">
-                <option value="420" selected>4:2:0 prefilter</option>
-                <option value="422">4:2:2 prefilter</option>
-                <option value="444">4:4:4 source</option>
-              </select>
-            </div>
-          </div>
-          <label class="svg-export-checkbox-row svg-export-indent jpg-export-check-row">
-            <input type="checkbox" id="jpgExportSplitChroma">
-            <span class="svg-export-check svg-export-check-sm"></span>
-            <span class="svg-export-cb-label">Separate chroma quality</span>
-          </label>
-          <div class="svg-export-row jpg-export-chroma-quality-row" id="jpgExportChromaQualityRow" hidden>
-            <label class="svg-export-row-label" for="jpgExportChromaQualitySlider">Chroma Q</label>
-            <input type="range" class="png-export-slider jpg-export-slider" id="jpgExportChromaQualitySlider" min="1" max="100" value="90">
-            <div class="svg-export-input-wrap jpg-export-percent-wrap">
-              <input type="number" class="svg-export-input-num" id="jpgExportChromaQualityInput" min="1" max="100" step="1" value="90">
-              <span class="svg-export-input-suffix">%</span>
-            </div>
-          </div>
-        </div>
+  <!-- While the tray is up under an open app, the app above it is only
+       something to tap to put the tray away (js/switcher.js). -->
+  <div class="switcher-catch" id="switcher-catch" hidden></div>
 
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Transparency</div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="jpgExportMatteSelect">Matte</label>
-            <button class="png-export-matte-well jpg-export-matte-well is-disabled" id="jpgExportMatteWell" type="button" title="Change custom matte color"></button>
-            <div class="svg-export-cs">
-              <select id="jpgExportMatteSelect">
-                <option value="white" selected>White</option>
-                <option value="black">Black</option>
-                <option value="custom">Custom</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-warn jpg-export-alpha-warn" id="jpgExportAlphaWarn" hidden>
-            <svg viewBox="0 0 24 24"><use href="#icon-alert-triangle"/></svg>
-            <span>Transparent pixels will be flattened to the selected matte.</span>
-          </div>
-        </div>
-
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Inspection</div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="jpgExportPreviewSelect">Preview</label>
-            <div class="svg-export-cs">
-              <select id="jpgExportPreviewSelect">
-                <option value="jpg" selected>JPG result</option>
-                <option value="original">Original</option>
-                <option value="difference">Difference map</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row jpg-export-diff-row" id="jpgExportDiffRow" hidden>
-            <label class="svg-export-row-label" for="jpgExportDiffSlider">Strength</label>
-            <input type="range" class="png-export-slider jpg-export-slider" id="jpgExportDiffSlider" min="1" max="16" value="6">
-            <span class="png-export-row-readout" id="jpgExportDiffReadout">6x</span>
-          </div>
-        </div>
-
-        <div class="svg-export-size-readout-row jpg-export-size-row">
-          <span class="svg-export-size-label">Estimated Size</span>
-          <span class="svg-export-size-value" id="jpgExportEstSize">-</span>
-        </div>
-        <div class="jpg-export-detail-readout" id="jpgExportDetailReadout">Q90 - 0.00 bpp</div>
-      </div>
+  <!-- The lock screen, shown at every launch (js/lock-screen.js). The sheet
+       is everything that lifts when the camera grabber is dragged; the closed
+       iris of the camera is what it lifts off. The clock, the date and the
+       label are SVG text so each baseline lands exactly where it was
+       measured, whatever the platform's font metrics. -->
+  <div class="lock" id="lock">
+    <div class="lock__camera" id="lock-camera" aria-hidden="true">
+      <div class="lock__iris"></div>
+      <div class="lock__camera-bar"></div>
     </div>
 
-    <div class="svg-export-footer">
-      <span class="svg-export-foot-divider"></span>
-      <button class="modal-btn" id="jpgExportCancelBtn">Cancel</button>
-      <button class="modal-btn primary" id="jpgExportOkBtn">Export</button>
+    <div class="lock__sheet" id="lock-sheet">
+      <div class="lock__backdrop" id="lock-backdrop" aria-hidden="true">
+        <img class="lock__wallpaper" data-stock="images/wallpapers/lock.png" alt="">
+        <div class="wallpaper-shade wallpaper-shade--top"></div>
+        <div class="wallpaper-shade wallpaper-shade--bottom"></div>
+      </div>
+
+      <!-- Each screen's wallpaper, chosen while the page is still being read,
+           from what Settings last left under ios6.wallpaper (js/wallpaper.js,
+           which checks the choice properly once it runs). So the file starts
+           downloading before any module has arrived, and the stock one is
+           never fetched for a screen that shows something else. A photo is in
+           IndexedDB, which only answers asynchronously: js/wallpaper.js puts
+           it up, and until then the screen shows the black behind it. -->
+      <script>
+        (() => {
+          let stored = null;
+          try {
+            stored = JSON.parse(localStorage.getItem('ios6.wallpaper') || 'null');
+          } catch {
+            stored = null;
+          }
+          const preset = /^images\/wallpapers\/[\w.-]+$/;
+          /* The two that were renamed (RENAMED in js/wallpaper.js). */
+          const renamed = { 'images/wallpapers/1.png': 'images/wallpapers/ios6-100.jpg', 'images/wallpapers/2.jpg': 'images/wallpapers/ios6-104.jpg' };
+          for (const [which, selector] of [['home', '.wallpaper--photo'], ['lock', '.lock__wallpaper']]) {
+            const img = document.querySelector(selector);
+            const choice = stored && stored[which];
+            if (!img || (choice && choice.photo === true)) continue;
+            img.src = choice && preset.test(choice.preset) ? (renamed[choice.preset] || choice.preset) : img.dataset.stock;
+          }
+        })();
+      </script>
+
+      <div class="top-bar lock__lcd" id="lock-lcd">
+        <svg class="lock__lcd-text" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="lock-time lock-date">
+          <text class="lock__time lock__time--shadow" x="160" y="59" aria-hidden="true"></text>
+          <text class="lock__time" id="lock-time" x="160" y="60"></text>
+          <text class="lock__date lock__date--shadow" x="160" y="81.5" aria-hidden="true"></text>
+          <text class="lock__date" id="lock-date" x="160" y="82.5"></text>
+        </svg>
+      </div>
+
+      <div class="bottom-bar lock__bar" id="lock-bar">
+        <div class="slider lock__well" id="lock-well">
+          <div class="slider__label" aria-hidden="true">
+            <svg viewBox="0 0 166 52" preserveAspectRatio="xMidYMid meet">
+              <defs>
+                <!-- Apple's text mask, a white ramp 80pt wide, swept across
+                     the label: where it passes, the text shines white. The
+                     sweep's 2s is a judgement; nothing on the device records
+                     it. SMIL rather than CSS, which WebKit is surer to
+                     repaint inside a mask. -->
+                <mask id="lock-shine" maskUnits="userSpaceOnUse" x="0" y="0" width="166" height="52">
+                  <image class="lock__shine" href="images/lock/shimmer.png" x="-80" y="0" width="80" height="52" preserveAspectRatio="none">
+                    <animate attributeName="x" values="-80;166" dur="2s" repeatCount="indefinite"/>
+                  </image>
+                </mask>
+              </defs>
+              <text class="slider__text" x="83" y="33.25">slide to unlock</text>
+              <text class="slider__text slider__text--shine" x="83" y="33.25" mask="url(#lock-shine)">slide to unlock</text>
+            </svg>
+          </div>
+          <div class="slider__knob" id="lock-knob" role="button" tabindex="0" aria-label="Slide to unlock"></div>
+        </div>
+        <div class="lock__grabber" id="lock-grabber" role="button" aria-label="Camera"></div>
+      </div>
+
+      <div class="lock__camera-shadow" aria-hidden="true"></div>
     </div>
   </div>
-</div>
 
-<div class="modal-overlay" id="pngExportModal">
-  <div class="modal png-export-modal">
-    <div class="modal-title">Export PNG</div>
-    <div class="png-export-body">
-      <!-- LEFT: PREVIEW ─────────────────────────────────────── -->
-      <div class="png-export-preview-pane">
-        <div class="png-export-preview-stage" id="pngExportPreviewStage">
-          <div class="png-export-checker"></div>
-          <canvas id="pngExportPreviewCanvas"></canvas>
-          <div class="png-export-working-badge" id="pngExportWorkingBadge">
-            <span class="png-export-spinner"></span>
-            <span id="pngExportWorkingLabel">Working…</span>
-          </div>
-          <div class="png-export-encode-progress" id="pngExportEncodeProgress">
-            <div class="png-export-encode-progress-fill" id="pngExportEncodeProgressFill"></div>
-          </div>
+  <!-- The backlight going off and on again when Lock is tapped, the way the
+       Sleep button turns the screen dark. It swallows touches while up. -->
+  <div class="backlight" id="backlight" hidden></div>
+
+  <!-- "slide to power off" (js/power-off.js): the lock screen's bars and
+       well, the red knob, the dark glass Cancel button, over the Home screen
+       dimmed. Slid, it hands over to the screen below. -->
+  <div class="power" id="power" hidden>
+    <div class="power__dim" id="power-dim"></div>
+    <div class="top-bar power__top" id="power-top">
+      <div class="slider power__well" id="power-well">
+        <div class="slider__label" aria-hidden="true">
+          <!-- The same text mask as the lock screen's, swept across a label
+               214pt wide instead of 166pt, in proportionally longer so it
+               moves at the same speed. -->
+          <svg viewBox="0 0 214 52" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <mask id="power-shine" maskUnits="userSpaceOnUse" x="0" y="0" width="214" height="52">
+                <image href="images/lock/shimmer.png" x="-80" y="0" width="80" height="52" preserveAspectRatio="none">
+                  <animate attributeName="x" values="-80;214" dur="2.39s" repeatCount="indefinite"/>
+                </image>
+              </mask>
+            </defs>
+            <text class="slider__text" x="107" y="33.25">slide to power off</text>
+            <text class="slider__text slider__text--shine" x="107" y="33.25" mask="url(#power-shine)">slide to power off</text>
+          </svg>
         </div>
-        <div class="png-export-zoom-bar">
-          <button class="png-export-zb-btn" id="pngExportZoomOut" title="Zoom out (−)">&minus;</button>
-          <button class="png-export-zb-btn" id="pngExportZoomIn"  title="Zoom in (+)">+</button>
-          <span class="png-export-zb-divider"></span>
-          <button class="png-export-zb-btn" id="pngExportZoomFit" title="Fit (0)">Fit</button>
-          <button class="png-export-zb-btn" id="pngExportZoom100" title="100% (1)">100%</button>
-          <button class="png-export-zb-btn" id="pngExportZoom200" title="200% (2)">200%</button>
-          <button class="png-export-zb-btn" id="pngExportZoom400" title="400% (3)">400%</button>
-          <span class="png-export-zb-spacer"></span>
-          <span class="png-export-zoom-readout" id="pngExportZoomReadout">100%</span>
-          <span class="png-export-zb-divider"></span>
-          <span class="png-export-fmt-readout" id="pngExportFormatReadout">PNG-24</span>
-          <span class="png-export-size-readout" id="pngExportSizeReadout">— × —</span>
-        </div>
-      </div>
-      <!-- RIGHT: OPTIONS ────────────────────────────────────── -->
-      <div class="svg-export-options-pane png-export-opts">
-        <div class="svg-export-section">
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="pngExportFormatSelect">Format</label>
-            <div class="svg-export-cs">
-              <select id="pngExportFormatSelect">
-                <option value="png24" selected>PNG-24</option>
-                <option value="png8">PNG-8</option>
-              </select>
-            </div>
-          </div>
-        </div>
-        <!-- PNG-24 settings -->
-        <div class="svg-export-section png-export-fmt-settings" id="pngExport24Settings">
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="png24CompressionSelect">Compression</label>
-            <div class="svg-export-cs">
-              <select id="png24CompressionSelect">
-                <option value="standard" selected>Standard</option>
-                <option value="max">Maximum (slower)</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="png24TransparencySelect">Transparency</label>
-            <div class="svg-export-cs">
-              <select id="png24TransparencySelect">
-                <option value="alpha" selected>Preserve alpha</option>
-                <option value="matte">Flatten to matte</option>
-              </select>
-            </div>
-            <button class="png-export-matte-well png-export-matte-well-inline is-disabled" id="png24MatteWell" title="Click to change matte color"></button>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="png24DpiSelect">Resolution</label>
-            <div class="svg-export-cs">
-              <select id="png24DpiSelect">
-                <option value="0" selected>None</option>
-                <option value="72">72 DPI</option>
-                <option value="96">96 DPI</option>
-                <option value="150">150 DPI</option>
-                <option value="300">300 DPI</option>
-                <option value="custom">Custom…</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row" id="png24DpiCustomRow" hidden>
-            <label class="svg-export-row-label" for="png24DpiCustomInput">DPI</label>
-            <div class="svg-export-input-wrap">
-              <input type="number" class="svg-export-input-num" id="png24DpiCustomInput" min="1" max="9999" step="1" value="72">
-            </div>
-          </div>
-          <!-- Metadata -->
-          <div class="png-export-meta-section">
-            <div class="png-export-meta-title">Embedded Metadata</div>
-            <div class="png-export-meta-checkbox-row">
-              <label class="svg-export-checkbox-row">
-                <input type="checkbox" id="png24EmbedSrgb">
-                <span class="svg-export-check svg-export-check-sm"></span>
-                <span class="svg-export-cb-label">Embed sRGB color profile</span>
-              </label>
-              <label class="svg-export-checkbox-row">
-                <input type="checkbox" id="png24MetaDateTime" checked>
-                <span class="svg-export-check svg-export-check-sm"></span>
-                <span class="svg-export-cb-label">Date and time</span>
-              </label>
-            </div>
-            <div class="svg-export-row png-export-meta-optional-row" id="png24MetaCopyrightRow">
-              <label class="svg-export-checkbox-row png-export-meta-toggle">
-                <input type="checkbox" id="png24MetaCopyrightEnable">
-                <span class="svg-export-check svg-export-check-sm"></span>
-                <span class="svg-export-cb-label png-export-meta-toggle-label">Copyright</span>
-              </label>
-              <input type="text" class="svg-export-input-text" id="png24MetaCopyright" placeholder="© You" maxlength="255" disabled>
-            </div>
-            <div class="png-export-meta-custom png-export-meta-optional-row" id="png24MetaCustomRow">
-              <div class="png-export-meta-custom-list" id="png24MetaCustomList"></div>
-              <div class="png-export-meta-custom-add">
-                <label class="svg-export-checkbox-row png-export-meta-toggle-inline" title="Include key/value metadata in export">
-                  <input type="checkbox" id="png24MetaCustomEnable">
-                  <span class="svg-export-check svg-export-check-sm"></span>
-                </label>
-                <input type="text" class="svg-export-input-text png-export-meta-custom-key" id="png24MetaCustomKey" placeholder="Key" maxlength="79" disabled>
-                <input type="text" class="svg-export-input-text png-export-meta-custom-value" id="png24MetaCustomValue" placeholder="Value" maxlength="1023" disabled>
-                <button class="png-export-mini-btn png-export-meta-custom-add-btn" id="png24MetaCustomAddBtn" type="button" title="Add custom field" disabled>+</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- PNG-8 settings -->
-        <div class="svg-export-section png-export-fmt-settings" id="pngExport8Settings" hidden>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="pngExportColorSelect">Colors</label>
-            <div class="svg-export-cs">
-              <select id="pngExportColorSelect">
-                <option value="2">2</option>
-                <option value="4">4</option>
-                <option value="8">8</option>
-                <option value="16">16</option>
-                <option value="32">32</option>
-                <option value="64">64</option>
-                <option value="128">128</option>
-                <option value="256" selected>256</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="pngExportDither">Dither</label>
-            <input type="range" class="png-export-slider" id="pngExportDither" min="0" max="100" value="100">
-            <span class="png-export-row-readout" id="pngExportDitherReadout">100%</span>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label">Matte</label>
-            <button class="png-export-matte-well" id="pngExportMatteWell" title="Click to change matte color"></button>
-          </div>
-          <label class="svg-export-checkbox-row">
-            <input type="checkbox" id="pngExportTransparency" checked>
-            <span class="svg-export-check svg-export-check-sm"></span>
-            <span class="svg-export-cb-label">Transparency</span>
-          </label>
-          <div class="png-export-color-table-wrap" id="pngExportColorTableWrap">
-            <div class="png-export-section-title-row">
-              <div class="svg-export-section-title-shown">Color Table</div>
-              <span class="png-export-section-aside" id="pngExportActualCount">0 colors</span>
-              <button class="png-export-mini-btn" id="pngExportResetPalette" title="Reset palette and clear locks">Reset</button>
-            </div>
-            <div class="png-export-color-table" id="pngExportColorTable"></div>
-            <div class="png-export-table-hint">Click a swatch to change its color (auto-locks). Right-click for more options.</div>
-          </div>
-        </div>
-        <div class="svg-export-size-readout-row">
-          <span class="svg-export-size-label">    Estimated Size</span>
-          <span class="svg-export-size-value" id="pngExportEstSize">—</span>
-        </div>
+        <div class="slider__knob slider__knob--red" id="power-knob" role="button" tabindex="0" aria-label="Slide to power off"></div>
       </div>
     </div>
-    <div class="svg-export-footer">
-      <span class="svg-export-foot-divider"></span>
-      <button class="modal-btn" id="pngExportCancelBtn">Cancel</button>
-      <button class="modal-btn primary" id="pngExportOkBtn">Export</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ SVG EXPORT DIALOG ═══════════════════ -->
-<div class="modal-overlay" id="svgExportModal">
-  <div class="modal svg-export-modal">
-    <div class="modal-title">Export SVG</div>
-    <div class="svg-export-body">
-      <!-- LEFT: Layer picker ─────────────────────────────── -->
-      <div class="svg-export-layers-pane">
-        <div class="svg-export-layer-list-wrap">
-          <div class="svg-export-layer-list-inner">
-            <label class="svg-export-select-all">
-              <input type="checkbox" id="svgExportSelectAll" checked>
-              <span class="svg-export-layers-heading">Included Layers</span>
-              <span class="svg-export-count-readout" id="svgExportCountReadout">0 of 0</span>
-              <span class="svg-export-check-col"><span class="svg-export-check"></span></span>
-            </label>
-            <div class="svg-export-list-sep"></div>
-            <div class="svg-export-layer-list" id="svgExportLayerList"></div>
-          </div>
-        </div>
-      </div>
-      <!-- RIGHT: Options ──────────────────────────────────── -->
-      <div class="svg-export-options-pane">
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Output</div>
-          <div class="svg-export-row svg-export-dim-row-combined">
-            <label class="svg-export-dim-label" for="svgExportWidthInput">Width</label>
-            <div class="svg-export-input-wrap">
-              <input type="number" class="svg-export-input-num" id="svgExportWidthInput" min="1" step="1">
-              <span class="svg-export-input-suffix">px</span>
-            </div>
-            <label class="svg-export-dim-label" for="svgExportHeightInput">Height</label>
-            <div class="svg-export-input-wrap">
-              <input type="number" class="svg-export-input-num" id="svgExportHeightInput" min="1" step="1">
-              <span class="svg-export-input-suffix">px</span>
-            </div>
-            <button class="svg-export-dim-link" id="svgExportDimLink" type="button" title="Lock aspect ratio">
-              <svg class="svg-export-dim-link-locked"><use href="#icon-chain-linked"/></svg>
-              <svg class="svg-export-dim-link-unlocked"><use href="#icon-chain-unlinked"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Content</div>
-          <div class="svg-export-subgroup" id="svgExportTextSubgroup">
-            <div class="svg-export-row">
-              <label class="svg-export-row-label" for="svgExportTextSelect">Text Format</label>
-              <div class="svg-export-cs">
-                <select id="svgExportTextSelect">
-                  <option value="text">Keep as &lt;text&gt;</option>
-                  <option value="outlines" selected>Convert to outlines</option>
-                </select>
-              </div>
-            </div>
-            <label class="svg-export-checkbox-row svg-export-indent" id="svgExportEmbedFontsRow">
-              <input type="checkbox" id="svgExportEmbedFonts">
-              <span class="svg-export-check svg-export-check-sm"></span>
-              <span class="svg-export-cb-label">Embed custom fonts</span>
-            </label>
-          </div>
-          <div class="svg-export-subgroup" id="svgExportRasterSubgroup">
-            <div class="svg-export-row">
-              <label class="svg-export-row-label" for="svgExportRasterSelect">Raster Images</label>
-              <div class="svg-export-cs">
-                <select id="svgExportRasterSelect">
-                  <option value="embedded" selected>Embedded</option>
-                  <option value="linked">Linked</option>
-                </select>
-              </div>
-            </div>
-            <div class="svg-export-format-group svg-export-indent" id="svgExportFormatGroup">
-              <label class="svg-export-fmt-radio">
-                <input type="radio" name="svgExportRasterFmt" value="png" checked>
-                <span class="svg-export-fmt-dot"></span>
-                <span class="svg-export-fmt-label">PNG</span>
-              </label>
-              <label class="svg-export-fmt-radio">
-                <input type="radio" name="svgExportRasterFmt" value="jpg">
-                <span class="svg-export-fmt-dot"></span>
-                <span class="svg-export-fmt-label">JPG</span>
-              </label>
-              <label class="svg-export-fmt-radio">
-                <input type="radio" name="svgExportRasterFmt" value="webp">
-                <span class="svg-export-fmt-dot"></span>
-                <span class="svg-export-fmt-label">WebP</span>
-              </label>
-            </div>
-            <div class="svg-export-warn" id="svgExportLinkedWarn" hidden>
-              <svg viewBox="0 0 24 24"><use href="#icon-alert-triangle"/></svg>
-              <span>Linked images require both files to ship together.</span>
-            </div>
-          </div>
-        </div>
-        <div class="svg-export-section">
-          <div class="svg-export-section-title">Formatting</div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="svgExportStyleSelect">Styling</label>
-            <div class="svg-export-cs">
-              <select id="svgExportStyleSelect">
-                <option value="attributes" selected>Presentation attributes</option>
-                <option value="inline">Inline style</option>
-                <option value="classes">CSS classes</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-row">
-            <label class="svg-export-row-label" for="svgExportPrecisionSelect">Precision</label>
-            <div class="svg-export-cs svg-export-cs--up">
-              <select id="svgExportPrecisionSelect">
-                <option value="0">0 decimals</option>
-                <option value="1">1 decimal</option>
-                <option value="2" selected>2 decimals</option>
-                <option value="3">3 decimals</option>
-                <option value="4">4 decimals</option>
-              </select>
-            </div>
-          </div>
-          <div class="svg-export-toggles">
-            <label class="svg-export-checkbox-row">
-              <input type="checkbox" id="svgExportMinify">
-              <span class="svg-export-check svg-export-check-sm"></span>
-              <span class="svg-export-cb-label">Minify</span>
-            </label>
-            <label class="svg-export-checkbox-row">
-              <input type="checkbox" id="svgExportResponsive">
-              <span class="svg-export-check svg-export-check-sm"></span>
-              <span class="svg-export-cb-label">Responsive</span>
-            </label>
-          </div>
-          <div class="svg-export-toggles">
-            <label class="svg-export-checkbox-row">
-              <input type="checkbox" id="svgExportCurrentColor">
-              <span class="svg-export-check svg-export-check-sm"></span>
-              <span class="svg-export-cb-label">Use currentColor</span>
-            </label>
-          </div>
-        </div>
-        <div class="svg-export-size-readout-row">
-          <span class="svg-export-size-label">    Estimated Size</span>
-          <span class="svg-export-size-value" id="svgExportSizeValue">—</span>
-        </div>
-      </div>
-    </div>
-    <!-- FOOTER ─────────────────────────────────────────── -->
-    <div class="svg-export-footer">
-      <button class="svg-export-foot-btn" id="svgExportCopyBtn" type="button" title="Copy SVG code to clipboard">
-        <svg class="svg-export-foot-icon"><use href="#icon-copy-svg"/></svg>
-        <span class="svg-export-foot-btn-label">SVG Code</span>
-      </button>
-      <button class="svg-export-foot-btn" id="svgExportPreviewBtn" type="button" title="Open SVG in a new browser tab">
-        <span class="svg-export-foot-btn-label">Preview</span>
-      </button>
-      <span class="svg-export-foot-divider"></span>
-      <button class="modal-btn" id="svgExportCancelBtn">Cancel</button>
-      <button class="modal-btn primary" id="svgExportOkBtn">Export</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ SETTINGS MODAL ═══════════════════ -->
-<div class="modal-overlay settings-overlay" id="settingsModal">
-  <div class="settings-modal">
-    <div class="settings-header">
-      <div class="settings-header-title">
-        <svg class="settings-header-icon"><use href="#icon-settings-gear"/></svg>
-        <span>Settings</span>
-      </div>
-      <button class="settings-close" onclick="cancelSettings()" title="Cancel">&times;</button>
-    </div>
-    <div class="settings-body">
-      <!-- Sidebar: category navigation -->
-      <nav class="settings-sidebar" id="settingsSidebar">
-        <button class="settings-cat active" data-cat="appearance">
-          <span class="settings-cat-dot"></span>
-          <span class="settings-cat-label">Appearance</span>
-        </button>
-        <button class="settings-cat" data-cat="performance">
-          <span class="settings-cat-dot"></span>
-          <span class="settings-cat-label">Performance</span>
-        </button>
-        <button class="settings-cat" data-cat="keyboard">
-          <span class="settings-cat-dot"></span>
-          <span class="settings-cat-label">Keyboard</span>
-        </button>
-        <button class="settings-cat" data-cat="reset">
-          <span class="settings-cat-dot"></span>
-          <span class="settings-cat-label">Reset</span>
-        </button>
-      </nav>
-      <!-- Right pane: category content -->
-      <div class="settings-content" id="settingsContent">
-        <!-- Appearance category -->
-        <section class="settings-panel active" data-panel="appearance">
-          <header class="settings-panel-header">
-            <h2 class="settings-panel-title">Appearance</h2>
-            <p class="settings-panel-sub">Customize how Opsin looks on your device.</p>
-          </header>
-          <div class="settings-section">
-            <div class="settings-section-head">
-              <h3 class="settings-section-title">Color Mode</h3>
-              <p class="settings-section-sub">Choose a theme, or match your system automatically.</p>
-            </div>
-            <div class="theme-choice-grid" id="themeChoiceGrid">
-              <button class="theme-choice" data-mode="light" aria-pressed="false">
-                <div class="theme-choice-preview theme-choice-preview-light">
-                  <div class="tcp-menubar"><span></span><span></span><span></span></div>
-                  <div class="tcp-body">
-                    <div class="tcp-toolbar"><i></i><i></i><i></i></div>
-                    <div class="tcp-canvas"></div>
-                    <div class="tcp-panel"><b></b><b></b></div>
-                  </div>
-                </div>
-                <div class="theme-choice-meta">
-                  <span class="theme-choice-label">Light</span>
-                  <span class="theme-choice-check"><svg viewBox="0 0 24 24" width="14" height="14"><use href="#icon-theme-check"/></svg></span>
-                </div>
-              </button>
-              <button class="theme-choice" data-mode="dark" aria-pressed="true">
-                <div class="theme-choice-preview theme-choice-preview-dark">
-                  <div class="tcp-menubar"><span></span><span></span><span></span></div>
-                  <div class="tcp-body">
-                    <div class="tcp-toolbar"><i></i><i></i><i></i></div>
-                    <div class="tcp-canvas"></div>
-                    <div class="tcp-panel"><b></b><b></b></div>
-                  </div>
-                </div>
-                <div class="theme-choice-meta">
-                  <span class="theme-choice-label">Dark</span>
-                  <span class="theme-choice-check"><svg viewBox="0 0 24 24" width="14" height="14"><use href="#icon-theme-check"/></svg></span>
-                </div>
-              </button>
-              <button class="theme-choice" data-mode="system" aria-pressed="false">
-                <div class="theme-choice-preview theme-choice-preview-system">
-                  <div class="theme-choice-system-layer theme-choice-system-layer-light theme-choice-preview-light" aria-hidden="true">
-                    <div class="tcp-menubar"><span></span><span></span><span></span></div>
-                    <div class="tcp-body">
-                      <div class="tcp-toolbar"><i></i><i></i><i></i></div>
-                      <div class="tcp-canvas"></div>
-                      <div class="tcp-panel"><b></b><b></b></div>
-                    </div>
-                  </div>
-                  <div class="theme-choice-system-layer theme-choice-system-layer-dark theme-choice-preview-dark" aria-hidden="true">
-                    <div class="tcp-menubar"><span></span><span></span><span></span></div>
-                    <div class="tcp-body">
-                      <div class="tcp-toolbar"><i></i><i></i><i></i></div>
-                      <div class="tcp-canvas"></div>
-                      <div class="tcp-panel"><b></b><b></b></div>
-                    </div>
-                  </div>
-                </div>
-                <div class="theme-choice-meta">
-                  <span class="theme-choice-label">System</span>
-                  <span class="theme-choice-check"><svg viewBox="0 0 24 24" width="14" height="14"><use href="#icon-theme-check"/></svg></span>
-                </div>
-              </button>
-            </div>
-            <p class="settings-hint" id="themeHint">The classic Opsin dark theme — easy on the eyes for extended editing sessions.</p>
-          </div>
-        </section>
-
-        <!-- Performance category -->
-        <section class="settings-panel" data-panel="performance">
-          <header class="settings-panel-header">
-            <h2 class="settings-panel-title">Performance</h2>
-            <p class="settings-panel-sub">Monitor real-time CPU, GPU, and RAM usage directly in Opsin.</p>
-          </header>
-
-          <!-- Status bar toggle -->
-          <div class="settings-section">
-            <div class="settings-section-head">
-              <h3 class="settings-section-title">Status Bar</h3>
-              <p class="settings-section-sub">Show or hide live metrics in the bottom status bar.</p>
-            </div>
-            <div class="perf-toggle-row">
-              <div class="perf-toggle-label-group">
-                <span class="perf-toggle-name">Show Performance Stats</span>
-                <span class="perf-toggle-desc">CPU%, GPU%, and RAM usage displayed in real time.</span>
-              </div>
-              <label class="perf-toggle" title="Toggle performance stats">
-                <input type="checkbox" id="perfStatsToggle" checked>
-                <span class="perf-toggle-track"><span class="perf-toggle-dot"></span></span>
-              </label>
-            </div>
-          </div>
-
-          <!-- Helper info + download -->
-          <div class="settings-section">
-            <div class="settings-section-head">
-              <h3 class="settings-section-title">Opsin Helper</h3>
-              <p class="settings-section-sub">A small background service required for live metrics.</p>
-            </div>
-            <div class="helper-card">
-              <div class="helper-card-header">
-                <span class="helper-card-icon">
-                  <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="2" y="3" width="16" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
-                    <path d="M7 17h6M10 14v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-                    <path d="M6 10.5l2-2 2 2 3-3.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                </span>
-                <span class="helper-card-title">What is Opsin Helper?</span>
-              </div>
-              <div class="helper-card-body">
-                <p class="helper-card-text">
-                  Opsin runs entirely in your browser and cannot read your system hardware directly.
-                  <strong>Opsin Helper</strong> is a small, lightweight background service that reads your
-                  CPU, GPU, and RAM and shares it with Opsin over a private local connection —
-                  nothing ever leaves your machine.
-                </p>
-                <p class="helper-card-text">
-                  Once installed it runs silently and starts automatically with Windows,
-                  so you always have live stats without any extra steps.
-                </p>
-                <div class="helper-steps">
-                  <p class="helper-steps-title">How to install:</p>
-                  <ol class="helper-steps-list">
-                    <li>Click <strong>Download Installer</strong> below and save the file</li>
-                    <li>Run <strong>OpsinHelperInstaller.exe</strong> — if Windows SmartScreen appears, click <em>"More info"</em> then <em>"Run anyway"</em></li>
-                    <li>The installer adds the helper to your Windows Startup folder so it launches at login</li>
-                    <li>Reload Opsin — metrics will appear in the status bar within a few seconds</li>
-                  </ol>
-                </div>
-                <div class="helper-safety">
-                  <svg class="helper-safety-icon" viewBox="0 0 16 16" fill="none">
-                    <path d="M8 1.5L2.5 4v4c0 3 2.2 5.7 5.5 6.5C11.3 13.7 13.5 11 13.5 8V4L8 1.5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
-                    <path d="M5.5 8l2 2 3-3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
-                  </svg>
-                  <p class="helper-safety-text">
-                    The installer is safe. It places a single Python-based service that only listens on
-                    <code class="helper-code">localhost:4821</code> — completely inaccessible from the internet.
-                    The full source code (<code class="helper-code">opsin_helper.py</code>) is included in the
-                    download folder so you can inspect exactly what it does.
-                  </p>
-                </div>
-              </div>
-            </div>
-            <a class="helper-dl-btn" href="downloads/OpsinHelperInstaller.exe" download="OpsinHelperInstaller.exe">
-              <svg class="helper-dl-btn-icon" viewBox="0 0 16 16" fill="none">
-                <path d="M8 2v8.5M5 7.5l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                <path d="M3 13.5h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-              </svg>
-              Download Installer
-              <span class="helper-dl-btn-tag">exe · Windows</span>
-            </a>
-          </div>
-        </section>
-
-        <!-- Keyboard category -->
-        <section class="settings-panel" data-panel="keyboard">
-          <header class="settings-panel-header">
-            <h2 class="settings-panel-title">Keyboard</h2>
-            <p class="settings-panel-sub">Customize keyboard shortcuts. Click a shortcut and press the keys you want. Changes are saved when you click OK.</p>
-          </header>
-          <div id="kbEditorRoot" class="kb-editor-root"></div>
-        </section>
-
-        <!-- Reset category -->
-        <section class="settings-panel" data-panel="reset">
-          <header class="settings-panel-header">
-            <h2 class="settings-panel-title">Reset</h2>
-            <p class="settings-panel-sub">Restore default behaviors for prompts, dialogs, and notices you’ve dismissed.</p>
-          </header>
-          <div class="settings-section">
-            <div class="settings-section-head">
-              <h3 class="settings-section-title">Warnings &amp; Dialogs</h3>
-              <p class="settings-section-sub">Brings back every notice you’ve previously checked “Don’t show this again” on.</p>
-            </div>
-            <div class="settings-reset-action">
-              <div class="settings-reset-action-info">
-                <span class="settings-reset-action-name">Reset warnings and dialogs</span>
-                <span class="settings-reset-action-desc">Confirmation prompts, file-import notices, and similar “heads up” messages will start appearing again.</span>
-              </div>
-              <button type="button" class="settings-reset-action-btn" id="resetWarningsBtn" title="Reset all dismissed warnings">
-                <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                  <path d="M3 8a5 5 0 0 1 8.6-3.5L13 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M13 3v3h-3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M13 8a5 5 0 0 1-8.6 3.5L3 10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M3 13v-3h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-                Reset
-              </button>
-            </div>
-          </div>
-        </section>
-      </div>
-    </div>
-    <!-- Footer: commit / cancel -->
-    <div class="settings-footer">
-      <button class="modal-btn" onclick="cancelSettings()">Cancel</button>
-      <button class="modal-btn primary" onclick="commitSettings()">OK</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ IEM — OPEN ICO CHOICE MODAL ═══════════════════ -->
-<div class="modal-overlay iem-modal-overlay" id="iemOpenChoiceModal" hidden>
-  <div class="modal iem-choice-modal">
-    <div class="modal-title">Open Icon File</div>
-    <div class="iem-choice-info" id="iemChoiceInfo"></div>
-    <div class="iem-choice-grid">
-      <button class="iem-choice-card" onclick="IEM.choosePngImport()">
-        <div class="iem-choice-card-icon">
-          <svg viewBox="0 0 24 24"><use href="#icon-image-landscape"/></svg>
-        </div>
-        <div class="iem-choice-card-title">Import as PNG</div>
-        <div class="iem-choice-card-desc">Open the largest size as a single editable raster image. The other sizes are discarded.</div>
-      </button>
-      <button class="iem-choice-card iem-choice-card-primary" onclick="IEM.chooseIconMode()">
-        <div class="iem-choice-card-icon">
-          <svg viewBox="0 0 24 24"><use href="#icon-grid-2x2"/></svg>
-        </div>
-        <div class="iem-choice-card-title">Edit in Icon Mode</div>
-        <div class="iem-choice-card-desc">Edit every embedded size independently. Re-export as a multi-size .ico.</div>
+    <div class="bottom-bar power__bottom" id="power-bottom">
+      <!-- The label is SVG text, like the lock screen's, so its baseline lands
+           where the screenshot has it on every platform. -->
+      <button class="power__cancel" id="power-cancel" type="button" aria-label="Cancel">
+        <svg class="power__cancel-label" viewBox="0 0 100 47" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <text class="power__cancel-emboss" x="50" y="33.6">Cancel</text>
+          <text class="power__cancel-text" x="50" y="32.6">Cancel</text>
+        </svg>
       </button>
     </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="IEM.closeChoiceModal()">Cancel</button>
-    </div>
   </div>
+
+  <!-- Powered off: black, the spinner while it shuts down, then "tap to
+       wake", which brings the phone back up on the lock screen. -->
+  <div class="power-off" id="power-off" hidden>
+    <svg class="power-off__spinner" id="power-spinner" viewBox="0 0 37 37" aria-hidden="true"></svg>
+    <p class="power-off__wake" id="power-wake" hidden>tap to wake</p>
+  </div>
+
+  <div class="alert-layer" id="alert-layer" hidden></div>
+
+  <!-- Invert Colors (js/invert-colors.js): a backdrop filter over
+       everything, shown only while it is on. -->
+  <div class="invert-colors" id="invert-colors" aria-hidden="true" hidden></div>
+
+  <!-- Brightness (js/brightness.js): black over everything, clear at full
+       brightness. The page cannot reach the real backlight. -->
+  <div class="brightness" id="brightness" aria-hidden="true"></div>
 </div>
 
-<!-- ═══════════════════ IEM — NEW ICO PROJECT MODAL ═══════════════════ -->
-<div class="modal-overlay iem-modal-overlay" id="iemNewProjectModal" hidden>
-  <div class="modal iem-add-size-modal">
-    <div class="modal-title">New ICO Project</div>
-    <div class="iem-add-size-row">
-      <span class="iem-add-size-label">Size</span>
-      <input type="number" class="iem-add-size-input" id="iemNewProjectSizeInput" min="1" max="512" value="256" placeholder="e.g. 256">
-      <span class="iem-add-size-unit">px</span>
-    </div>
-    <div class="iem-add-size-error" id="iemNewProjectSizeError"></div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="IEM.closeNewProjectModal()">Cancel</button>
-      <button class="modal-btn primary" onclick="IEM.confirmNewProject()">Create</button>
-    </div>
-  </div>
+<!-- The glass under the screen, and the Home button in it
+     (js/home-button.js, css/home-button.css). Outside the screen box:
+     brightness, Invert Colors and powering off stop at the screen's edge, as
+     they do on a phone. Drawn, not Apple's: the button was hardware. -->
+<div class="chin" id="chin" hidden>
+  <span class="chin__glare" aria-hidden="true"></span>
+  <button class="home-button" id="home-button" type="button" aria-label="Home">
+    <span class="home-button__cap" aria-hidden="true">
+      <span class="home-button__dish"></span>
+      <span class="home-button__glyph"></span>
+    </span>
+  </button>
+</div>
 </div>
 
-<!-- ═══════════════════ IEM — ADD SIZE MODAL ═══════════════════ -->
-<div class="modal-overlay iem-modal-overlay" id="iemAddSizeModal" hidden>
-  <div class="modal iem-add-size-modal">
-    <div class="modal-title">Add Icon Size</div>
-    <div class="iem-add-size-row">
-      <span class="iem-add-size-label">Size</span>
-      <input type="number" class="iem-add-size-input" id="iemAddSizeInput" min="1" max="512" value="32" placeholder="e.g. 72">
-      <span class="iem-add-size-unit">px</span>
-    </div>
-    <div class="iem-add-size-error" id="iemAddSizeError"></div>
-    <div class="iem-add-size-source">
-      <span class="iem-add-size-section">Source</span>
-      <label class="iem-radio-card">
-        <input type="radio" name="iemAddSizeSrc" id="iemRadioMaster" value="master" checked>
-        <span class="iem-radio-dot"></span>
-        <span class="iem-radio-text">
-          <span class="iem-radio-title">Duplicate and resize master</span>
-          <span class="iem-radio-desc">Create a high-fidelity Lanczos resample of the original-largest source image.</span>
-        </span>
-      </label>
-      <label class="iem-radio-card">
-        <input type="radio" name="iemAddSizeSrc" id="iemRadioBlank" value="blank">
-        <span class="iem-radio-dot"></span>
-        <span class="iem-radio-text">
-          <span class="iem-radio-title">Blank canvas</span>
-          <span class="iem-radio-desc">Add a fully transparent canvas at the requested size.</span>
-        </span>
-      </label>
-    </div>
-    <div class="modal-buttons">
-      <button class="modal-btn" onclick="IEM.closeAddSizeModal()">Cancel</button>
-      <button class="modal-btn primary" onclick="IEM.confirmAddSize()">Add</button>
-    </div>
-  </div>
-</div>
-
-<!-- ═══════════════════ COLOR PICKER FLOATING PANEL ═══════════════════ -->
-<div class="cp-panel" id="colorPickerPanel">
-  <div class="cp-titlebar" id="cpTitlebar">
-    <span class="cp-title">Color Picker</span>
-    <button class="cp-close" id="cpCloseBtn" onclick="closeColorPicker()" title="Close">&times;</button>
-  </div>
-  <div class="cp-body">
-    <div class="cp-left">
-      <div class="cp-view-toggle">
-        <button class="cp-vtab active" data-view="spectrum" onclick="cpSwitchView('spectrum')">Spectrum</button>
-        <button class="cp-vtab" data-view="wheel" onclick="cpSwitchView('wheel')">Wheel</button>
-      </div>
-      <div class="cp-view-area">
-        <div class="cp-spectrum-view" id="cpSpectrumView">
-          <div class="cp-sv-field" id="cpSvField">
-            <div class="cp-sv-reticle" id="cpSvReticle"></div>
-          </div>
-          <input type="range" class="cp-hue-slider" id="cpHueSlider" min="0" max="360" value="0">
-        </div>
-        <div class="cp-wheel-view hidden" id="cpWheelView">
-          <div class="cp-wheel" id="cpWheel">
-            <div class="cp-wheel-darken" id="cpWheelDarken"></div>
-            <div class="cp-sv-reticle" id="cpWheelReticle"></div>
-          </div>
-          <input type="range" class="cp-bri-slider" id="cpBriSlider" min="0" max="100" value="100">
-        </div>
-      </div>
-    </div>
-    <div class="cp-right">
-      <div class="cp-view-toggle">
-        <button class="cp-vtab active" data-slider="rgb" onclick="cpSwitchSliders('rgb')">RGB</button>
-        <button class="cp-vtab" data-slider="hsb" onclick="cpSwitchSliders('hsb')">HSB</button>
-        <button class="cp-vtab" data-slider="hsl" onclick="cpSwitchSliders('hsl')">HSL</button>
-      </div>
-      <div class="cp-sliders" id="cpSlidersRgb">
-        <div class="cp-slider-row"><span class="cp-sl">R</span><input type="range" class="cp-range cp-range-r" id="cpR" min="0" max="255" value="255"><input type="number" class="cp-num" id="cpRN" value="255" min="0" max="255"></div>
-        <div class="cp-slider-row"><span class="cp-sl">G</span><input type="range" class="cp-range cp-range-g" id="cpG" min="0" max="255" value="255"><input type="number" class="cp-num" id="cpGN" value="255" min="0" max="255"></div>
-        <div class="cp-slider-row"><span class="cp-sl">B</span><input type="range" class="cp-range cp-range-b" id="cpB" min="0" max="255" value="255"><input type="number" class="cp-num" id="cpBN" value="255" min="0" max="255"></div>
-      </div>
-      <div class="cp-sliders hidden" id="cpSlidersHsb">
-        <div class="cp-slider-row"><span class="cp-sl">H</span><input type="range" class="cp-range cp-range-hue" id="cpHsbH" min="0" max="360" value="0"><input type="number" class="cp-num" id="cpHsbHN" value="0" min="0" max="360"></div>
-        <div class="cp-slider-row"><span class="cp-sl">S</span><input type="range" class="cp-range" id="cpHsbS" min="0" max="100" value="0"><input type="number" class="cp-num" id="cpHsbSN" value="0" min="0" max="100"></div>
-        <div class="cp-slider-row"><span class="cp-sl">B</span><input type="range" class="cp-range" id="cpHsbB" min="0" max="100" value="100"><input type="number" class="cp-num" id="cpHsbBN" value="100" min="0" max="100"></div>
-      </div>
-      <div class="cp-sliders hidden" id="cpSlidersHsl">
-        <div class="cp-slider-row"><span class="cp-sl">H</span><input type="range" class="cp-range cp-range-hue" id="cpHslH" min="0" max="360" value="0"><input type="number" class="cp-num" id="cpHslHN" value="0" min="0" max="360"></div>
-        <div class="cp-slider-row"><span class="cp-sl">S</span><input type="range" class="cp-range" id="cpHslS" min="0" max="100" value="100"><input type="number" class="cp-num" id="cpHslSN" value="100" min="0" max="100"></div>
-        <div class="cp-slider-row"><span class="cp-sl">L</span><input type="range" class="cp-range" id="cpHslL" min="0" max="100" value="50"><input type="number" class="cp-num" id="cpHslLN" value="50" min="0" max="100"></div>
-      </div>
-      <div class="cp-footer">
-        <div class="cp-swatch" id="cpSwatch"></div>
-        <div class="cp-hex-group">
-          <span class="cp-hex-hash">#</span>
-          <input type="text" class="cp-hex-input" id="cpHexInput" value="FFFFFF" maxlength="6" spellcheck="false" autocomplete="off">
-        </div>
-        <button class="cp-eyedropper-btn" id="cpEyedropperBtn" title="Eyedropper" onclick="togglePanelEyedropper()">
-          <svg><use href="#icon-eyedropper"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script src="js/version.js"></script>
-<script src="js/linked_icons.js"></script>
-<script src="js/core/constants.js"></script>
-<script src="js/history/history.js"></script>
-<script src="js/core/config.js"></script>
-<script src="js/core/dom.js"></script>
-<script src="js/core/mathInput.js"></script>
-<script src="js/core/state.js"></script>
-<script src="js/core/activeOperation.js"></script>
-<script src="js/core/coordinates.js"></script>
-<script src="js/core/noticeModal.js"></script>
-<script src="js/script.js"></script>
-<script src="js/history/historyPanel.js"></script>
-<script src="js/document/layers.js"></script>
-<script src="js/document/documentModel.js"></script>
-<script src="js/document/layerTransforms.js"></script>
-<script src="js/document/canvasSize.js"></script>
-<script src="js/document/resizeImage.js"></script>
-<script src="js/core/rendering.js"></script>
-<script src="js/document/imageImport.js"></script>
-<script src="js/document/clipboard.js"></script>
-<script src="js/formats/ag-psd.bundle.js"></script>
-<script src="js/formats/psdImport.js"></script>
-<script src="js/core/events.js"></script>
-<script src="js/tools/toolRegistry.js"></script>
-<script src="js/tools/toolbar.js"></script>
-<script src="js/tools/viewTools.js"></script>
-<script src="js/tools/paintingTools.js"></script>
-<script src="js/tools/fillTools.js"></script>
-<script src="js/tools/selectionTools.js"></script>
-<script src="js/tools/transformTools.js"></script>
-<script src="js/storage/customFonts.js"></script>
-<script src="js/tools/textTool.js"></script>
-<script src="js/tools/drawingTools.js"></script>
-<script src="js/tools/combine.js"></script>
-<script src="js/tools/directSelection.js"></script>
-<script src="js/keyboard/keyboardShortcuts.js"></script>
-<script src="js/export/jpgExport.js"></script>
-<script src="js/export/webpExport.js"></script>
-<script src="js/export/bmpExport.js"></script>
-<script src="js/export/tifExport.js"></script>
-<script src="js/export/pngExport.js"></script>
-<script src="js/export/icoExport.js"></script>
-<script src="js/export/svgExport.js"></script>
-<script src="js/modes/iconEditMode.js"></script>
-<script src="js/core/app.js"></script>
-<script src="js/fullscreenPreview.js"></script>
-<script src="js/core/systemMonitor.js"></script>
-<script src="js/core/telemetryHelper.js"></script>
+<!-- The first paint's guess at the glass: the stored choice and the phone's
+     box, by js/home-style.js's own arithmetic -- an iPhone 5's 320x548pt
+     screen across the width, the glass what is left, at least 88pt of it.
+     Without this the lock screen is drawn the height of the phone and then
+     shrinks. The button is drawn at the Home screen's scale, which the Icon
+     Size setting caps: js/layout.js's, guessed the same way. js/main.js
+     measures properly once it runs. -->
 <script>
-  if (typeof OPSIN_VERSION !== 'undefined') {
-    document.getElementById('statusVersion').textContent = OPSIN_VERSION;
-    document.getElementById('statusVersionAlt').textContent = OPSIN_VERSION;
-  }
+  (() => {
+    let style = 'button';
+    try {
+      const stored = JSON.parse(localStorage.getItem('ios6.homebutton') || 'null');
+      if (stored && stored.style === 'assistive') style = 'assistive';
+    } catch {
+      style = 'button';
+    }
+    if (style !== 'button') return;
+    const root = document.documentElement;
+    const phone = document.getElementById('phone');
+    root.classList.add('has-home-button');
+    const scale = phone.clientWidth / 320;
+    const chin = Math.floor(phone.clientHeight - 548 * scale);
+    if (!(scale > 0) || chin < 88 * scale) {
+      root.classList.remove('has-home-button');
+      return;
+    }
+    /* js/icon-size.js: 60 to 70pt, 63 unless set. */
+    let size = 63;
+    try {
+      const set = parseFloat(localStorage.getItem('ios6.iconsize'));
+      if (set >= 60 && set <= 70) size = set;
+    } catch {
+      size = 63;
+    }
+    phone.style.setProperty('--chin-h', `${chin}px`);
+    phone.style.setProperty('--chin-s', String(Math.min(scale, size / 57)));
+    document.getElementById('chin').hidden = false;
+  })();
 </script>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

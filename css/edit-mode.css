@@ -1,0 +1,56 @@
+/* Edit mode: icons wobble, removable ones grow a delete badge. */
+.is-editing .icon__wobble {
+  animation: wobble-a 280ms linear infinite;
+}
+
+.is-editing .icon--odd .icon__wobble {
+  animation-name: wobble-b;
+  animation-duration: 300ms;
+}
+
+.is-editing .icon--removable .icon__badge { display: block; }
+
+@keyframes wobble-a {
+  0%   { transform: rotate(-1.15deg) translate(-0.35px, 0.25px); }
+  50%  { transform: rotate(1.15deg) translate(0.35px, -0.25px); }
+  100% { transform: rotate(-1.15deg) translate(-0.35px, 0.25px); }
+}
+
+@keyframes wobble-b {
+  0%   { transform: rotate(1.25deg) translate(0.3px, -0.3px); }
+  50%  { transform: rotate(-1.25deg) translate(-0.3px, 0.3px); }
+  100% { transform: rotate(1.25deg) translate(0.3px, -0.3px); }
+}
+
+.icon.is-dragging {
+  transition: none;
+  z-index: 30;
+}
+
+/* A grabbed icon grows a fifth and goes slightly see-through, easing into
+   it. iOS 6 gave it no shadow of its own: it keeps its halo and nothing
+   more. */
+.icon.is-dragging .icon__wobble {
+  animation: none;
+  transform: scale(1.2);
+  opacity: 0.8;
+  transition: transform 150ms ease-out, opacity 150ms linear;
+}
+
+/* Put down, it eases back to size before it takes up the wobble again
+   (js/edit-mode.js removes this once it has). */
+.icon.is-landing .icon__wobble {
+  animation: none;
+  transition: transform 280ms var(--spring), opacity 150ms linear;
+}
+
+.icon.is-removing {
+  pointer-events: none;
+}
+
+.icon.is-removing .icon__wobble {
+  animation: none;
+  transform: scale(0.15);
+  opacity: 0;
+  transition: transform 260ms ease-in, opacity 260ms ease-in;
+}

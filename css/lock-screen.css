@@ -1,0 +1,372 @@
+/* The lock screen.
+ *
+ * Every piece is Apple's own file, and every size and offset was measured off
+ * ios6 refrence screenshots/lockscreen.jpg (an iPod touch 4, 2x) against
+ * those files. In iOS 6 points at scale 1:
+ *
+ *   top panel (BarLCD)     96pt, directly under the 20pt status bar
+ *   clock                  Lock Clock Light, baseline 60pt into the panel
+ *   date                   17pt NeueUI, baseline 82.5pt into the panel
+ *   bottom bar             96pt, on the bottom edge
+ *   well                   20pt in, 22pt down, 52pt tall, 68pt short of the right edge
+ *   knob                   60x47pt, 3pt in and 4pt down inside the well
+ *   label                  centred between the knob and the well's inner end,
+ *                          baseline 33.25pt into the well
+ *   camera grabber         30x52pt, 19pt from the right edge, 22pt down
+ *
+ * The lock screen is scaled with the Home screen (--s). A taller screen gives
+ * the wallpaper the extra height; a wider one gives it to the well. The bars,
+ * the well, the knob and the label are shared with power-off, in
+ * css/lock-bars.css; this file places them and draws the rest.
+ */
+
+.lock {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* The camera, beneath: Apple's closed-iris screen, the one the lock screen
+   lifts to show. Its toolbar is the file's bottom 54pt, kept whole and
+   pinned to the bottom; the iris fills whatever height is left. */
+.lock__camera {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--lock-top) - var(--bar-h));
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  background: #1b1b1b;
+}
+
+.lock__iris {
+  flex: 1;
+  /* The file's top 852px -- everything above the toolbar -- fills the
+     height; its width follows and the sides are cropped. */
+  background: url("../images/lock/camera-ui.png") center top / auto calc(100% * 960 / 852) no-repeat;
+}
+
+.lock__camera-bar {
+  flex: none;
+  aspect-ratio: 640 / 108;
+  background: url("../images/lock/camera-ui.png") center bottom / 100% auto no-repeat;
+}
+
+/* The sheet: wallpaper, panel and bar together, so one transform lifts the
+   whole lock screen off the camera. */
+.lock__sheet {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+/* Apple's shadow along the sheet's bottom edge, falling on the camera while
+   the sheet is lifted. At rest it hangs below the screen. */
+.lock__camera-shadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(15px * var(--s));
+  background: url("../images/lock/camera-shadow.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* Wallpaper ------------------------------------------------------------- */
+/* Black until the wallpaper is drawn over it -- a photo comes out of
+   IndexedDB a moment after launch -- rather than the camera screen under
+   the sheet. It fades with the wallpaper on unlock. */
+.lock__backdrop {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  pointer-events: none;
+}
+
+/* The iPod's own lock wallpaper, 640x960, pinned to the top of the screen
+   and aspect-filled; on the reference it lands pixel for pixel. */
+.lock__wallpaper {
+  position: absolute;
+  left: 0;
+  top: calc(var(--lock-top) - var(--bar-h));
+  width: 100%;
+  height: calc(100% - var(--lock-top) + var(--bar-h));
+  display: block;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* A photo cropped to the screen by Settings' Move and Scale covers exactly
+   the screen, as it was framed (js/wallpaper.js). */
+.lock__wallpaper.is-custom {
+  top: 0;
+  height: 100%;
+  object-position: center;
+}
+
+/* SpringBoard's two shades lie over the lock wallpaper as over the Home
+   screen's: both measured on the reference. The top one starts with the
+   wallpaper. */
+.lock .wallpaper-shade--top {
+  top: calc(var(--lock-top) - var(--bar-h));
+}
+
+/* Top panel -------------------------------------------------------------- */
+.lock__lcd { z-index: 3; }
+
+/* A 96-unit viewBox in a panel 96pt tall: the text is drawn at the Home
+   screen's scale and centred across whatever width the screen has. */
+.lock__lcd-text {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Unkerned, as iOS 6 drew them: the reference's date is exactly the sum of
+   its glyphs' advances, 2px wider than the same words kerned. */
+.lock__time,
+.lock__date {
+  fill: #fff;
+  text-anchor: middle;
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+}
+
+.lock__time {
+  font-family: "iOS6 Lock Clock", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 64.5px;
+  font-weight: 400;
+}
+
+.lock__date {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 17px;
+  font-weight: 400;
+}
+
+/* The panel's text is embossed: a copy a point higher, 63% black, measured
+   under both lines. */
+.lock__time--shadow,
+.lock__date--shadow {
+  fill: rgba(0, 0, 0, 0.63);
+}
+
+/* Bottom bar ------------------------------------------------------------- */
+.lock__bar { z-index: 3; }
+
+/* The well ends 68pt short of the right edge, leaving room for the camera
+   grabber: 19pt, 30pt of grabber, 19pt. */
+.lock__well {
+  left: calc(20px * var(--s));
+  right: calc(68px * var(--s));
+}
+
+.lock__grabber {
+  position: absolute;
+  right: calc(19px * var(--s));
+  top: calc(22px * var(--s));
+  width: calc(30px * var(--s));
+  height: calc(52px * var(--s));
+  background: url("../images/lock/camera-grabber.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* An alarm or the timer going off (js/lock-screen.js, ring()): UIAlertView,
+   css/alert.css's own, standing in the wallpaper between the two bars with
+   no dimming around it. It goes with the sheet, and away as the unlock
+   begins. Its place and its having no dim are from memory of the phone; no
+   capture of it was found. */
+.lock__alert {
+  position: absolute;
+  top: calc(var(--lock-top) + var(--lock-panel-h));
+  bottom: var(--lock-bar-h);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+}
+
+.lock.is-unlocking .lock__alert { display: none; }
+
+/* Hidden as the unlock begins: the fading wallpaper must show the Home
+   screen through it, not the camera. */
+.lock.is-unlocking .lock__camera { visibility: hidden; }
+
+/* Sleep: the screen goes dark, status-bar edge and all, and comes back up on
+   the lock screen. Over everything, and it takes every touch while up. */
+.backlight {
+  position: absolute;
+  inset: 0;
+  z-index: 75;
+  background: #000;
+}
+
+/* Notifications that arrived while locked (js/lock-screen.js): iOS 6's list
+   under the clock, newest first. Built from SpringBoard's pieces and a
+   capture of the same list on iOS 5 (GSMArena's review: refrence/web
+   screenshots/notification center/SOURCES.md), 400px across and a JPEG, so
+   every size here is good to a point or two and none is exact:
+
+     one      alone, in BulletinListLockScreenFirstAlertBG, 304x47pt, in the
+              middle of the wallpaper between the bars
+     more     rows from under the clock's panel, on black at 55%, ruled with
+              AwayBulletinListCellSeparator's dark point and light point
+     a row    the app's icon 29pt, 8pt in; the title 14pt bold 45pt in, the
+              time 11pt bold at the right; under them what it says, 12pt
+     slid     the row becomes its well, AwayBulletinListButton drawn out,
+              with "slide to view" in it, and the icon is the knob */
+.lock__bulletins {
+  position: absolute;
+  top: calc(var(--lock-top) + var(--lock-panel-h));
+  left: 0;
+  right: 0;
+  max-height: calc(100% - var(--lock-top) - var(--lock-panel-h) - var(--lock-bar-h));
+  z-index: 2;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: 0 calc(1px * var(--s)) calc(3px * var(--s)) rgba(0, 0, 0, 0.5);
+}
+
+.lock.is-unlocking .lock__bulletins { display: none; }
+
+/* An alarm going off takes the lock screen first (js/lock-screen.js marks
+   the sheet: Safari 15 has no :has() to ask with). */
+.lock__sheet.is-ringing .lock__bulletins { visibility: hidden; }
+
+.lock-bulletin {
+  position: relative;
+  min-height: calc(46px * var(--s));
+  padding: calc(5px * var(--s)) calc(6px * var(--s)) calc(7px * var(--s)) calc(45px * var(--s));
+  background:
+    url("../images/nc/lock-rule-light.png") 0 100% / 100% calc(1px * var(--s)) no-repeat,
+    url("../images/nc/lock-rule-dark.png") 0 calc(100% - 1px * var(--s)) / 100% calc(1px * var(--s)) no-repeat;
+}
+
+.lock-bulletin__icon {
+  --icon-size: calc(29px * var(--s));
+  position: absolute;
+  left: calc(8px * var(--s));
+  top: calc(8px * var(--s));
+  width: var(--icon-size);
+  height: var(--icon-size);
+  z-index: 1;
+  touch-action: none;
+}
+
+/* A larger target than the artwork: 44pt. */
+.lock-bulletin__icon::after {
+  content: "";
+  position: absolute;
+  inset: calc(-8px * var(--s));
+}
+
+.lock-bulletin__icon .icon__tile {
+  position: relative;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.lock-bulletin__words {
+  display: block;
+  position: relative;
+  color: #fff;
+  font-kerning: none;
+  text-shadow: 0 calc(-1px * var(--s)) 0 rgba(0, 0, 0, 0.6);
+}
+
+.lock-bulletin__title,
+.lock-bulletin__subtitle,
+.lock-bulletin__text {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.lock-bulletin__title {
+  margin-right: calc(60px * var(--s));
+  font-size: calc(14px * var(--s));
+  font-weight: 700;
+  line-height: calc(17px * var(--s));
+}
+
+.lock-bulletin__when {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: calc(11px * var(--s));
+  font-weight: 700;
+  line-height: calc(17px * var(--s));
+}
+
+.lock-bulletin__subtitle {
+  font-size: calc(12px * var(--s));
+  font-weight: 700;
+  line-height: calc(15px * var(--s));
+}
+
+.lock-bulletin__text {
+  font-size: calc(12px * var(--s));
+  line-height: calc(15px * var(--s));
+  color: #cfcfcf;
+}
+
+/* The well a row becomes while its icon is slid. */
+.lock-bulletin__well {
+  position: absolute;
+  top: calc(8px * var(--s));
+  left: calc(5px * var(--s));
+  right: calc(5px * var(--s));
+  height: calc(30px * var(--s));
+  display: none;
+  border-style: solid;
+  border-width: 0 calc(6px * var(--s));
+  border-image: url("../images/nc/lock-well.png") 0 12 fill / 0 calc(6px * var(--s)) stretch;
+}
+
+.lock-bulletin__hint {
+  display: block;
+  font-size: calc(17px * var(--s));
+  line-height: calc(30px * var(--s));
+  text-align: center;
+  color: rgba(255, 255, 255, 0.45);
+  opacity: calc(1 - var(--slid, 0) * 2);
+}
+
+.lock-bulletin.is-sliding .lock-bulletin__well { display: block; }
+.lock-bulletin.is-sliding .lock-bulletin__words { visibility: hidden; }
+
+/* One alone: the pill, in the middle of what the bars leave. */
+.lock__bulletins--one {
+  top: calc((var(--lock-top) + var(--lock-panel-h) + 100% - var(--lock-bar-h)) / 2 - 23.5px * var(--s));
+  left: calc(50% - 152px * var(--s));
+  right: auto;
+  width: calc(304px * var(--s));
+  height: calc(47px * var(--s));
+  background: url("../images/nc/lock-first.png") 0 0 / 100% 100% no-repeat;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.lock__bulletins--one .lock-bulletin {
+  min-height: calc(40px * var(--s));
+  padding-top: calc(3px * var(--s));
+  padding-right: calc(12px * var(--s));
+  background: none;
+}
+
+.lock__bulletins--one .lock-bulletin__icon {
+  top: calc(5px * var(--s));
+}
+
+.lock__bulletins--one .lock-bulletin__subtitle { display: none; }
+
+.lock__bulletins--one .lock-bulletin__well {
+  top: calc(5px * var(--s));
+}

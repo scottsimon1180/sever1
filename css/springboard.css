@@ -1,0 +1,170 @@
+.springboard {
+  position: absolute;
+  top: var(--status-band);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 10;
+}
+
+/* Everything that pages lives in one moving track: Spotlight at x = 0, the
+   icon canvas from x = one screen onward. js/paging.js sets its transition
+   inline: a settle's length and curve follow the flick that started it. */
+.track {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.icons {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  height: 100%;
+  width: calc(var(--page-count) * 100%);
+}
+
+/* Page indicator ------------------------------------------------------- */
+.page-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--dock-h) + var(--dock-lift));
+  height: var(--dots-h);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10px * var(--s));
+  z-index: 20;
+}
+
+/* Flat discs, as UIPageControl drew them: no bevel, no shadow. The others
+   are 30% white, read off the reference against the wallpaper behind them. */
+.dot {
+  width: calc(6px * var(--s));
+  height: calc(6px * var(--s));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+  transition: background 180ms linear;
+}
+
+.dot.is-current { background: #fff; }
+
+/* The magnifier takes a 4pt slot at the head of the row, and the row centres
+   on that; its 10pt image hangs 6pt left of the slot. Both measured: they
+   put the magnifier and the dots where the reference screenshot has them. */
+.dot--spotlight {
+  position: relative;
+  width: calc(4px * var(--s));
+  background: none;
+  opacity: 1;
+}
+
+.dot--spotlight::before {
+  content: "";
+  position: absolute;
+  top: calc(-2px * var(--s));
+  left: calc(-6px * var(--s));
+  width: calc(10px * var(--s));
+  height: calc(10px * var(--s));
+  background: url("../images/springboard/search-dot.png") no-repeat center / contain;
+}
+
+.dot--spotlight.is-current { background: none; }
+
+.dot--spotlight.is-current::before {
+  background-image: url("../images/springboard/search-dot-on.png");
+}
+
+
+/* Dock ------------------------------------------------------------------ */
+.dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  height: calc(var(--dock-h) + var(--dock-lift));
+  padding-bottom: var(--dock-lift);
+}
+
+/* Apple's glass is only the bottom 45pt of the dock -- the icons stand on it
+   and overhang its top edge, which is what gives iOS 6's dock its look. It
+   reaches the bottom edge of the screen, behind the home indicator where
+   there is one, so it is that much deeper than iOS 6's. Only the shelf's
+   surface takes the extra: SBDockBG's 1pt back edge and 3pt front face are
+   cut off as the ends of a border image and kept at their own size, so the
+   shelf's edges look as they did on an iPhone 5. */
+.dock::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  height: calc(var(--dock-glass-h) + var(--dock-lift));
+  border-style: solid;
+  border-width: calc(1px * var(--s)) 0 calc(3px * var(--s));
+  border-image: url("../images/springboard/dock.png") 2 0 6 fill stretch;
+  pointer-events: none;
+}
+
+.dock__icons {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: var(--dock-h);
+  padding-top: var(--grid-top);
+}
+
+/* Where a lifted dock icon was, held open until it goes elsewhere. */
+.dock__gap {
+  flex: none;
+  width: var(--cell-w);
+}
+
+.dock .icon {
+  position: relative;
+  width: var(--cell-w);
+  transform: none;
+}
+
+/* The shelf reflects what sits on it -- a folder whole, not each mini --
+   mirrored 1pt below the artwork. The fade is SBDockMask's, read off the
+   file and moved from its 118x120 canvas onto the 114px artwork: nothing
+   above 62.3%, a quick rise to 17% by 65.8%, then 27.5% at the bottom edge,
+   which the mirror puts nearest the glass. */
+.dock .icon__wobble > .icon__tile {
+  -webkit-box-reflect: below 1px linear-gradient(
+    transparent 62.3%,
+    rgba(0, 0, 0, 0.035) 62.3%,
+    rgba(0, 0, 0, 0.173) 65.8%,
+    rgba(0, 0, 0, 0.275));
+}
+
+/* Both slide aside when a folder opens. Kept on layers of their own so the
+   slide starts at once instead of waiting for them to be painted into one
+   -- the dock's reflections especially. */
+.page-dots,
+.dock {
+  transition:
+    opacity 160ms linear,
+    transform var(--folder-dur) var(--folder-ease);
+  will-change: transform;
+}
+
+.is-spotlight .page-dots,
+.is-spotlight .dock {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A dragged icon rides above everything -- pages, dock and an open folder --
+   so it never changes parent under the finger. */
+.drag-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}

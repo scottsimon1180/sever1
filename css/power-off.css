@@ -1,0 +1,148 @@
+/* "slide to power off", and the screen once it is off.
+ *
+ * The bars, the well and the label are the lock screen's (css/lock-bars.css);
+ * the knob is TelephonyUI's red one, and Cancel its silver bar button in the
+ * single-button bar's well. Cancel is measured off the owner's screenshot,
+ * ios6 refrence screenshots/poweroff.png; the dim cannot be, the app
+ * behind it there being dark itself, and stays a judgement.
+ */
+
+.power {
+  position: absolute;
+  inset: 0;
+  /* Over the lock screen and the alert, under iOS 6's status-bar edge,
+     which stays, as the status bar did. */
+  z-index: 65;
+  touch-action: none;
+}
+
+/* The Home screen darkens behind the bars. How far is a judgement. */
+.power__dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0.7;
+  will-change: opacity;
+}
+
+.power__top,
+.power__bottom { z-index: 1; }
+
+/* The bottom bar is TelephonyUI's single-button bar, bottombarbkgnd: the
+   lock screen's bar with a well cut into it for Cancel to sit in. Its
+   well's round ends are kept whole and only the 26px between them, all
+   alike, stretched. The artwork is the top 96pt; the lift below it keeps
+   .bottom-bar's flat 60% black. Behind Cancel, so under the bar's children. */
+.power__bottom {
+  background: linear-gradient(transparent var(--lock-bar-h), rgba(0, 0, 0, 0.6) var(--lock-bar-h));
+}
+
+.power__bottom::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: -1;
+  height: var(--lock-bar-h);
+  border-style: solid;
+  border-width: 0 calc(33px * var(--s));
+  border-image: url("../images/power/bar-single.png") 0 66 fill stretch;
+  pointer-events: none;
+}
+
+/* No camera grabber here: the well runs the width of the bar, 20pt in from
+   each edge, the lock screen's left margin on both sides. */
+.power__well {
+  left: calc(20px * var(--s));
+  right: calc(20px * var(--s));
+}
+
+/* Cancel: bottombargray, translucent silver over the dark bar, its 14pt
+   round ends kept and the 1px between them stretched. Measured off
+   ios6 refrence screenshots/poweroff.png: 22pt in from each edge, 2pt
+   inside the bar's well, and centred in it at the knob's 47pt height -- its
+   bright face lines up with the knob's above; "Cancel" 25pt bold black,
+   unkerned, its baseline 32.6pt down, over a white line 1pt below at 70%. */
+.power__cancel {
+  position: absolute;
+  left: calc(22px * var(--s));
+  right: calc(22px * var(--s));
+  top: calc(24.5px * var(--s));
+  height: calc(47px * var(--s));
+  border-style: solid;
+  border-width: 0 calc(14.5px * var(--s)) 0 calc(14px * var(--s));
+  border-image: url("../images/power/cancel.png") 0 29 0 28 fill stretch;
+  cursor: pointer;
+}
+
+/* Laid across the whole button, border included, so the viewBox's 47 units
+   are the button's 47pt and the text centres on the button itself. */
+.power__cancel-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-14px * var(--s));
+  right: calc(-14.5px * var(--s));
+  width: calc(100% + 28.5px * var(--s));
+  height: 100%;
+  overflow: visible;
+}
+
+.power__cancel-text,
+.power__cancel-emboss {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 25px;
+  font-weight: 700;
+  text-anchor: middle;
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+}
+
+.power__cancel-text { fill: #000; }
+.power__cancel-emboss { fill: rgba(255, 255, 255, 0.7); }
+
+.power__cancel.is-pressed {
+  border-image-source: url("../images/power/cancel-pressed.png");
+}
+
+.power__cancel:focus-visible {
+  outline: 2px solid rgba(120, 170, 255, 0.9);
+  outline-offset: 2px;
+}
+
+/* Off: black over everything, status-bar edge and all. */
+.power-off {
+  position: absolute;
+  inset: 0;
+  z-index: 76;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* UIActivityIndicatorView's large white spinner: 37pt, twelve spokes, the
+   lead one white and the rest trailing off, turned a spoke at a time, once
+   a second. Drawn, not lifted: UIKit draws it in code. */
+.power-off__spinner {
+  width: calc(37px * var(--s));
+  height: calc(37px * var(--s));
+  animation: power-spin 1s steps(12) infinite;
+}
+
+.power-off__spinner rect { fill: #fff; }
+
+@keyframes power-spin {
+  to { transform: rotate(360deg); }
+}
+
+.power-off__wake {
+  margin: 0;
+  color: #fff;
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: calc(17px * var(--s));
+  font-weight: 400;
+}

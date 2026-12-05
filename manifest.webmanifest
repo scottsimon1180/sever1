@@ -1,0 +1,14 @@
+{
+  "name": "iOS 6",
+  "short_name": "iOS 6",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#41464c",
+  "start_url": "./index.html",
+  "scope": "./",
+  "icons": [
+    { "src": "images/icon/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "images/icon/icon-120.png", "sizes": "120x120", "type": "image/png" }
+  ]
+}

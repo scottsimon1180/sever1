@@ -1,0 +1,196 @@
+/* Mail (apps/mail/). Every rule is scoped to .app--mail.
+
+   One screen: iOS 6's Mail with no account, "Welcome to Mail". Sizes are
+   iOS 6 points times --pt, at UIKit's scale (--app-s, from js/layout.js),
+   read off the owner's captures, refrence/iPod Touch 4 screenshots/misc/
+   mail 1.jpg and mail 2.jpg, at 2px a point. The grouped table is the one
+   Settings draws (apps/settings/settings.css), measured again here: the
+   bar, the pinstriped ground and the card's ring are the same UIKit pieces.
+   Hairlines -- the ring, the separators -- stay one pixel at any scale.
+   What was judged, not measured, says so. */
+
+.app--mail {
+  --pt: calc(1px * var(--app-s, 1));
+  --nav-h: calc(44 * var(--pt));
+  background: #c9cdd6;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --------------------------------------------------------------------- bar */
+
+/* UINavigationBar's default ramp, a 1pt column of it, 44pt; under it its
+   shadow, 3pt, on the table scrolling beneath -- which is why the bar
+   stacks above the page. */
+.app--mail .mail-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: var(--nav-h);
+  background: #6d84a2 url("../../images/uikit/nav-bar.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--mail .mail-bar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(3 * var(--pt));
+  background: url("../../images/uikit/nav-shadow.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+  pointer-events: none;
+}
+
+.app--mail .mail-bar__title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(320 * var(--pt));
+  height: 100%;
+  margin-left: calc(-160 * var(--pt));
+  overflow: visible;
+}
+
+/* -------------------------------------------------------------------- type */
+
+/* Unkerned, as iOS 6 set it. Sizes are in the viewBox's points. */
+.app--mail .mail-type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-kerning: none;
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+
+/* 20pt bold white, the shadow above: half black a point up. */
+.app--mail .mail-type--title {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #fff;
+}
+.app--mail .mail-type--title.mail-type--shade { fill: rgba(0, 0, 0, 0.5); }
+
+/* 24pt bold black: the one row with no mark of its own. */
+.app--mail .mail-type--other {
+  font-size: 24px;
+  font-weight: 700;
+  fill: #000;
+}
+
+/* -------------------------------------------------------------------- page */
+
+/* The table scrolls under the bar. Its ground is UIKit's grouped one: a
+   ramp from #d8dce5 under the bar to #c9cdd6 at the foot, pinstriped --
+   5.5pt lit, 2.5pt shaded by a percent and a half of black -- which stays
+   put while the rows scroll over it. The content is always a pixel taller
+   than the page, so it rubber-bands even where the rows all fit. */
+.app--mail .mail-page {
+  position: absolute;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  /* iOS drew a scroll indicator only while scrolling; a desktop browser's
+     gutter has no place in the phone. Either rule alone hides it. */
+  scrollbar-width: none;
+  background-color: #c9cdd6;
+  background-image:
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0 calc(5.5 * var(--pt)),
+      rgba(0, 0, 0, 0.016) calc(5.5 * var(--pt)) calc(8 * var(--pt))),
+    linear-gradient(#d8dce5, #c9cdd6);
+}
+
+.app--mail .mail-page::-webkit-scrollbar { display: none; }
+
+/* 10pt of ground from the bar to the card's ring, the ring's outer edge 9pt
+   in from the screen, and 31pt under it at the end of the scroll (mail
+   2.jpg). The ring is a pixel of shadow outside the card's box, so each
+   padding is its gap plus that pixel. */
+.app--mail .mail-page__content {
+  min-height: calc(100% + 1px);
+  padding:
+    calc(10 * var(--pt) + 1px)
+    calc(9 * var(--pt) + 1px)
+    calc(31 * var(--pt) + var(--safe-bottom, 0px));
+}
+
+/* ------------------------------------------------------------------- table */
+
+/* A #f7f7f7 card in a #b4b4b4 ring, its corner 8pt at the ring's outer
+   edge; the card's top edge falls into shadow, a hairline of #dfe0e4, and
+   under the ring's foot is a hairline of light. */
+.app--mail .mail-accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: #f7f7f7;
+  border-radius: calc(8 * var(--pt) - 1px);
+  box-shadow:
+    0 0 0 1px #b4b4b4,
+    inset 0 1px 0 #dfe0e4,
+    0 1px 0 1px rgba(255, 255, 255, 0.75);
+}
+
+/* A row is 66pt, the last pixel of it the #cacaca line under it, and the
+   next row starts on a line of white: each row is engraved into the card.
+   The last has no line; the ring is under it. */
+.app--mail .mail-account {
+  position: relative;
+  height: calc(66 * var(--pt));
+  border-bottom: 1px solid #cacaca;
+  box-shadow: inset 0 1px 0 #fefefe;
+  outline: none;
+}
+
+.app--mail .mail-account:first-child { box-shadow: none; }
+
+.app--mail .mail-account:last-child {
+  height: calc(66 * var(--pt) - 1px);
+  border-bottom: 0;
+}
+
+/* A service's mark, centred in its row the way UIKit centred it (mail.js
+   has the rounding). */
+.app--mail .mail-account__mark {
+  position: absolute;
+  left: 50%;
+  display: block;
+  pointer-events: none;
+}
+
+/* "Other", in the row's own 300x65pt, centred across whatever the row's
+   width is. */
+.app--mail .mail-account__other {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(65 * var(--pt));
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* A row held: UIKit's blue, UITableSelection, and its line with it. The
+   marks stay as they are, as an image with no highlighted twin did; "Other"
+   turns white. */
+.app--mail .mail-account.is-pressed {
+  border-bottom-color: #0f5fd0;
+  background: #0469e9 url("../../images/uikit/table-selection.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+  box-shadow: none;
+}
+
+.app--mail .mail-account.is-pressed .mail-type--other { fill: #fff; }
+
+.app--mail .mail-account:focus-visible {
+  box-shadow: inset 0 0 0 calc(2 * var(--pt)) #4a6c9b;
+}

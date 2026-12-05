@@ -1,0 +1,161 @@
+/* iOS 6's lock bars and the slider in them, shared by the lock screen and
+ * "slide to power off". All of it is TelephonyUI's artwork, measured on the
+ * lock screen reference (see css/lock-screen.css), in iOS 6 points times --s.
+ *
+ *   .top-bar       BarLCD, 96pt, under the status bar, a 3pt shadow below it
+ *   .bottom-bar    BarBottomLock, 96pt on the bottom edge, a 3pt shadow above
+ *   .slider        WellLock, 52pt tall; its owner places it
+ *   .slider__knob  60x47pt, 3pt in and 4pt down; --knob-x slides it
+ *   .slider__label the rest of the well, the text centred in it
+ */
+
+.device {
+  /* The top of iOS 6's bars: the bottom of the status bar, below the 1pt
+     edge css/status-bar.css draws, which on the device was the bar's last
+     point. */
+  --lock-top: calc(var(--status-band) + var(--bar-edge));
+  --lock-panel-h: calc(96px * var(--s));
+  --lock-bar-h: calc(96px * var(--s));
+}
+
+.top-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--lock-top);
+  height: var(--lock-panel-h);
+  background: url("../images/lock/bar-lcd.png") 0 0 / 100% 100% no-repeat;
+  will-change: transform;
+}
+
+/* A 3pt shadow under the bar, 21% black at its top edge, read off the
+   reference a half point at a time. */
+.top-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: calc(3px * var(--s));
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.23) 0%,
+    rgba(0, 0, 0, 0.206) 8.3%,
+    rgba(0, 0, 0, 0.161) 25%,
+    rgba(0, 0, 0, 0.109) 41.7%,
+    rgba(0, 0, 0, 0.065) 58.3%,
+    rgba(0, 0, 0, 0.033) 75%,
+    rgba(0, 0, 0, 0.011) 91.7%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* 96pt of Apple's bar. Where a home indicator lifts it, the bar reaches on
+   down to the edge in the flat 60% black its artwork ends in. */
+.bottom-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--lock-bar-h) + var(--dock-lift));
+  background:
+    url("../images/lock/bar-bottom.png") 0 0 / 100% var(--lock-bar-h) no-repeat,
+    linear-gradient(transparent var(--lock-bar-h), rgba(0, 0, 0, 0.6) var(--lock-bar-h));
+  will-change: transform;
+}
+
+/* The same 3pt shadow, cast upward. */
+.bottom-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: calc(3px * var(--s));
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.23) 0%,
+    rgba(0, 0, 0, 0.212) 8.3%,
+    rgba(0, 0, 0, 0.16) 25%,
+    rgba(0, 0, 0, 0.105) 41.7%,
+    rgba(0, 0, 0, 0.06) 58.3%,
+    rgba(0, 0, 0, 0.036) 75%,
+    rgba(0, 0, 0, 0.012) 91.7%,
+    transparent 100%);
+  pointer-events: none;
+}
+
+/* The well: WellLock's rounded ends kept at their own size, only the 1px
+   between them stretched. The artwork is on a pseudo-element so the knob
+   and label are placed from the well's edge, not from inside a border. */
+.slider {
+  position: absolute;
+  top: calc(22px * var(--s));
+  height: calc(52px * var(--s));
+}
+
+.slider::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 0 calc(13.5px * var(--s)) 0 calc(13px * var(--s));
+  border-image: url("../images/lock/well.png") 0 27 0 26 fill stretch;
+  pointer-events: none;
+}
+
+/* The label fills the well from the knob's right edge to 3pt short of the
+   well's end, and centres its text in that. */
+.slider__label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(63px * var(--s));
+  right: calc(3px * var(--s));
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.slider__label svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* 20.85pt at 29% white, unkerned: all measured. */
+.slider__text {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, sans-serif;
+  font-size: 20.85px;
+  font-weight: 400;
+  text-anchor: middle;
+  fill: rgba(255, 255, 255, 0.29);
+  font-kerning: none;
+  font-feature-settings: "kern" 0;
+}
+
+/* The shine: the same words in white, seen only through Apple's ramp as it
+   sweeps across (a SMIL animation in the label's own SVG). */
+.slider__text--shine { fill: #fff; }
+
+.slider__knob {
+  position: absolute;
+  left: calc(3px * var(--s));
+  top: calc(4px * var(--s));
+  width: calc(60px * var(--s));
+  height: calc(47px * var(--s));
+  background: url("../images/lock/knob.png") 0 0 / 100% 100% no-repeat;
+  transform: translate3d(var(--knob-x, 0px), 0, 0);
+  will-change: transform;
+  outline: none;
+}
+
+.slider__knob--red { background-image: url("../images/power/knob.png"); }
+
+.slider__knob:focus-visible {
+  box-shadow: 0 0 0 2px rgba(120, 170, 255, 0.9);
+  border-radius: calc(8px * var(--s));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider__text--shine { display: none; }
+}

@@ -1,0 +1,133 @@
+/* A banner (js/nc/banner.js): a notification as it arrives.
+ *
+ * iOS 6's was a slip of pale glass with round corners, 38pt tall, 2pt in
+ * from the top and the sides of the screen, lying over the status bar and
+ * the 20pt under it. Here it lies at the top of the page instead: iOS's own
+ * status bar is above, and is not the page's to cover.
+ *
+ * Its shape is SpringBoard's BannerMask (15x38pt, 7pt corners); the light
+ * down it is BannerGradient in its three pieces, a wash of white, 36pt, laid
+ * 1pt in; under that the ground UIKit drew in code, for which there is no
+ * file -- white falling to a pale grey, read off a capture of the real one
+ * (GSMArena's review of iOS 5, whose banner iOS 6 kept: see
+ * refrence/web screenshots/notification center/SOURCES.md). The same
+ * capture gives the rest: the app's icon 20pt, 6pt in and 9pt down; the
+ * title 13pt bold and what it says 13pt, both 39pt in, on baselines 15.5
+ * and 31pt down. Small, and a JPEG: good to about a point. Sizes are iOS 6
+ * points at UIKit's scale, --app-s.
+ */
+
+.banner {
+  --pt: calc(1px * var(--app-s));
+  position: absolute;
+  top: calc(var(--status-band) + 2 * var(--pt));
+  left: calc(2 * var(--pt));
+  right: calc(2 * var(--pt));
+  height: calc(38 * var(--pt));
+  /* Over the apps, the keyboard and the sheet's own level; under the lock
+     screen (40), which lists what arrives its own way. */
+  z-index: 39;
+  touch-action: none;
+  /* A plane of its own. The face turns in three dimensions, and in Safari a
+     turning layer is cut by any other layer its plane passes through --
+     half a banner under an app's navigation bar -- unless what holds it
+     flattens it first. */
+  transform: translateZ(0);
+  isolation: isolate;
+}
+
+/* One notification. Two of these overlap for a moment, as one rolls away
+   under the next. It turns about its top edge. */
+.banner__face {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  border-radius: calc(7 * var(--pt));
+  background: linear-gradient(to bottom, #fbfbfc 0%, #ededf0 48%, #dcdde2 100%);
+  box-shadow:
+    0 0 0 calc(0.5 * var(--pt)) rgba(0, 0, 0, 0.55),
+    0 calc(2 * var(--pt)) calc(5 * var(--pt)) rgba(0, 0, 0, 0.5);
+  overflow: hidden;
+}
+
+/* BannerGradient: its ends kept, its middle drawn out. */
+.banner__glass {
+  position: absolute;
+  top: calc(1 * var(--pt));
+  left: 0;
+  right: 0;
+  height: calc(36 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(10 * var(--pt)) 0 calc(6 * var(--pt));
+  border-image: url("../images/nc/banner-middle.png") 0 fill / 0 stretch;
+  background:
+    url("../images/nc/banner-left.png") 0 0 / calc(6 * var(--pt)) 100% no-repeat,
+    url("../images/nc/banner-right.png") 100% 0 / calc(10 * var(--pt)) 100% no-repeat;
+  background-origin: border-box;
+  pointer-events: none;
+}
+
+/* BannerRollGradient, over all of it while it turns: the shade a face
+   turned away from the light is in. js/nc/banner.js fades it. */
+.banner__shade {
+  position: absolute;
+  inset: 0;
+  background: url("../images/nc/banner-roll.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.banner__icon {
+  --icon-size: calc(20 * var(--pt));
+  position: absolute;
+  left: calc(6 * var(--pt));
+  top: calc(9 * var(--pt));
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.banner__icon .icon__tile {
+  position: relative;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Placed by where the baseline is to be, as on the sheet: js/nc/banner.js
+   reads how far below the middle of its line each weight's falls in this
+   browser (--k-regular, --k-bold), which differs between a phone and a
+   desktop by a point or two. */
+.banner__title,
+.banner__text {
+  position: absolute;
+  top: 0;
+  left: calc(39 * var(--pt));
+  right: calc(8 * var(--pt));
+  margin: 0;
+  padding-top: calc((var(--y) - 8 - var(--k) * 13) * var(--pt));
+  font-size: calc(13 * var(--pt));
+  line-height: calc(16 * var(--pt));
+  font-kerning: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.8);
+}
+
+.banner__title {
+  --y: 15.5;
+  --k: var(--k-bold, 0.35);
+  font-weight: 700;
+  color: #1c1c1c;
+}
+
+.banner__text {
+  --y: 31;
+  --k: var(--k-regular, 0.35);
+  color: #3c3c3c;
+}
+
+/* Held: a shade darker, as a control was. Judged. */
+.banner.is-pressed .banner__face { filter: brightness(0.86); }

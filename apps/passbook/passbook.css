@@ -1,0 +1,162 @@
+/* Passbook (apps/passbook/). Every rule is scoped to .app--passbook.
+
+   One screen: iOS 6's Passbook with no passes, its welcome card on black.
+   Sizes are iOS 6 points times --pt, at UIKit's scale (--app-s, from
+   js/layout.js), read off the owner's capture, refrence/iPod Touch 4
+   screenshots/misc/passbook.jpg, at 2px a point; passbook.js has the ones
+   that place the pieces. What was judged, not measured, says so. */
+
+/* Helvetica Neue Light, the device's own, lifted out of its collection by
+   the importer. The UI face has no such weight, and none is synthesized. */
+@font-face {
+  font-family: "iOS6 Passbook Light";
+  src: url("../../fonts/passbook-helvetica-neue-light.ttf") format("truetype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: block;
+}
+
+.app--passbook {
+  --pt: calc(1px * var(--app-s, 1));
+  background: #000;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* -------------------------------------------------------------------- card */
+
+/* WelcomeBackground, 328x414pt with the shadow round it, so 4pt wider each
+   side than a 320pt screen: the card itself runs from 4pt in to 4pt in. On
+   the 3.5" capture its picture starts 26pt under the status bar, which puts
+   its middle 3pt below the screen's; on a taller screen it keeps that -- a
+   judgement. */
+.app--passbook .passbook-card {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 3 * var(--pt));
+  width: calc(328 * var(--pt));
+  height: calc(414 * var(--pt));
+  transform: translate(-50%, -50%);
+}
+
+.app--passbook .passbook-card__face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.app--passbook .passbook-copy {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------- type */
+
+/* Unkerned, as iOS 6 set it, and set from the left. Sizes are in the
+   viewBox's points. */
+.app--passbook .passbook-type {
+  font-family: "iOS6 Passbook Light", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 300;
+  font-kerning: none;
+  letter-spacing: 0;
+}
+
+/* 19pt bold, the UI face: the one line here that is not Light. */
+.app--passbook .passbook-type--welcome {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  fill: #969696;
+}
+
+/* 24pt Light, three lines 26pt apart. */
+.app--passbook .passbook-type--lead {
+  font-size: 24px;
+  fill: #acacac;
+}
+
+/* 12pt Light, seven lines 15pt apart. */
+.app--passbook .passbook-type--body {
+  font-size: 12px;
+  fill: #a2a2a2;
+}
+
+/* 15.5pt Light, centred on its button. */
+.app--passbook .passbook-type--apps {
+  font-size: 15.5px;
+  fill: #aeaeae;
+  text-anchor: middle;
+}
+
+/* ----------------------------------------------------------------- buttons */
+
+.app--passbook .passbook-apps,
+.app--passbook .passbook-info {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.app--passbook .passbook-apps:focus,
+.app--passbook .passbook-info:focus { outline: none; }
+.app--passbook .passbook-apps:focus-visible,
+.app--passbook .passbook-info:focus-visible {
+  outline: calc(2 * var(--pt)) solid #8a8a8a;
+  outline-offset: calc(2 * var(--pt));
+}
+
+/* appstorebutton, 175x37pt, whole: a grey outline on the card. Held,
+   appstorebutton-pressed lies over it, a fifth black. */
+.app--passbook .passbook-apps {
+  background: url("../../images/passbook/button.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--passbook .passbook-apps::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../images/passbook/button-pressed.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.app--passbook .passbook-apps.is-pressed::after { opacity: 1; }
+
+.app--passbook .passbook-apps__label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* CardFaceInfo, 20pt, in the card's corner. Held, it dims, as a UIKit
+   button with no held image did -- a judgement. A 20pt button is smaller
+   than a fingertip. */
+.app--passbook .passbook-info {
+  background: url("../../images/passbook/info.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--passbook .passbook-info::after {
+  content: "";
+  position: absolute;
+  inset: calc(-12 * var(--pt));
+}
+
+.app--passbook .passbook-info.is-pressed { opacity: 0.5; }

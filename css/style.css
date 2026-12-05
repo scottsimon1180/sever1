@@ -1,0 +1,22 @@
+/* iOS 6 Simulator — stable stylesheet entry point. Imports only. */
+@import url("fonts.css");
+@import url("base.css");
+@import url("status-bar.css");
+@import url("springboard.css");
+@import url("icon.css");
+@import url("edit-mode.css");
+@import url("folder.css");
+@import url("newsstand.css");
+@import url("spotlight.css");
+@import url("lock-bars.css");
+@import url("lock-screen.css");
+@import url("power-off.css");
+@import url("app-host.css");
+@import url("assistive-touch.css");
+@import url("home-button.css");
+@import url("alert.css");
+@import url("brightness.css");
+@import url("switcher.css");
+@import url("keyboard.css");
+@import url("notification-center.css");
+@import url("banner.css");

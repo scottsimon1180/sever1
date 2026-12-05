@@ -1,0 +1,208 @@
+/* Music (apps/music/). Every rule is scoped to .app--music.
+
+   One screen: iOS 6's Music with nothing in its library. Sizes are iOS 6
+   points times --pt, at UIKit's scale (--app-s, from js/layout.js), and were
+   read off the owner's capture, refrence/iPod Touch 4 screenshots/misc/
+   music.jpg, at 2px a point; music.js has the ones that place the pieces.
+   The art is iPodUI.framework's own (images/music/). What was judged, not
+   measured, says so. */
+
+.app--music {
+  --pt: calc(1px * var(--app-s, 1));
+  /* The ground, flat from the bar's shadow to the bottom edge: #e9eaec on
+     every row of the capture. */
+  background: #e9eaec;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --------------------------------------------------------------------- bar */
+
+/* nav-bar-bg-silver, 320x44pt, drawn across whatever the width is: it has a
+   grain of its own a few levels deep, so it is stretched, not tiled from a
+   column. */
+.app--music .music-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(44 * var(--pt));
+  background: url("../../images/music/bar.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* The title is centred on the bar, in the bar's 320pt, whatever the
+   screen's width. */
+.app--music .music-bar__title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(320 * var(--pt));
+  height: 100%;
+  margin-left: calc(-160 * var(--pt));
+  overflow: visible;
+}
+
+/* nav-bar-shadow-silver: 33%, 17% and 5% black on the three half-points
+   under the bar, which is the capture's 155, 194, 220 over 233. */
+.app--music .music-bar__shadow {
+  position: absolute;
+  top: calc(44 * var(--pt));
+  left: 0;
+  right: 0;
+  height: calc(2 * var(--pt));
+  background: url("../../images/music/bar-shadow.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* -------------------------------------------------------------------- type */
+
+/* Unkerned, as iOS 6 set it: each line's ink on the capture is the sum of
+   its advances. Sizes are in the viewBox's points. */
+.app--music .music-type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-kerning: none;
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+
+/* The copy a point lower: white, full strength on the capture. */
+.app--music .music-type.music-type--light { fill: #fff; }
+
+/* 20pt bold, baseline 28.5pt down the bar. */
+.app--music .music-type--title {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #434343;
+}
+
+/* 18pt bold. */
+.app--music .music-type--headline {
+  font-size: 18px;
+  font-weight: 700;
+  fill: #747474;
+}
+
+/* 12pt regular: at that size the line is the capture's 254pt wide. */
+.app--music .music-type--hint {
+  font-size: 12px;
+  font-weight: 400;
+  fill: #747474;
+}
+
+/* 12pt bold. */
+.app--music .music-type--store {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #676767;
+}
+
+/* ------------------------------------------------------------------- empty */
+
+/* The note, the two lines and the button, as one block 320x198.5pt. On the
+   3.5" capture its middle is 11.25pt above the middle of the ground under
+   the bar, and that is where it is kept on a taller screen -- a judgement:
+   no capture of this on a 4" screen was to hand. */
+.app--music .music-empty {
+  position: absolute;
+  left: 50%;
+  top: calc(44 * var(--pt) + (100% - 44 * var(--pt)) / 2 - 11.25 * var(--pt));
+  width: calc(320 * var(--pt));
+  height: calc(198.5 * var(--pt));
+  transform: translate(-50%, -50%);
+}
+
+/* NoContentMusic, 54x79.5pt, three quarters opaque over the ground. */
+.app--music .music-empty__note {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.app--music .music-empty__type {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- Store */
+
+/* A dead button: music.js lights it and nothing follows. */
+.app--music .music-store {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.app--music .music-store:focus { outline: none; }
+.app--music .music-store:focus-visible {
+  outline: calc(2 * var(--pt)) solid #4a6c9b;
+  outline-offset: calc(2 * var(--pt));
+}
+
+/* silver-button, 49x28pt: 12pt caps round a middle drawn out to the
+   button's 69pt. */
+.app--music .music-store__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(28 * var(--pt));
+  border: 0 solid transparent;
+  border-width: 0 calc(12 * var(--pt));
+  border-image: url("../../images/music/button.png") 0 24 fill / 0 calc(12 * var(--pt)) stretch;
+}
+
+/* silver-button-pressed, a point taller for the light along its foot. It
+   is translucent, so music.js lays it up whole (.is-whole) rather than leave
+   three slices to meet on a fraction of a pixel; the slices are what shows
+   until it has. */
+.app--music .music-store__held {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(29 * var(--pt));
+  border: 0 solid transparent;
+  border-width: 0 calc(12 * var(--pt));
+  border-image: url("../../images/music/button-pressed.png") 0 24 fill / 0 calc(12 * var(--pt)) stretch;
+  opacity: 0;
+}
+
+.app--music .music-store__held.is-whole {
+  border: 0;
+  border-image: none;
+  background: 0 0 / 100% 100% no-repeat;
+}
+
+.app--music .music-store.is-pressed .music-store__held { opacity: 1; }
+.app--music .music-store.is-pressed .music-store__face { opacity: 0; }
+
+.app--music .music-store__label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Held, the label is white on the dark face with its shadow thrown up, as
+   UIKit turned a silver button's title. No capture of it held: a judgement. */
+.app--music .music-store.is-pressed .music-type--store { fill: #fff; }
+.app--music .music-store.is-pressed .music-type--store.music-type--light {
+  fill: rgba(0, 0, 0, 0.45);
+  transform: translateY(-2px);
+}

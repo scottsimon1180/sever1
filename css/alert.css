@@ -1,0 +1,224 @@
+/* UIAlertView, iOS 6.
+ *
+ * Solved rather than eyeballed, and copied from the SF Symbols browser's iOS 6
+ * theme (css/themes/shared/ios6.css and css/layouts/mobile.css, in
+ * ../16 Apple (SF) Symbols/), where it was fitted against
+ * ios6 refrence screenshots/alert1.jpg -- a Reminder
+ * alert over the Settings screen -- and refrence1.jpg, the same screen without
+ * it, aligned to the pixel. Knowing what lies behind every pixel turned the
+ * capture into equations for the dimming, the panel's opacity and its colour.
+ * That file draws a point as 7/6 of a pixel; every number here is back in
+ * iOS 6's own points. The alert is not scaled with the Home screen.
+ *
+ *   dimming  black, rising from nothing near the middle of the screen to
+ *            0.5 at the corners, in rings about the centre
+ *   panel    276pt wide including a 2pt ring, 9.75pt corners; ring, gloss
+ *            and body one material at 80% opacity
+ *   body     #001346, flat below the gloss
+ *   gloss    a lighter ramp inside an ellipse 207pt by 37pt, centred 10.2pt
+ *            above the body
+ *   ring     #fafafa along the top, grading to #c1c5d1 by 29pt down
+ *   shadow   a crisp edge of 40% black, and a drop of 51% 3.9pt down
+ *   type     an 18pt bold title and a 16pt message on a 20pt line, white,
+ *            engraved a point above in black
+ *   buttons  42pt tall inside a 1pt ring of 33% black, 5pt in from the body,
+ *            5pt corners. Not blue at all: white at an opacity over the
+ *            panel's blue. Of two, the first -- Cancel -- is drawn darker,
+ *            and that darker face is also how a held button looks.
+ */
+
+.alert-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 22px;
+  background: radial-gradient(circle at 50% 50%,
+    rgba(0, 0, 0, 0) 27.5px,
+    rgba(0, 0, 0, 0.136) 72.5px,
+    rgba(0, 0, 0, 0.211) 97.5px,
+    rgba(0, 0, 0, 0.29) 122.5px,
+    rgba(0, 0, 0, 0.356) 147.5px,
+    rgba(0, 0, 0, 0.409) 172.5px,
+    rgba(0, 0, 0, 0.445) 197.5px,
+    rgba(0, 0, 0, 0.47) 222.5px,
+    rgba(0, 0, 0, 0.486) 247.5px,
+    rgba(0, 0, 0, 0.494) 277.5px,
+    rgba(0, 0, 0, 0.5) 300px);
+  animation: alert-fade 0.2s ease-in-out;
+}
+
+/* The panel carries the shadow and the words; the material is a layer under
+   them, so the text does not take its opacity and the gloss does not double
+   up over a translucent body. */
+.alert {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 276px;
+  /* UIKit centred the alert a little high: 3.5pt above the middle. */
+  margin: 0 0 7px;
+  padding: 14.91px 8px 8px;
+  border-radius: 9.75px;
+  text-align: center;
+  color: #fff;
+  box-shadow:
+    0 -0.1px 0.715px 0.564px rgba(0, 0, 0, 0.4),
+    0 3.9px 3.568px 0.295px rgba(0, 0, 0, 0.51);
+  animation: alert-pop 0.4s linear;
+}
+
+/* The ring is padding, not a border, so it is not snapped to whole device
+   pixels. Three opaque layers, since the opacity is taken once: the body
+   outside the gloss ellipse, the gloss ramp inside it, and the ring. */
+.alert::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: 2px;
+  border-radius: inherit;
+  background:
+    radial-gradient(207px 36.96px at 50% -10.21px,
+      transparent 98.5%, #001346 100%) content-box,
+    linear-gradient(
+      #9b9fb2 0,
+      #8d96ad 2px,
+      #7c86a0 6px,
+      #697292 10px,
+      #556283 14px,
+      #425076 18px,
+      #32436c 22px,
+      #2b3b65 26.75px) content-box,
+    linear-gradient(
+      #fafafa 0,
+      #f9faf9 1px,
+      #e4e8f0 2px,
+      #dddfe6 9px,
+      #d0d4de 19.03px,
+      #c1c5d1 28.97px,
+      #bdc2cf 100%) border-box;
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.alert__title {
+  margin: 0 0 8.07px;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 22px;
+  text-shadow: 0 -1px 0 #000;
+}
+
+.alert__text {
+  margin: 0 10px 16px;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 20px;
+  text-shadow: 0 -1px 0 #000;
+}
+
+/* Side by side, 9pt apart; each overhangs the padding by its 1pt ring. */
+.alert__buttons {
+  display: flex;
+  gap: 9px;
+  margin: 0 -1px;
+}
+
+.alert__button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 42px;
+  /* The word sits half a point low of centre on the capture. */
+  padding: 1px 0 0;
+  border: 1px solid rgba(0, 0, 0, 0.33);
+  border-radius: 5px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.66),
+    rgba(255, 255, 255, 0.3) 50%,
+    rgba(255, 255, 255, 0.195) 50%,
+    rgba(255, 255, 255, 0.295)) padding-box;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.26),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.14),
+    inset -0.5px 0 0 rgba(255, 255, 255, 0.14),
+    0 0.5px 0 rgba(255, 255, 255, 0.17);
+}
+
+.alert__button--cancel,
+.alert__button.is-pressed {
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.47),
+    rgba(255, 255, 255, 0.1) 50%,
+    rgba(255, 255, 255, 0) 50%,
+    rgba(255, 255, 255, 0.1)) padding-box;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.15),
+    inset 0.5px 0 0 rgba(255, 255, 255, 0.08),
+    inset -0.5px 0 0 rgba(255, 255, 255, 0.08),
+    0 0.5px 0 rgba(255, 255, 255, 0.17);
+}
+
+/* A held Cancel goes darker still. */
+.alert__button--cancel.is-pressed {
+  background: linear-gradient(
+    rgba(255, 255, 255, 0.3),
+    rgba(255, 255, 255, 0.04) 50%,
+    rgba(0, 0, 0, 0.1) 50%,
+    rgba(255, 255, 255, 0.02)) padding-box;
+}
+
+/* UIAlertView's popup, as UIKit chained it: grow from 0.6 to 1.1 in 0.2s as
+   the window behind fades in, shrink to 0.9 in 1/15s, settle at 1 in 1/7.5s,
+   each stage on UIKit's default ease-in-out. A keyframe's timing function
+   governs the interval that begins at it, so each stage eases on its own. */
+@keyframes alert-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    animation-timing-function: ease-in-out;
+  }
+  66.6667% {
+    transform: scale(0.9);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes alert-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes alert-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Dismissal fades the whole of it out over 0.2s. js/alert.js waits that
+   long before it takes the alert away. */
+.alert-layer.is-closing {
+  animation: alert-fade-out 0.2s ease-in-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert-layer,
+  .alert,
+  .alert-layer.is-closing {
+    animation: none;
+  }
+}

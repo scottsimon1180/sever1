@@ -1,0 +1,250 @@
+/* General > Home Button (home-button-page.js). Imported by settings.css, so
+   its rules come first and lose ties. Every rule is scoped to .app--settings.
+
+   The owner's own page, not iOS 6's, so nothing here was measured off a
+   capture: it is set in the manner of Brightness & Wallpaper's card and of
+   UIKit's grouped tables, in points at the app's scale (--pt), and every
+   number is a judgement. The check is UIKit's own. */
+
+/* ---------------------------------------------------------------- footer */
+
+/* A grouped table's footer, as UIKit set one: 15pt regular in the header's
+   blue-grey, centred, engraved, 10pt in from the card. */
+.app--settings .settings-footer {
+  margin: calc(9 * var(--pt)) calc(10 * var(--pt)) 0;
+  color: #4c566c;
+  font-size: calc(15 * var(--pt));
+  line-height: calc(19 * var(--pt));
+  text-align: center;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.app--settings .settings-footer + .settings-group {
+  margin-top: calc(17 * var(--pt) + 2px);
+}
+
+/* ------------------------------------------------------------- the card */
+
+/* Two phones side by side, each over its name; the chosen one's name is
+   UIKit's checked blue and wears its check. */
+.app--settings .hb-card {
+  display: flex;
+  justify-content: center;
+  padding: calc(19 * var(--pt)) 0 calc(11 * var(--pt));
+}
+
+.app--settings .hb-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(124 * var(--pt));
+  outline: none;
+}
+
+.app--settings .hb-choice.is-pressed .hb-phone { filter: brightness(0.72); }
+
+/* The one this phone has no room for. */
+.app--settings .hb-choice.is-disabled { opacity: 0.38; }
+
+.app--settings .hb-choice:focus-visible .hb-phone {
+  outline: 2px solid #1268d4;
+  outline-offset: calc(4 * var(--pt));
+}
+
+.app--settings .hb-choice__name {
+  position: relative;
+  margin-top: calc(12 * var(--pt));
+  color: #000;
+  font-size: calc(14 * var(--pt));
+  font-weight: 700;
+  line-height: calc(18 * var(--pt));
+  white-space: nowrap;
+}
+
+.app--settings .hb-choice.is-selected .hb-choice__name { color: #324f85; }
+
+/* UIPreferencesBlueCheck, 14pt, before the name without moving it. Shown
+   by opacity: `visibility: visible` on it would show through the whole app
+   while it is hidden in the background (css/app-host.css). */
+.app--settings .hb-choice__check {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+  margin: calc(-7.5 * var(--pt)) calc(4 * var(--pt)) 0 0;
+  opacity: 0;
+}
+
+.app--settings .hb-choice.is-selected .hb-choice__check { opacity: 1; }
+
+/* ------------------------------------------------------------ the phones */
+
+/* A phone 84pt wide: its face, under a dark edge and a line of steel.
+   --w is the real phone's width in px and --ratio its face's height over
+   that; the face inside is drawn at the phone's own size and shrunk whole. */
+.app--settings .hb-phone {
+  --pw: calc(84 * var(--pt));
+  position: relative;
+  flex: none;
+  width: var(--pw);
+  height: calc(var(--pw) * var(--ratio));
+  overflow: hidden;
+  border-radius: calc(var(--pw) * 0.125);
+  background: #000;
+  box-shadow:
+    0 0 0 calc(1.5 * var(--pt)) #1b1c1f,
+    0 0 0 calc(2.25 * var(--pt)) #a4a7ad,
+    0 calc(2 * var(--pt)) calc(3 * var(--pt)) calc(2 * var(--pt)) rgba(0, 0, 0, 0.26);
+}
+
+.app--settings .hb-phone__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  transform: scale(calc(84 * var(--app-s) / var(--w)));
+  pointer-events: none;
+}
+
+/* iOS's own status bar, in the slate the Home screen gives it. */
+.app--settings .hb-phone__bar {
+  display: block;
+  background: #41464c;
+}
+
+/* A Home screen, in SpringBoard's own pieces (css/base.css,
+   css/springboard.css, css/icon.css) at this screen's --s. */
+.app--settings .hb-screen {
+  position: relative;
+  overflow: hidden;
+  background: #17222c;
+}
+
+.app--settings .hb-screen__wall {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.app--settings .hb-screen__shade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-size: 100% 100%;
+}
+
+.app--settings .hb-screen__shade--top {
+  top: 0;
+  height: calc(62px * var(--s));
+  background-image: url("../../images/springboard/wallpaper-top.png");
+}
+
+.app--settings .hb-screen__shade--bottom {
+  bottom: 0;
+  height: calc(237px * var(--s) + var(--lift));
+  background-image: url("../../images/springboard/wallpaper-bottom.png");
+}
+
+.app--settings .hb-icon {
+  position: absolute;
+  width: var(--icon-size);
+}
+
+.app--settings .hb-icon__label {
+  position: absolute;
+  top: calc(var(--icon-size) + 3px * var(--s));
+  left: 50%;
+  width: calc(76px * var(--s));
+  margin-left: calc(-38px * var(--s));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font-size: calc(11px * var(--s));
+  font-weight: 700;
+  line-height: calc(15px * var(--s));
+  text-align: center;
+  text-shadow: 0 calc(1px * var(--s)) calc(3px * var(--s)) rgba(0, 0, 0, 0.85);
+}
+
+.app--settings .hb-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: calc(6.5px * var(--s));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(10px * var(--s));
+}
+
+.app--settings .hb-dot {
+  width: calc(6px * var(--s));
+  height: calc(6px * var(--s));
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+.app--settings .hb-dot.is-current { background: #fff; }
+
+.app--settings .hb-dock {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(45px * var(--s) + var(--lift));
+  border-style: solid;
+  border-width: calc(1px * var(--s)) 0 calc(3px * var(--s));
+  border-image: url("../../images/springboard/dock.png") 2 0 6 fill stretch;
+}
+
+/* The glass under the screen and the button in it, as css/home-button.css
+   draws them, in strokes heavy enough to survive being a fifth the size. */
+.app--settings .hb-chin {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #000;
+}
+
+.app--settings .hb-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--d);
+  height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  border-radius: 50%;
+  background: linear-gradient(#000 55%, #2b2c30 55%, #5d6066);
+  box-shadow: inset 0 0 0 calc(var(--d) * 0.045) rgba(255, 255, 255, 0.22);
+}
+
+.app--settings .hb-button__glyph {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 36%;
+  height: 36%;
+  margin: -18% 0 0 -18%;
+  border: calc(var(--d) * 0.045) solid #8c8e93;
+  border-radius: 19%;
+}
+
+/* AssistiveTouch's button, Apple's two pieces (css/assistive-touch.css). */
+.app--settings .hb-nubbit {
+  position: absolute;
+  right: 0;
+  background: url("../../images/assistive-touch/nubbit.png") center / 100% 100% no-repeat;
+}
+
+.app--settings .hb-nubbit::after {
+  content: "";
+  position: absolute;
+  inset: 11.5%;
+  background: url("../../images/assistive-touch/nubbit-center.png") center / 100% 100% no-repeat;
+}

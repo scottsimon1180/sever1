@@ -1,0 +1,2072 @@
+/* Clock (apps/clock/). Every rule is scoped to .app--clock.
+
+   The artwork is Apple's own, out of MobileTimer.app and its framework
+   (images/clock/) and UIKit (images/uikit/). The sizes are iOS 6 points at
+   the app's scale (--pt: 1px on a 320pt iPhone, 52/44 of one on a 13 Pro,
+   where it stops). They were measured off two things, and each rule says
+   which:
+
+     the launch pictures   MobileTimer.app's five Default-clock-*@2x, Apple's
+                           own picture of each tab's chrome at 640x960
+     the captures          refrence/web screenshots/clock/ -- SOURCES.md
+                           there says where each came from. The two at
+                           640x1136, of World Clock and of the Stopwatch,
+                           were proved genuine against the artwork and are
+                           what "measured" means below unless another is
+                           named.
+
+   Where a number is neither, it says it is a judgement. Hairlines stay one
+   pixel at any scale.
+
+   Text is not placed by its line box alone: the face's vertical metrics
+   differ by platform (CLAUDE.md, Calendar). clock.js measures, for each
+   face, how far below the middle of its line the baseline falls, per em
+   (--k-regular, --k-bold, --k-helv). A line of type is a `.t`: it says its size
+   (--fs), its line (--lh) and how far below its own top edge its baseline
+   is to be (--y), all in points, and the padding that puts it there is
+   worked out from those. */
+
+/* Helvetica Bold, the device's own (the importer lifts it out of
+   _H_Helvetica.ttc; Notes sets its rows in it and the file is named for
+   that). A city's name and a time's figures are set in it, not in the
+   system's Helvetica Neue: on the captures they are a fifteenth wider for
+   their height than the system's bold comes out. MobileTimer's binary asks
+   for "Helvetica-Bold" by name. */
+@font-face {
+  font-family: "iOS6 Clock Helvetica";
+  src: url("../../fonts/notes-helvetica-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+.app--clock {
+  --pt: calc(1px * var(--app-s));
+  --nav-h: calc(44 * var(--pt));
+  --tab-h: calc(49 * var(--pt));
+  /* How much of the screen the keyboard covers: the simulator's own
+     (watchKeyboard() in js/keyboard.js sets it). */
+  --kb: 0px;
+  --k-regular: 0.36;
+  --k-bold: 0.36;
+  --k-helv: 0.36;
+  background: #000;
+  font-synthesis: none;
+  /* iOS 6 set type unkerned (CLAUDE.md, Lock screen). */
+  font-kerning: none;
+  font-variant-ligatures: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Something is moving -- a push, a screen rising, a row closing up -- and
+   nothing takes a touch until it lands. */
+.app--clock.is-busy { pointer-events: none; }
+
+.app--clock button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A field takes none of the type rules from its parent: the browser's own
+   sheet sets a field's `font` whole, which puts kerning back. */
+.app--clock input {
+  font-kerning: none;
+  font-variant-ligatures: none;
+}
+
+.app--clock .t,
+.app--clock .clock-navbtn__label {
+  --k: var(--k-regular);
+  display: block;
+  margin: 0;
+  padding-top: calc((var(--y) - var(--lh) / 2 - var(--k) * var(--fs)) * var(--pt));
+  font-size: calc(var(--fs) * var(--pt));
+  font-weight: 400;
+  line-height: calc(var(--lh) * var(--pt));
+  white-space: nowrap;
+}
+
+.app--clock .t--bold,
+.app--clock .clock-navbtn__label {
+  --k: var(--k-bold);
+  font-weight: 700;
+}
+
+.app--clock .t--helv {
+  --k: var(--k-helv);
+  font-family: "iOS6 Clock Helvetica", "Helvetica", sans-serif;
+  font-weight: 700;
+}
+
+/* Where a weight's baseline falls is read off these (clock.js). Never
+   shown. */
+.app--clock .clock-probe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 200px;
+  line-height: 200px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app--clock .clock-probe--bold { font-weight: 700; }
+
+.app--clock .clock-probe--helv {
+  font-family: "iOS6 Clock Helvetica", "Helvetica", sans-serif;
+  font-weight: 700;
+}
+
+.app--clock .clock-probe i {
+  display: inline-block;
+  width: 1px;
+  height: 0;
+  vertical-align: baseline;
+}
+
+/* ------------------------------------------------------------- the tabs */
+
+.app--clock .clock-panes {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--tab-h) + var(--safe-bottom));
+  overflow: hidden;
+}
+
+.app--clock .clock-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+/* The tabs not chosen: out of sight, not taken away, so each keeps how far
+   it was scrolled. (`hidden` they are not: nothing in an app may say
+   `visibility: visible`, and nothing here does.) */
+.app--clock .clock-pane.is-away {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* UITabBar, 49pt. UIKit drew it in code, so there is no file of it -- but
+   the launch pictures are Apple's own picture of it, and tab-bar.png is a
+   1pt column cut from one: a dark line, a lit one, a ramp to half way and
+   black below. Every capture's bar is that column to a level in 255. Under
+   it, where the phone has a home indicator, the black carries on. */
+.app--clock .clock-tabbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--safe-bottom);
+  z-index: 2;
+  display: flex;
+  height: var(--tab-h);
+  background: #000 url("../../images/clock/tab-bar.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--clock .clock-tab {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+}
+
+/* A tab at rest: its 80pt cell of the same launch picture, glyph and bar
+   together, which is the captures' resting glyph to a level. It lies on the
+   bar wherever the tab is, the bar being the same in every column. */
+.app--clock .clock-tab__off {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(80 * var(--pt));
+  height: 100%;
+  margin-left: calc(-40 * var(--pt));
+  background: 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-tab.is-selected .clock-tab__off { opacity: 0; }
+
+/* The chosen tab's plate: white at 14% over the bar, 2pt in from the tab's
+   sides, from 3pt down to 2pt above the bottom, its corners 3pt. Measured:
+   on the capture it lifts the bar from 46 to 73 at its top and from black
+   to 37 below. */
+.app--clock .clock-tab.is-selected::before {
+  content: "";
+  position: absolute;
+  top: calc(3 * var(--pt));
+  bottom: calc(2 * var(--pt));
+  left: calc(2 * var(--pt));
+  right: calc(2 * var(--pt));
+  border-radius: calc(3 * var(--pt));
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* The chosen tab's glyph: UIKit's blue, UITabBarBlueGradient (48x32pt),
+   seen through the tab's template, both centred on the same point, 4pt
+   below the bar's top edge -- on the capture the globe's middle column is
+   that gradient's to the level. Round it a shadow, the glyph again 2pt
+   lower at 35% black; along its top edge a line of lighter blue, half a
+   point. Both measured. --gw is the template's width and --gx where its
+   left edge stands from the tab's middle: UIKit set a glyph on a whole
+   point, so an odd one sits half a point off centre. */
+.app--clock .clock-tab__on {
+  position: absolute;
+  top: calc(4 * var(--pt));
+  left: 50%;
+  width: calc(var(--gw) * var(--pt));
+  height: calc(29 * var(--pt));
+  margin-left: calc(var(--gx) * var(--pt));
+  opacity: 0;
+  filter: drop-shadow(0 calc(2 * var(--pt)) 0 rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+
+.app--clock .clock-tab.is-selected .clock-tab__on { opacity: 1; }
+
+.app--clock .clock-tab[data-art="world-clock"] { --gw: 26; --gx: -13; }
+.app--clock .clock-tab[data-art="alarm"] { --gw: 25.5; --gx: -13; }
+.app--clock .clock-tab[data-art="stopwatch"] { --gw: 25; --gx: -12; }
+.app--clock .clock-tab[data-art="timer"] { --gw: 25; --gx: -12; }
+
+.app--clock .clock-tab__glyph {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)),
+    url("../../images/uikit/tab-selected.png") 50% 50% / calc(48 * var(--pt)) calc(32 * var(--pt)) no-repeat;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.app--clock .clock-tab__glyph::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../../images/uikit/tab-selected.png") 50% 50% / calc(48 * var(--pt)) calc(32 * var(--pt)) no-repeat;
+  -webkit-mask-image: inherit;
+  mask-image: inherit;
+  -webkit-mask-position: 0 calc(0.5 * var(--pt));
+  mask-position: 0 calc(0.5 * var(--pt));
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+/* A tab's name: 10pt bold, centred, its baseline 45pt down the bar; grey
+   (#999) at rest and white when chosen. Measured. */
+.app--clock .clock-tab__label {
+  --fs: 10;
+  --lh: 12;
+  --y: 45;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  color: #999;
+  text-align: center;
+}
+
+.app--clock .clock-tab.is-selected .clock-tab__label { color: #fff; }
+
+/* -------------------------------------------------- the navigation bar */
+
+.app--clock .clock-stack {
+  position: absolute;
+  inset: 0;
+}
+
+/* UINavigationBar's default ramp, UINavigationBarDefaultBackground: a 1pt
+   column of it, 44pt, which is the capture's bar to a level. Under it its
+   shadow, UINavigationBarShadow, 3pt, on whatever scrolls beneath. */
+.app--clock .clock-nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: var(--nav-h);
+  background: #6d84a2 url("../../images/uikit/nav-bar.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--clock .clock-nav::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(3 * var(--pt));
+  background: url("../../images/uikit/nav-shadow.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+  pointer-events: none;
+}
+
+/* One page's title and buttons; chrome.js crossfades them on a push. */
+.app--clock .clock-nav__item {
+  position: absolute;
+  inset: 0;
+}
+
+/* The title: 20pt bold white, engraved a point above in black at a half,
+   its baseline 28pt down the bar. Centred, or laid between the buttons
+   (chrome.js). */
+.app--clock .clock-nav__title {
+  --fs: 20;
+  --lh: 24;
+  --y: 28;
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  color: #fff;
+  text-overflow: ellipsis;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.5);
+}
+
+/* A bar button, UINavigationBarDefaultButton: 30pt of slate 7pt down the
+   bar and 5pt in from its end, 5pt round ends about a stretched middle. Its
+   word is 12pt bold white, 10pt in from each end, baseline 19pt down the
+   button. Measured on Edit and on the +. */
+.app--clock .clock-navbtn {
+  position: absolute;
+  top: calc(7 * var(--pt));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: calc(30 * var(--pt));
+  padding: 0 calc(5 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(5 * var(--pt));
+  border-image: url("../../images/uikit/nav-button.png") 0 10 fill stretch;
+  color: #fff;
+}
+
+.app--clock .clock-navbtn--left { left: calc(5 * var(--pt)); }
+.app--clock .clock-navbtn--right { right: calc(5 * var(--pt)); }
+
+.app--clock .clock-navbtn__label {
+  --fs: 12;
+  --lh: 16;
+  --y: 19;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.5);
+}
+
+.app--clock .clock-navbtn.is-pressed {
+  border-image-source: url("../../images/uikit/nav-button-pressed.png");
+}
+
+/* Edit and Done are one button, as wide as the longer word, so it does not
+   change size as it changes its mind: 51pt on the capture. */
+.app--clock .clock-navbtn[data-label="Edit"],
+.app--clock .clock-navbtn[data-label="Done"] {
+  width: calc(51 * var(--pt));
+}
+
+/* The blue one, UINavigationBarDoneButton: Save, Set, Done. */
+.app--clock .clock-navbtn--done {
+  border-image-source: url("../../images/uikit/nav-done.png");
+}
+
+.app--clock .clock-navbtn--done.is-pressed {
+  border-image-source: url("../../images/uikit/nav-done-pressed.png");
+}
+
+/* The +: the slate button 33pt wide with UIButtonBarPlus on it at four
+   fifths of its size, 13pt of white across. Measured. */
+.app--clock .clock-navbtn--add {
+  width: calc(33 * var(--pt));
+  padding: 0;
+}
+
+.app--clock .clock-navbtn--add::before {
+  content: "";
+  position: absolute;
+  top: calc(7.4 * var(--pt));
+  left: 50%;
+  width: calc(13 * var(--pt));
+  height: calc(13.8 * var(--pt));
+  margin-left: calc(-6.5 * var(--pt));
+  background: url("../../images/uikit/bar-plus.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* Back, UINavigationBarDefaultBack: a 14pt arrow and a 6pt rounded tail
+   about a stretched middle, as Settings has it off its own captures. */
+.app--clock .clock-navbtn--back {
+  padding: 0 calc(4 * var(--pt)) 0 0;
+  border-width: 0 calc(6 * var(--pt)) 0 calc(14 * var(--pt));
+  border-image: url("../../images/uikit/nav-back.png") 0 12 0 28 fill stretch;
+}
+
+.app--clock .clock-navbtn--back .clock-navbtn__label {
+  margin-left: calc(-1.9 * var(--pt));
+}
+
+.app--clock .clock-navbtn--back.is-pressed {
+  border-image-source: url("../../images/uikit/nav-back-pressed.png");
+}
+
+/* A 30pt button is smaller than a fingertip. */
+.app--clock .clock-navbtn::after {
+  content: "";
+  position: absolute;
+  inset: calc(-7 * var(--pt)) calc(-10 * var(--pt));
+}
+
+.app--clock .clock-pages {
+  position: absolute;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+.app--clock .clock-page {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.app--clock .clock-page.is-away {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ------------------------------------------- World Clock and Alarm: lists */
+
+/* The striped slate, stripe_background: 320x367pt, what a 3.5" screen has
+   between the bar and the tabs, darker along its top and deeper along its
+   bottom. On a taller screen its top 30pt and bottom 70pt keep their size
+   and the middle is drawn out -- the taller picture Apple made for the 4"
+   screen is not on the iPod. That one also fell further on the way down,
+   and bluer: on the 4" capture it is this under a tenth of dark navy two
+   thirds of the way down and 15% of it at the foot. --deep, which clock.js
+   sets from how much taller than 3.5" the screen is, lays that on.
+
+   Over its two ends, a shadow 29pt deep that the launch pictures have and
+   the picture itself does not: 29% black under the bar and 41% over the
+   tabs, falling off as read from them a row at a time. */
+.app--clock .clock-world,
+.app--clock .clock-alarms {
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: calc(30 * var(--pt)) 0 calc(70 * var(--pt));
+  border-image: url("../../images/clock/stripes.png") 60 0 140 fill stretch;
+}
+
+.app--clock .clock-world::before,
+.app--clock .clock-alarms::before {
+  content: "";
+  position: absolute;
+  inset: calc(-30 * var(--pt)) 0 calc(-70 * var(--pt));
+  background: linear-gradient(
+    rgba(0, 20, 35, 0) 5%,
+    rgba(0, 20, 35, calc(var(--deep, 0) * 0.61)) 66%,
+    rgba(0, 20, 35, var(--deep, 0)) 93%);
+  pointer-events: none;
+}
+
+.app--clock .clock-world::after,
+.app--clock .clock-alarms::after {
+  content: "";
+  position: absolute;
+  inset: calc(-30 * var(--pt)) 0 calc(-70 * var(--pt));
+  background:
+    linear-gradient(
+      rgba(0, 0, 0, 0.289) 0,
+      rgba(0, 0, 0, 0.239) calc(2.5 * var(--pt)),
+      rgba(0, 0, 0, 0.192) calc(5 * var(--pt)),
+      rgba(0, 0, 0, 0.142) calc(7.5 * var(--pt)),
+      rgba(0, 0, 0, 0.119) calc(10 * var(--pt)),
+      rgba(0, 0, 0, 0.08) calc(15 * var(--pt)),
+      rgba(0, 0, 0, 0.052) calc(20 * var(--pt)),
+      rgba(0, 0, 0, 0.026) calc(25 * var(--pt)),
+      rgba(0, 0, 0, 0) calc(29 * var(--pt))) 0 0 / 100% calc(29 * var(--pt)) no-repeat,
+    linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.411) 0,
+      rgba(0, 0, 0, 0.333) calc(1 * var(--pt)),
+      rgba(0, 0, 0, 0.26) calc(2 * var(--pt)),
+      rgba(0, 0, 0, 0.213) calc(4 * var(--pt)),
+      rgba(0, 0, 0, 0.169) calc(6 * var(--pt)),
+      rgba(0, 0, 0, 0.14) calc(8 * var(--pt)),
+      rgba(0, 0, 0, 0.109) calc(12 * var(--pt)),
+      rgba(0, 0, 0, 0.073) calc(16 * var(--pt)),
+      rgba(0, 0, 0, 0.05) calc(20 * var(--pt)),
+      rgba(0, 0, 0, 0.029) calc(24 * var(--pt)),
+      rgba(0, 0, 0, 0) calc(29 * var(--pt))) 0 100% / 100% calc(29 * var(--pt)) no-repeat;
+  pointer-events: none;
+}
+
+/* The map: 306x187pt, centred across the slate and 46pt below the middle
+   of it -- 136pt down on a 3.5" screen, where the launch picture has it to
+   half a level, and 180pt down on a 4", where the captures do. It lies
+   under the rows and does not move with them. */
+.app--clock .clock-world__map {
+  position: absolute;
+  top: calc(50% + 20 * var(--pt) - 47.5 * var(--pt));
+  left: 50%;
+  width: calc(306 * var(--pt));
+  height: calc(187 * var(--pt));
+  margin-left: calc(-153 * var(--pt));
+  background: url("../../images/clock/map.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* "No Alarms", "No World Clocks": 20pt bold white on the slate, engraved a
+   point above, its capitals in the middle of the room between the bar and
+   the tabs -- its baseline 6pt below that middle. Off the capture of No
+   Alarms. (The slate's box is 20pt above its middle: its two borders.) */
+.app--clock .clock-empty {
+  --fs: 20;
+  --lh: 24;
+  --y: 6;
+  position: absolute;
+  top: calc(50% + 20 * var(--pt));
+  left: 0;
+  right: 0;
+  z-index: 1;
+  color: #fff;
+  text-align: center;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.5);
+}
+
+.app--clock .clock-scroll {
+  position: absolute;
+  inset: calc(-30 * var(--pt)) 0 calc(var(--kb) - 70 * var(--pt));
+  z-index: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+
+.app--clock .clock-scroll::-webkit-scrollbar { display: none; }
+
+.app--clock .is-empty > .clock-scroll { pointer-events: none; }
+
+.app--clock .clock-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* What the last row casts on the slate: 13% black, gone in 20pt. Read off
+   the capture a row at a time. */
+.app--clock .clock-list__shadow {
+  height: calc(20 * var(--pt));
+  background: linear-gradient(rgba(0, 0, 0, 0.13), rgba(0, 0, 0, 0));
+  pointer-events: none;
+}
+
+.app--clock .is-empty .clock-list__shadow { display: none; }
+
+/* A row, worldclock_row: 92pt, a 1pt column of it. The capture's rows are
+   it pixel for pixel. Alarm's rows are the same ground. */
+.app--clock .clock-wrow,
+.app--clock .clock-arow {
+  position: relative;
+  height: calc(92 * var(--pt));
+  overflow: hidden;
+  background: #d1d1d4 url("../../images/clock/world-row.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+/* The city: Helvetica Bold, 15pt, black, 7.5pt in, baseline 52pt down the
+   row, with a line of white a point under it. Measured. */
+.app--clock .clock-wrow__city {
+  --fs: 15;
+  --lh: 20;
+  --y: 52;
+  position: absolute;
+  top: 0;
+  left: calc(7.5 * var(--pt));
+  max-width: calc(50% - 50 * var(--pt));
+  overflow: hidden;
+  color: #000;
+  text-overflow: ellipsis;
+  text-shadow: 0 calc(1 * var(--pt)) 0 #fff;
+  transition: transform 300ms ease;
+}
+
+/* The face: its 77pt canvas 8pt down the row, its middle half a point
+   right of the row's (measured: the picture lies on the capture at 122pt,
+   8pt). */
+.app--clock .clock-face {
+  position: absolute;
+  top: calc(8 * var(--pt));
+  left: calc(50% - 38 * var(--pt));
+  width: calc(77 * var(--pt));
+  height: calc(77 * var(--pt));
+}
+
+.app--clock .clock-face__base {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* A hand: its drawing at its own size, set so that its pivot (--px, --py,
+   from the drawing's bottom left, in points) is the middle of the face, and
+   turned about it by --a. The pivots were fitted on the captures: the
+   minute hand's is the middle of its ring, as drawn; the hour hand's 1.5pt
+   up its axis; the second hand's 3.2pt up. The night hands' are their day
+   ones' by likeness -- the one capture of a night face is not sharp enough
+   to fit them on. */
+.app--clock .clock-face__hand {
+  position: absolute;
+  left: calc((38.5 - var(--px)) * var(--pt));
+  bottom: calc((38.5 - var(--py)) * var(--pt));
+  width: calc(var(--w) * var(--pt));
+  height: calc(var(--h) * var(--pt));
+  transform-origin: calc(var(--px) * var(--pt)) calc((var(--h) - var(--py)) * var(--pt));
+  transform: rotate(var(--a, 0deg));
+}
+
+.app--clock .clock-face__hand--hour { --w: 9; --h: 19; --px: 4.59; --py: 1.5; }
+.app--clock .clock-face__hand--minute { --w: 11; --h: 37; --px: 5.195; --py: 6.77; }
+.app--clock .clock-face__hand--second { --w: 5; --h: 39; --px: 2.1; --py: 3.2; }
+.app--clock .clock-face--night .clock-face__hand--hour { --w: 9; --h: 22; --px: 4.5; --py: 1.5; }
+.app--clock .clock-face--night .clock-face__hand--minute { --w: 14; --h: 37; --px: 7.21; --py: 6.78; }
+
+/* The time: Helvetica Bold, 24.5pt, black, baseline 47.5pt down, then AM
+   or PM, the system's 14pt, on the same line; under it Today, 14pt bold in
+   grey (#56565b), baseline 70.5pt down. Both end 12.5pt from the row's
+   edge. Measured. */
+.app--clock .clock-wrow__when {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: calc(130 * var(--pt));
+  transition: opacity 300ms ease;
+  text-shadow: 0 calc(1 * var(--pt)) 0 #fff;
+}
+
+.app--clock .clock-wrow__time {
+  position: absolute;
+  top: 0;
+  right: calc(12.5 * var(--pt));
+  display: flex;
+  align-items: flex-start;
+}
+
+.app--clock .clock-wrow__digits {
+  --fs: 24.5;
+  --lh: 30;
+  --y: 47.5;
+  color: #000;
+}
+
+.app--clock .clock-wrow__suffix {
+  --fs: 14;
+  --lh: 30;
+  --y: 47.5;
+  margin-left: calc(2 * var(--pt));
+  color: #000;
+}
+
+.app--clock .clock-wrow__suffix:empty { display: none; }
+
+.app--clock .clock-wrow__day {
+  --fs: 14;
+  --lh: 18;
+  --y: 70.5;
+  position: absolute;
+  top: 0;
+  right: calc(12.5 * var(--pt));
+  color: #56565b;
+}
+
+/* ---------------------------------------------------- a table in Edit */
+
+/* UITableView's editing furniture. The red disc, UIRemoveControlMinus,
+   29pt, comes in at the row's head as what the row holds moves 32pt aside;
+   tapped, it turns on its side and Delete, UIRemoveControlRed, comes in at
+   the row's other end, 10pt from the edge. The grip, UITableGrabber, stands
+   there until then. Sizes are UIKit's habits and the artwork's own; no
+   capture of either table in Edit was found. */
+.app--clock .clock-remove {
+  position: absolute;
+  top: calc(50% - 14.5 * var(--pt));
+  left: calc(3 * var(--pt));
+  z-index: 2;
+  width: calc(29 * var(--pt));
+  height: calc(29 * var(--pt));
+  background: url("../../images/uikit/remove-minus.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transform: translate3d(calc(-32 * var(--pt)), 0, 0);
+  transition: transform 300ms ease, opacity 300ms ease;
+  pointer-events: none;
+}
+
+.app--clock .is-editing .clock-remove {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.app--clock .is-editing .is-offering .clock-remove { transform: rotate(-90deg); }
+
+.app--clock .is-editing .clock-wrow__city,
+.app--clock .is-editing .clock-arow__what {
+  transform: translate3d(calc(32 * var(--pt)), 0, 0);
+}
+
+.app--clock .is-editing .clock-wrow__when,
+.app--clock .is-offering .clock-wrow__when { opacity: 0; }
+
+.app--clock .clock-grabber {
+  position: absolute;
+  top: calc(50% - 8.5 * var(--pt));
+  right: calc(10 * var(--pt));
+  z-index: 2;
+  width: calc(19 * var(--pt));
+  height: calc(17 * var(--pt));
+  background: url("../../images/uikit/table-grabber.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+  touch-action: none;
+}
+
+/* A grip is smaller than a fingertip. */
+.app--clock .clock-grabber::after {
+  content: "";
+  position: absolute;
+  inset: calc(-14 * var(--pt)) calc(-10 * var(--pt)) calc(-14 * var(--pt)) calc(-16 * var(--pt));
+}
+
+.app--clock .is-editing .clock-grabber {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.app--clock .is-editing .is-offering .clock-grabber { opacity: 0; }
+
+/* A row in the hand: above the others, with a shadow under it. */
+.app--clock .clock-wrow.is-lifted {
+  z-index: 3;
+  box-shadow: 0 calc(3 * var(--pt)) calc(8 * var(--pt)) rgba(0, 0, 0, 0.5);
+}
+
+.app--clock .is-reordering .clock-wrow:not(.is-lifted) { transition: transform 200ms ease; }
+
+.app--clock .clock-delete {
+  position: absolute;
+  top: calc(50% - 16.5 * var(--pt));
+  right: calc(10 * var(--pt));
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: calc(34 * var(--pt));
+  min-width: calc(63 * var(--pt));
+  padding: 0 calc(2 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(8 * var(--pt));
+  border-image: url("../../images/uikit/delete.png") 0 16 fill stretch;
+  color: #fff;
+  opacity: 0;
+  transform: translate3d(calc(40 * var(--pt)), 0, 0);
+  transition: transform 200ms ease, opacity 200ms ease;
+  pointer-events: none;
+}
+
+.app--clock .clock-delete .t {
+  --fs: 14;
+  --lh: 16;
+  --y: 20.5;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.45);
+}
+
+.app--clock .is-offering .clock-delete {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.app--clock .clock-delete.is-pressed {
+  border-image-source: url("../../images/uikit/delete-pressed.png");
+}
+
+/* ----------------------------------------------------------------- Alarm */
+
+/* An alarm's row, off the capture of three (halved, so good to a point):
+   the time in World Clock's figures with AM or PM beside it, 10pt in,
+   baseline 35pt down; the days it repeats on, 14pt bold, 55pt down; its
+   label, 14pt bold in grey, 74pt. With no days there are two lines, not
+   three, and they stand in the row's middle as the three do: 45pt and
+   65pt. */
+.app--clock .clock-arow__what {
+  position: absolute;
+  inset: 0 calc(100 * var(--pt)) 0 calc(10 * var(--pt));
+  text-shadow: 0 calc(1 * var(--pt)) 0 #fff;
+  transition: transform 300ms ease;
+}
+
+.app--clock .clock-arow__time {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: flex-start;
+}
+
+.app--clock .clock-arow__digits {
+  --fs: 24.5;
+  --lh: 30;
+  --y: 45;
+  color: #000;
+}
+
+.app--clock .clock-arow__suffix {
+  --fs: 14;
+  --lh: 30;
+  --y: 45;
+  margin-left: calc(2 * var(--pt));
+  color: #000;
+}
+
+.app--clock .clock-arow--repeats .clock-arow__digits,
+.app--clock .clock-arow--repeats .clock-arow__suffix { --y: 35; }
+
+.app--clock .clock-arow__days {
+  --fs: 14;
+  --lh: 16;
+  --y: 55;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  color: #000;
+  text-overflow: ellipsis;
+}
+
+.app--clock .clock-arow__label {
+  --fs: 14;
+  --lh: 16;
+  --y: 65;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  color: #6b6b70;
+  text-overflow: ellipsis;
+}
+
+.app--clock .clock-arow--repeats .clock-arow__label { --y: 74; }
+
+/* Its switch, 12pt from the edge and in the row's middle. In Edit it gives
+   way to a chevron: the row opens the alarm. */
+.app--clock .clock-arow__switch {
+  position: absolute;
+  top: calc(50% - 13.5 * var(--pt));
+  right: calc(12 * var(--pt));
+  transition: opacity 300ms ease;
+}
+
+.app--clock .is-editing .clock-arow__switch,
+.app--clock .is-offering .clock-arow__switch {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.app--clock .clock-arow__chevron {
+  position: absolute;
+  top: calc(50% - 6.5 * var(--pt));
+  right: calc(10 * var(--pt));
+  width: calc(10 * var(--pt));
+  height: calc(13 * var(--pt));
+  background: url("../../images/uikit/table-next.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.app--clock .is-editing .clock-arow__chevron { opacity: 1; }
+.app--clock .is-editing .is-offering .clock-arow__chevron { opacity: 0; }
+
+/* A row held, in Edit: UIKit's blue, UITableSelection, with its words
+   white. */
+.app--clock .is-editing .clock-arow.is-pressed {
+  background: url("../../images/uikit/table-selection.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--clock .is-editing .clock-arow.is-pressed .t {
+  color: #fff;
+  text-shadow: none;
+}
+
+.app--clock .is-editing .clock-arow.is-pressed .clock-arow__chevron {
+  background-image: url("../../images/uikit/table-next-selected.png");
+}
+
+/* ------------------------------------------------------------- UISwitch */
+
+/* UISwitch (switch.js), as Settings has it off its own capture: 79x27pt,
+   clipped to UISwitchShapeMask. The two tracks, each a 5pt round end about
+   a stretched middle, slide through it together, 50pt of travel; the inset
+   shadow stays put over them, and the 29pt thumb rides on top. ON is white
+   on the blue, OFF #717171 on the white, both 15pt bold. --p is the thumb's
+   place, 0 off and 1 on. */
+.app--clock .clock-switch {
+  --p: 0;
+  --travel: calc(50 * var(--pt));
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(79 * var(--pt));
+  height: calc(27 * var(--pt));
+  overflow: hidden;
+  -webkit-mask: url("../../images/uikit/switch-mask.png") 0 0 / 100% 100% no-repeat;
+  mask: url("../../images/uikit/switch-mask.png") 0 0 / 100% 100% no-repeat;
+  touch-action: none;
+  outline: none;
+}
+
+.app--clock .clock-switch__track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: calc(129 * var(--pt));
+  height: 100%;
+  transform: translateX(calc((var(--p) - 1) * var(--travel)));
+  transition: transform 200ms ease-out;
+}
+
+.app--clock .clock-switch__on,
+.app--clock .clock-switch__off {
+  height: 100%;
+  border-style: solid;
+}
+
+.app--clock .clock-switch__on {
+  flex: none;
+  width: calc(var(--travel) + 29 * var(--pt) * var(--p));
+  transition: width 200ms ease-out;
+  border-width: 0 0 0 calc(5 * var(--pt));
+  border-image: url("../../images/uikit/switch-on.png") 0 0 0 10 fill stretch;
+}
+
+.app--clock .clock-switch__off {
+  flex: 1 1 auto;
+  border-width: 0 calc(5 * var(--pt)) 0 0;
+  border-image: url("../../images/uikit/switch-off.png") 0 10 0 0 fill stretch;
+}
+
+.app--clock .clock-switch__label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(59 * var(--pt));
+  font-size: calc(15 * var(--pt));
+  font-weight: 700;
+}
+
+.app--clock .clock-switch__label--on {
+  left: 0;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.3);
+}
+
+.app--clock .clock-switch__label--off {
+  left: calc(70 * var(--pt));
+  color: #717171;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.app--clock .clock-switch__shadow {
+  position: absolute;
+  inset: 0;
+  background: url("../../images/uikit/switch-shadow.png") 0 0 / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.app--clock .clock-switch__thumb {
+  position: absolute;
+  top: 0;
+  left: calc(var(--p) * var(--travel));
+  width: calc(29 * var(--pt));
+  height: 100%;
+  background: url("../../images/uikit/switch-thumb.png") 0 0 / 100% 100% no-repeat;
+  transition: left 200ms ease-out;
+}
+
+.app--clock .clock-switch.is-pressed .clock-switch__thumb {
+  background-image: url("../../images/uikit/switch-thumb-pressed.png");
+}
+
+/* Following a finger, it does not ease. */
+.app--clock .clock-switch.is-moving .clock-switch__track,
+.app--clock .clock-switch.is-moving .clock-switch__on,
+.app--clock .clock-switch.is-moving .clock-switch__thumb { transition: none; }
+
+/* ------------------------------------------------- a screen that rises */
+
+.app--clock .clock-modals {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.app--clock .clock-modal {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #c9cdd6;
+  pointer-events: auto;
+}
+
+/* -------------------------------------------------- a grouped table */
+
+/* UIKit's grouped table, as Settings has it off the iPod's captures and
+   the captures of Add Alarm agree: the pinstriped ground, a #f7f7f7 card in
+   a #b0b3ba ring with 8pt corners, 9pt in and 10pt under the bar; 44pt
+   rows, the label 17pt bold 10pt in, the value 17pt in UIKit's blue-grey
+   against the chevron. */
+.app--clock .clock-grouped {
+  position: absolute;
+  inset: 0 0 var(--kb);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  background-color: #c9cdd6;
+  background-image:
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0 calc(5.5 * var(--pt)),
+      rgba(0, 0, 0, 0.016) calc(5.5 * var(--pt)) calc(8 * var(--pt))),
+    linear-gradient(#dadee7, #c9cdd6);
+}
+
+.app--clock .clock-grouped::-webkit-scrollbar { display: none; }
+
+/* A page that holds still: the card over the drums. */
+.app--clock .clock-grouped--fixed {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.app--clock .clock-grouped__content {
+  min-height: calc(100% + 1px);
+  padding:
+    calc(10 * var(--pt) + 1px)
+    calc(9 * var(--pt) + 1px)
+    calc(20 * var(--pt) + var(--safe-bottom));
+}
+
+.app--clock .clock-grouped--fixed .clock-grouped__content { min-height: 0; }
+
+.app--clock .clock-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: #f7f7f7;
+  border-radius: calc(8 * var(--pt) - 1px);
+  box-shadow:
+    0 0 0 1px #b0b3ba,
+    inset 0 1px 0 #dfe0e4;
+}
+
+.app--clock .clock-group + .clock-group {
+  margin-top: calc(21 * var(--pt) + 2px);
+}
+
+/* A section's header: 17pt bold, engraved -- #4d5569 with white a point
+   below -- 10pt in from the card, its baseline 35pt below the card above
+   and 13pt above the one below (Settings' measure of it). */
+.app--clock .clock-group__header {
+  --fs: 17;
+  --lh: 20;
+  --y: 35.5;
+  height: calc(48 * var(--pt) + 2px);
+  margin: 0 0 0 calc(9.25 * var(--pt));
+  color: #4d5569;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.95);
+}
+
+.app--clock .clock-cell {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: calc(8 * var(--pt));
+  height: calc(44 * var(--pt) - 1px);
+  padding: 0 calc(10.5 * var(--pt)) 0 calc(10 * var(--pt));
+  outline: none;
+}
+
+.app--clock .clock-cell + .clock-cell {
+  height: calc(44 * var(--pt));
+  padding-top: 1px;
+}
+
+/* Everything in a row lies over its selection. */
+.app--clock .clock-cell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* A grouped separator: #cacaca, and a hairline of white under it. */
+.app--clock .clock-cell + .clock-cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 1px;
+  background: #cacaca;
+  box-shadow: 0 1px 0 #fdfdfd;
+}
+
+/* A row's words: one baseline 27.25pt down the row, the value ending
+   11.5pt short of the chevron. Measured on Add Alarm. */
+.app--clock .clock-cell__label {
+  --fs: 17;
+  --lh: 20;
+  --y: 27.25;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: #000;
+  text-overflow: ellipsis;
+  transition: color 300ms linear;
+}
+
+.app--clock .clock-cell__value + .clock-cell__chevron { margin-left: calc(3.5 * var(--pt)); }
+
+.app--clock .clock-cell__value {
+  --fs: 17;
+  --lh: 20;
+  --y: 27.25;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 62%;
+  overflow: hidden;
+  color: #385487;
+  text-overflow: ellipsis;
+  transition: color 300ms linear;
+}
+
+/* The era's disclosure chevron, as Settings cut it off its captures: a 3pt
+   stroke, both arms at 45 degrees and 5.5pt long, #7b7b7b. */
+.app--clock .clock-cell__chevron {
+  --stroke: calc(3 * var(--pt));
+  --arm: calc(5.5 * var(--pt));
+  flex: none;
+  width: calc(var(--arm) + var(--stroke) * 1.0607);
+  height: calc(var(--arm) * 2 + var(--stroke) * 0.7071);
+  margin-top: calc(15.3 * var(--pt));
+  background: #7b7b7b;
+  clip-path: polygon(
+    calc(var(--stroke) * 0.7071) 0,
+    100% 50%,
+    calc(var(--stroke) * 0.7071) 100%,
+    0 calc(100% - var(--stroke) * 0.7071),
+    calc(100% - var(--stroke) * 1.4142) 50%,
+    0 calc(var(--stroke) * 0.7071));
+  transition: background-color 300ms linear;
+}
+
+/* A held row: the system blue, its words white. It lights at once and, let
+   go, fades as UIKit deselected. */
+.app--clock .clock-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#048bf7, #005fe8);
+  opacity: 0;
+  transition: opacity 300ms linear;
+  pointer-events: none;
+}
+
+.app--clock .clock-cell.is-pressed::after {
+  opacity: 1;
+  transition: none;
+}
+
+.app--clock .clock-cell.is-pressed::before { box-shadow: none; }
+
+.app--clock .clock-cell.is-pressed .clock-cell__label,
+.app--clock .clock-cell.is-pressed .clock-cell__value {
+  color: #fff;
+  transition: none;
+}
+
+.app--clock .clock-cell.is-pressed .clock-cell__chevron {
+  background: #fff;
+  transition: none;
+}
+
+/* A row that is one of a set of choices: the chosen one's words are
+   UIKit's checked blue and UIPreferencesBlueCheck, 14pt, stands at its end.
+   Shown by opacity: `visibility: visible` would show through the app while
+   it is hidden in the background. */
+.app--clock .clock-cell__check {
+  flex: none;
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+  margin: calc(15 * var(--pt)) calc(-0.5 * var(--pt)) 0 0;
+  background: url("../../images/uikit/check.png") 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+}
+
+.app--clock .clock-cell.is-checked .clock-cell__check { opacity: 1; }
+.app--clock .clock-cell.is-checked .clock-cell__label { color: #324f85; }
+.app--clock .clock-cell.is-checked.is-pressed .clock-cell__label { color: #fff; }
+.app--clock .clock-cell.is-pressed .clock-cell__check { filter: brightness(0) invert(1); }
+
+/* The row with the switch: 9pt from the ring, in the row's middle. */
+.app--clock .clock-cell--switch { padding-right: calc(9 * var(--pt)); }
+
+.app--clock .clock-cell--switch .clock-switch {
+  margin-top: calc(8.5 * var(--pt));
+}
+
+/* Label's page: one row that is a field, with UIKit's clear button at its
+   end. */
+.app--clock .clock-field {
+  display: flex;
+  align-items: center;
+  height: calc(44 * var(--pt) - 1px);
+  padding: 0 calc(6 * var(--pt)) 0 calc(10 * var(--pt));
+}
+
+.app--clock .clock-field__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: #385487;
+  font: inherit;
+  font-size: calc(17 * var(--pt));
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app--clock .clock-field__clear {
+  flex: none;
+  width: calc(19 * var(--pt));
+  height: calc(19 * var(--pt));
+  background: url("../../images/uikit/field-clear.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-field__clear.is-pressed {
+  background-image: url("../../images/uikit/field-clear-pressed.png");
+}
+
+/* ------------------------------------------------------- Add Alarm */
+
+.app--clock .clock-editor { background: #c9cdd6; }
+
+.app--clock .clock-editor__root {
+  position: absolute;
+  inset: 0;
+}
+
+/* The card holds still over the drums, which lie along the bottom -- above
+   the home indicator, the dark they end in carried on under it. */
+.app--clock .clock-editor__root::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--safe-bottom);
+  background: #282a37;
+}
+
+.app--clock .clock-editor__root > .clock-grouped {
+  bottom: calc(216 * var(--pt) + var(--safe-bottom));
+}
+
+/* ----------------------------------------------------------- the picker */
+
+/* UIPickerView (picker.js), 216pt, in UIKit's own pieces, as Settings has
+   it off the iPod's capture. --box is the width of the drums and the 2pt
+   between them, in points; everything is placed round that box, centred.
+   From the bottom: the dark ground; the drums, each
+   UIPickerViewWheelBackground -- a 4pt end at either side, shaded and then
+   lit, about a middle a point wide that is drawn out, which is how UIKit
+   stretched it: cut at 3pt, the lit point is drawn out with it and the
+   drum comes out five levels too white; across each drum's
+   middle row, 44pt from 86pt down, the opaque band its numbers turn
+   through, UIPickerViewSelectionBar; the numbers; the shading that rounds
+   the drum; the glass bar over the band, with its shadow under it, and the
+   glass's own piece where it crosses the dark between two drums; the
+   frame, its outer edge drawn out to the sides of the screen. With the
+   band under the glass the bar is the captures' own: #a1a8c5 on Add Alarm's
+   and on the iPod's of Set Date & Time alike. */
+.app--clock .clock-picker {
+  --box: 174;
+  --box-w: calc(var(--box) * var(--pt));
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: var(--safe-bottom);
+  height: calc(216 * var(--pt));
+  overflow: hidden;
+  background: url("../../images/uikit/picker-background.png") 0 0 / 100% 100% no-repeat;
+  touch-action: none;
+}
+
+.app--clock .clock-picker__box,
+.app--clock .clock-picker__gaps {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - var(--box-w) / 2);
+  width: var(--box-w);
+}
+
+.app--clock .clock-picker__box {
+  display: flex;
+  gap: calc(2 * var(--pt));
+}
+
+.app--clock .clock-picker__gaps,
+.app--clock .clock-picker__frame,
+.app--clock .clock-picker__shade,
+.app--clock .clock-picker__glass {
+  pointer-events: none;
+}
+
+/* Each drum's own: the shading, and over it the glass. */
+.app--clock .clock-picker__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: url("../../images/uikit/picker-shadows.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-picker__glass {
+  position: absolute;
+  top: calc(86 * var(--pt));
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: calc(62 * var(--pt));
+  background: url("../../images/uikit/picker-bar.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* The glass between two drums, UIPickerViewSelectionBarAboveDivider: 48pt,
+   2pt wide, --at points along the box. */
+.app--clock .clock-picker__gaps { z-index: 2; }
+
+.app--clock .clock-picker__gaps span {
+  position: absolute;
+  top: calc(86 * var(--pt));
+  left: calc(var(--at) * var(--pt));
+  width: calc(2 * var(--pt));
+  height: calc(48 * var(--pt));
+  background: url("../../images/uikit/picker-bar-divider.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-picker__frame {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  bottom: 0;
+}
+
+.app--clock .clock-picker__frame--left,
+.app--clock .clock-picker__frame--right {
+  width: calc(50% - var(--box-w) / 2 + 5 * var(--pt));
+  border-style: solid;
+}
+
+.app--clock .clock-picker__frame--left {
+  left: 0;
+  border-width: 0 calc(14.5 * var(--pt)) 0 0;
+  border-image: url("../../images/uikit/picker-frame-left.png") 0 29 0 0 fill stretch;
+}
+
+.app--clock .clock-picker__frame--right {
+  right: 0;
+  border-width: 0 0 0 calc(14.5 * var(--pt));
+  border-image: url("../../images/uikit/picker-frame-right.png") 0 0 0 29 fill stretch;
+}
+
+.app--clock .clock-picker__frame--middle {
+  left: calc(50% - var(--box-w) / 2 + 5 * var(--pt));
+  right: calc(50% - var(--box-w) / 2 + 5 * var(--pt));
+  background: url("../../images/uikit/picker-frame-middle.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* A drum. --w is its width and --pad its label's inset, in points. */
+.app--clock .clock-picker__wheel {
+  position: relative;
+  flex: none;
+  width: calc(var(--w) * var(--pt));
+  height: 100%;
+  overflow: hidden;
+}
+
+.app--clock .clock-picker__wheel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-style: solid;
+  border-width: 0 calc(4 * var(--pt));
+  border-image: url("../../images/uikit/picker-wheel.png") 0 8 fill stretch;
+}
+
+/* The band across the drum's middle row, under the numbers. */
+.app--clock .clock-picker__wheel::after {
+  content: "";
+  position: absolute;
+  top: calc(86 * var(--pt));
+  left: 0;
+  right: 0;
+  height: calc(44 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(4 * var(--pt));
+  border-image: url("../../images/uikit/picker-selection.png") 0 8 fill stretch;
+}
+
+/* A row, placed on the bar and turned by picker.js: 24pt bold black, its
+   baseline 116.5pt down the picker (the capitals centred on the bar);
+   AM and PM 20pt. */
+.app--clock .clock-picker__row {
+  --k: var(--k-bold);
+  --fs: 24;
+  position: absolute;
+  z-index: 1;
+  top: calc(86 * var(--pt));
+  left: 0;
+  right: 0;
+  height: calc(44 * var(--pt));
+  padding: calc((30.5 - 22 - var(--k) * var(--fs)) * var(--pt)) 0 0 calc(var(--pad) * var(--pt));
+  overflow: hidden;
+  color: #000;
+  font-size: calc(var(--fs) * var(--pt));
+  font-weight: 700;
+  line-height: calc(44 * var(--pt));
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* The inset is on the side the label is set against. */
+.app--clock .clock-picker__wheel--right .clock-picker__row {
+  padding-left: 0;
+  padding-right: calc(var(--pad) * var(--pt));
+  text-align: right;
+}
+
+.app--clock .clock-picker__wheel--small .clock-picker__row { --fs: 20; }
+
+.app--clock .clock-picker__row.is-disabled { color: #a3a3a3; }
+
+/* --------------------------------------------------- Choose a City */
+
+.app--clock .clock-choose { background: #fff; }
+
+/* UISearchBar with a prompt over it: 74pt of UISearchBarDefaultBackground,
+   "Choose a City." 13pt in the bar's dark slate with a line of white under
+   it, then UISearchField, 31pt, and Cancel beside it. No capture of this
+   screen was found: the bar is UIKit's pieces at UIKit's sizes, and how
+   they are set out here is a judgement. */
+.app--clock .clock-search {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: calc(74 * var(--pt));
+  border-bottom: 1px solid #5f6d7c;
+  background: #b4c0cc url("../../images/uikit/searchbar-background.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--clock .clock-search__prompt {
+  --fs: 13;
+  --lh: 16;
+  --y: 21;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  color: #3b4756;
+  text-align: center;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.5);
+}
+
+.app--clock .clock-search__field {
+  position: absolute;
+  top: calc(36 * var(--pt));
+  left: calc(5 * var(--pt));
+  right: calc(69 * var(--pt));
+  display: flex;
+  align-items: center;
+  height: calc(30 * var(--pt));
+  padding: 0 calc(8 * var(--pt)) 0 calc(9 * var(--pt));
+  /* Three pieces, three images: a 17pt cap at each end and the middle
+     stretched between them. */
+  background:
+    url("../../images/uikit/search-field-left.png") 0 0 / calc(17 * var(--pt)) 100% no-repeat,
+    url("../../images/uikit/search-field-right.png") 100% 0 / calc(17 * var(--pt)) 100% no-repeat,
+    url("../../images/uikit/search-field-middle.png") calc(17 * var(--pt)) 0 /
+      calc(100% - 34 * var(--pt)) 100% no-repeat;
+}
+
+.app--clock .clock-search__icon {
+  flex: none;
+  width: calc(15 * var(--pt));
+  height: calc(15 * var(--pt));
+  margin-right: calc(4 * var(--pt));
+  background: url("../../images/uikit/search-icon.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-search__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 0 calc(1 * var(--pt));
+  border: 0;
+  border-radius: 0;
+  outline: none;
+  background: none;
+  color: #000;
+  caret-color: #426bf2;
+  font: inherit;
+  font-size: calc(14 * var(--pt));
+  touch-action: manipulation;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.app--clock .clock-search__clear {
+  flex: none;
+  width: calc(19 * var(--pt));
+  height: calc(19 * var(--pt));
+  margin-right: calc(-3 * var(--pt));
+  background: url("../../images/uikit/field-clear.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-search__cancel {
+  top: calc(36 * var(--pt));
+  right: calc(5 * var(--pt));
+}
+
+/* The cities: a plain table. Rows 44pt, 20pt bold, 10pt in, a hairline
+   between them; each letter's cities under a 22pt band of UIKit's grey-blue
+   with the letter in white. UIKit's plain table as it was, from memory of
+   it: nothing here was measured. */
+.app--clock .clock-cities {
+  position: absolute;
+  top: calc(74 * var(--pt) + 1px);
+  left: 0;
+  right: 0;
+  bottom: var(--kb);
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  background: #fff;
+}
+
+.app--clock .clock-cities::-webkit-scrollbar { display: none; }
+
+.app--clock .clock-cities__head {
+  --fs: 18;
+  --lh: 22;
+  --y: 17;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: calc(22 * var(--pt));
+  padding-left: calc(12 * var(--pt));
+  border-top: 1px solid #717d85;
+  border-bottom: 1px solid #989ea4;
+  background: linear-gradient(rgba(144, 159, 170, 0.9), rgba(183, 192, 199, 0.9));
+  color: #fff;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(0, 0, 0, 0.44);
+}
+
+.app--clock .clock-cities__row {
+  --fs: 20;
+  --lh: 24;
+  --y: 29;
+  position: relative;
+  height: calc(44 * var(--pt));
+  padding-left: calc(10 * var(--pt));
+  padding-right: calc(34 * var(--pt));
+  overflow: hidden;
+  border-bottom: 1px solid #e0e0e0;
+  color: #000;
+  text-overflow: ellipsis;
+  outline: none;
+}
+
+.app--clock .is-searching .clock-cities__row { padding-right: calc(10 * var(--pt)); }
+
+.app--clock .clock-cities__row.is-pressed {
+  background: url("../../images/uikit/table-selection.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+  color: #fff;
+}
+
+.app--clock .clock-cities__none {
+  --fs: 20;
+  --lh: 24;
+  --y: 29;
+  position: absolute;
+  top: calc(74 * var(--pt) + 88 * var(--pt));
+  left: 0;
+  right: 0;
+  color: #808080;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* The letters down the right edge: 11pt bold in grey, shared out evenly. */
+.app--clock .clock-index {
+  position: absolute;
+  top: calc(74 * var(--pt) + 4 * var(--pt));
+  right: 0;
+  bottom: calc(var(--kb) + 4 * var(--pt));
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: calc(28 * var(--pt));
+  margin: 0;
+  padding: 0 0 0 calc(13 * var(--pt));
+  list-style: none;
+  color: #6f757b;
+  font-size: calc(11 * var(--pt));
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  touch-action: none;
+}
+
+.app--clock .clock-index li { flex: 1 1 0; display: flex; align-items: center; justify-content: center; }
+
+.app--clock .clock-index.is-pressed {
+  background: linear-gradient(90deg, transparent calc(11 * var(--pt)), rgba(0, 0, 0, 0.2) calc(11 * var(--pt)));
+  border-radius: calc(8 * var(--pt));
+}
+
+.app--clock .is-searching .clock-index { display: none; }
+
+/* --------------------------------------------- the glass buttons */
+
+/* Start, Stop, Lap, Reset, Cancel, Pause: button_green, _red and _silver,
+   47pt tall with the shadow under them, 10pt round ends about a stretched
+   middle. The word is 25pt bold white, engraved a point above, baseline
+   30pt down the button. Measured on Start. A silver button's word is dark
+   with white under it, and greyed when it has nothing to do (Reset at
+   rest, on the capture). */
+.app--clock .clock-glass {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  height: calc(47 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(10 * var(--pt));
+  border-image: url("../../images/clock/button-green.png") 0 20 fill stretch;
+  color: #fff;
+}
+
+.app--clock .clock-glass__label {
+  --fs: 25;
+  --lh: 28;
+  --y: 30.25;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.4);
+}
+
+.app--clock .clock-glass[data-colour="green"].is-pressed {
+  border-image-source: url("../../images/clock/button-green-pressed.png");
+}
+
+.app--clock .clock-glass[data-colour="red"] {
+  border-image-source: url("../../images/clock/button-red.png");
+}
+
+.app--clock .clock-glass[data-colour="red"].is-pressed {
+  border-image-source: url("../../images/clock/button-red-pressed.png");
+}
+
+.app--clock .clock-glass[data-colour="silver"] {
+  border-image-source: url("../../images/clock/button-silver.png");
+  color: #1c1c1c;
+}
+
+.app--clock .clock-glass[data-colour="silver"] .clock-glass__label {
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.5);
+}
+
+.app--clock .clock-glass[data-colour="silver"].is-pressed {
+  border-image-source: url("../../images/clock/button-silver-pressed.png");
+}
+
+.app--clock .clock-glass.is-disabled { color: #8a8a8a; }
+
+/* ------------------------------------------------------------ Stopwatch */
+
+.app--clock .clock-sw { background: #000; }
+
+/* The top panel, topbackground_whole: 320x216pt, the grey ramp over black
+   with the two wells its buttons sit in. The capture's panel is it to a
+   fifth of a level. On a wider phone it is drawn out across. */
+.app--clock .clock-sw__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(216 * var(--pt));
+  background: url("../../images/clock/stopwatch-top.png") 0 0 / 100% 100% no-repeat;
+}
+
+/* This lap: 29pt bold in #d2d2d2, ending 41pt from the right edge,
+   baseline 43.25pt down. The whole run: 75pt bold white, centred, baseline
+   119.25pt down. Both measured. Past the hour it is set at 54pt, a
+   judgement, to stay in the panel. */
+.app--clock .clock-sw__lap {
+  --fs: 29;
+  --lh: 34;
+  --y: 43.25;
+  position: absolute;
+  top: 0;
+  right: calc(41 * var(--pt));
+  color: #d2d2d2;
+  text-shadow: 0 calc(-1 * var(--pt)) 0 rgba(0, 0, 0, 0.6);
+}
+
+.app--clock .clock-sw__total {
+  --fs: 75;
+  --lh: 80;
+  --y: 119.25;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  color: #fff;
+  text-align: center;
+}
+
+.app--clock .clock-sw__total.is-long { --fs: 54; }
+
+/* The buttons: 126pt wide, 23pt in from each side, 145pt down. Measured. */
+.app--clock .clock-sw__left,
+.app--clock .clock-sw__right {
+  top: calc(145 * var(--pt));
+  width: calc(39.375% );
+}
+
+.app--clock .clock-sw__left { left: 7.1875%; }
+.app--clock .clock-sw__right { right: 7.1875%; }
+
+/* The laps, under the panel. A row is stopwatch_lap_row_background drawn
+   into 50pt, its lit top edge and the dark line along its foot keeping
+   their size: the capture's rows are it to a level and a half. "lap 1" is
+   20pt bold in grey, 13pt in; its time 24pt bold black, 13pt from the other
+   edge. No capture of a lap written down was found: the words are
+   judgements. */
+.app--clock .clock-sw__laps {
+  position: absolute;
+  top: calc(216 * var(--pt));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+  background: #c8c8cb;
+}
+
+.app--clock .clock-sw__laps::-webkit-scrollbar { display: none; }
+
+.app--clock .clock-sw__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app--clock .clock-lap {
+  position: relative;
+  height: calc(50 * var(--pt));
+  border-style: solid;
+  border-width: calc(2 * var(--pt)) 0 calc(6 * var(--pt));
+  border-image: url("../../images/clock/lap-row.png") 4 0 12 fill stretch;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.6);
+}
+
+.app--clock .clock-lap__name {
+  --fs: 20;
+  --lh: 24;
+  --y: 30;
+  position: absolute;
+  top: calc(-2 * var(--pt));
+  left: calc(13 * var(--pt));
+  color: #6b6b70;
+}
+
+.app--clock .clock-lap__time {
+  --fs: 24;
+  --lh: 28;
+  --y: 31;
+  position: absolute;
+  top: calc(-2 * var(--pt));
+  right: calc(13 * var(--pt));
+  color: #000;
+}
+
+/* ---------------------------------------------------------------- Timer */
+
+/* The ground is #1a1a1a, and over its top the ramp behind the drums,
+   timer_countdown_background, 216pt: the launch picture's, to a level. */
+.app--clock .clock-timer { background: #1a1a1a; }
+
+.app--clock .clock-timer__top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(216 * var(--pt));
+  background: url("../../images/clock/timer-top.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+/* The drums: a UIDatePicker counting hours and minutes, standing at the
+   top of the screen in UIKit's other dress for one, UITimerPicker -- a
+   black ground, pale drums with a grey band across the middle, and for a
+   frame the grey ramp itself. The same picker as Add Alarm's in those
+   pieces, and the launch picture's drums to the level. The numbers
+   (picker.js) are 25pt bold, set against a word in 20pt that stays in the
+   band beside them, as on iOS 4's capture of this screen -- the hours'
+   number ends 44pt into its drum and the minutes' 47pt, the word a few
+   points on. */
+.app--clock .clock-timer__drums {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(216 * var(--pt));
+}
+
+.app--clock .clock-picker--timer {
+  bottom: auto;
+  top: 0;
+  background-image: url("../../images/uikit/timer-picker-background.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__wheel::before {
+  border-image-source: url("../../images/uikit/timer-picker-wheel.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__wheel::after {
+  border-image-source: url("../../images/uikit/timer-picker-selection.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__shade {
+  background-image: url("../../images/uikit/timer-picker-shadows.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__glass {
+  background-image: url("../../images/uikit/timer-picker-bar.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__gaps span {
+  background-image: url("../../images/uikit/timer-picker-bar-divider.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__frame--left {
+  border-image-source: url("../../images/uikit/timer-picker-frame-left.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__frame--right {
+  border-image-source: url("../../images/uikit/timer-picker-frame-right.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__frame--middle {
+  background-image: url("../../images/uikit/timer-picker-frame-middle.png");
+}
+
+.app--clock .clock-picker--timer .clock-picker__row {
+  --fs: 25;
+  padding-top: calc((31 - 22 - var(--k) * var(--fs)) * var(--pt));
+}
+
+.app--clock .clock-picker__unit {
+  --k: var(--k-bold);
+  --fs: 20;
+  position: absolute;
+  z-index: 1;
+  top: calc(86 * var(--pt));
+  left: calc(var(--at) * var(--pt));
+  height: calc(44 * var(--pt));
+  padding-top: calc((31 - 22 - var(--k) * var(--fs)) * var(--pt));
+  color: #000;
+  font-size: calc(var(--fs) * var(--pt));
+  font-weight: 700;
+  line-height: calc(44 * var(--pt));
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Counting down: the time left, in the stopwatch's figures, 75pt bold
+   white, in the middle of where the drums were. On no capture: a judgement,
+   as is setting it at 54pt once there are hours to show. */
+.app--clock .clock-timer__count {
+  --fs: 75;
+  --lh: 80;
+  --y: 135;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  color: #fff;
+  text-align: center;
+}
+
+.app--clock .clock-timer__count.is-long { --fs: 54; --y: 128; }
+
+/* When Timer Ends: the lozenge, timer_sound_lozenge, 44pt, 13pt in from
+   each side and 255pt down, 7pt round ends about a stretched middle -- where
+   the launch picture has it. Its words are 17pt, the name bold and 10pt in,
+   the tone, in grey, against the chevron (timer_chevron, 10x15pt) at the
+   other end. Held, it is the blue one with its words white. The words'
+   sizes are off iOS 4's small capture, and so good to a point at best. */
+.app--clock .clock-lozenge {
+  position: absolute;
+  top: calc(255 * var(--pt));
+  left: calc(13 * var(--pt));
+  right: calc(13 * var(--pt));
+  display: flex;
+  align-items: flex-start;
+  gap: calc(8 * var(--pt));
+  height: calc(44 * var(--pt));
+  padding: 0 calc(2 * var(--pt)) 0 calc(4 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(7 * var(--pt));
+  border-image: url("../../images/clock/timer-lozenge.png") 0 14 fill stretch;
+  color: #000;
+  text-align: left;
+}
+
+.app--clock .clock-lozenge__name {
+  --fs: 17;
+  --lh: 20;
+  --y: 28;
+  flex: 1 1 auto;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.5);
+}
+
+.app--clock .clock-lozenge__value {
+  --fs: 17;
+  --lh: 20;
+  --y: 28;
+  flex: none;
+  color: #464646;
+  text-shadow: 0 calc(1 * var(--pt)) 0 rgba(255, 255, 255, 0.5);
+}
+
+.app--clock .clock-lozenge__chevron {
+  flex: none;
+  width: calc(10 * var(--pt));
+  height: calc(15 * var(--pt));
+  margin-top: calc(14.5 * var(--pt));
+  background: url("../../images/clock/timer-chevron.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-lozenge.is-pressed {
+  border-image-source: url("../../images/clock/timer-lozenge-selected.png");
+  color: #fff;
+}
+
+.app--clock .clock-lozenge.is-pressed .t {
+  color: #fff;
+  text-shadow: none;
+}
+
+.app--clock .clock-lozenge.is-pressed .clock-lozenge__chevron {
+  background-image: url("../../images/clock/timer-chevron-selected.png");
+}
+
+/* The well the buttons sit in: timer_button_inset for Start alone, and
+   timer_2_button_inset for Cancel and Pause, each 320x56pt, 313pt down. */
+.app--clock .clock-timer__inset {
+  position: absolute;
+  top: calc(313 * var(--pt));
+  left: 0;
+  right: 0;
+  height: calc(56 * var(--pt));
+  background: url("../../images/clock/timer-inset.png") 0 0 / 100% 100% no-repeat;
+}
+
+.app--clock .clock-timer.is-counting .clock-timer__inset {
+  background-image: url("../../images/clock/timer-inset-2.png");
+}
+
+.app--clock .clock-timer__inset .clock-glass { top: calc(4.5 * var(--pt)); }
+
+.app--clock .clock-timer__start {
+  left: 4.0625%;
+  right: 4.0625%;
+}
+
+.app--clock .clock-timer__cancel {
+  left: 4.0625%;
+  width: 42.8125%;
+}
+
+.app--clock .clock-timer__pause {
+  right: 4.0625%;
+  width: 42.8125%;
+}
+
+.app--clock .clock-timer:not(.is-counting) .clock-timer__cancel,
+.app--clock .clock-timer:not(.is-counting) .clock-timer__pause,
+.app--clock .clock-timer.is-counting .clock-timer__start { display: none; }
+
+/* ------------------------------------------------------ while it moves */
+
+/* A screen that has risen, a row's disc, its grip and its Delete each ask
+   for touches by name, so `.is-busy` on the app does not reach them: they
+   are told too. Without this a second tap on Save, while the screen was
+   still going down, saved the alarm twice. Last in the file: it ties with
+   the rules that turn them on, and the later one wins. */
+.app--clock.is-busy .clock-modal,
+.app--clock.is-busy .clock-remove,
+.app--clock.is-busy .clock-grabber,
+.app--clock.is-busy .clock-delete { pointer-events: none; }

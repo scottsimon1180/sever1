@@ -1,0 +1,185 @@
+/* Settings > Notifications, an app's page under it, Do Not Disturb and
+   Samples (notifications-page.js, notification-app-page.js, dnd-page.js,
+   samples-page.js).
+
+   Laid out to captures of these pages on an iPhone 5 running iOS 6
+   (Vodafone's guide; refrence/web screenshots/notification center/
+   SOURCES.md). They are 180px across: every size here that is not UIKit's
+   own, already measured elsewhere in Settings, is good to a point or two. */
+
+/* The bar's right-hand button: UINavigationBarDefaultButton, 30pt tall, 5pt
+   from the edge, its label 12pt bold; Done is UINavigationBarDoneButton. */
+.app--settings .settings-navbtn {
+  position: absolute;
+  top: calc(7 * var(--pt));
+  right: calc(5 * var(--pt));
+  height: calc(30 * var(--pt));
+  min-width: calc(44 * var(--pt));
+  padding: 0 calc(5 * var(--pt)) calc(1 * var(--pt));
+  border-style: solid;
+  border-width: 0 calc(5 * var(--pt));
+  border-image: url("../../images/uikit/nav-button.png") 0 10 fill stretch;
+  color: #fff;
+  font-size: calc(12 * var(--pt));
+  font-weight: 700;
+  line-height: calc(29 * var(--pt));
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.app--settings .settings-navbtn.is-pressed {
+  border-image-source: url("../../images/uikit/nav-button-pressed.png");
+}
+
+.app--settings .settings-navbtn--done {
+  border-image-source: url("../../images/uikit/nav-done.png");
+}
+
+.app--settings .settings-navbtn--done.is-pressed {
+  border-image-source: url("../../images/uikit/nav-done-pressed.png");
+}
+
+/* A 30pt button is smaller than a fingertip. */
+.app--settings .settings-navbtn::after {
+  content: "";
+  position: absolute;
+  inset: calc(-7 * var(--pt)) calc(-10 * var(--pt));
+}
+
+/* A note at the head of a page, above its first card: UIKit's footer, there. */
+.app--settings .settings-footer--head {
+  margin-top: calc(12 * var(--pt));
+  margin-bottom: calc(12 * var(--pt));
+}
+
+.app--settings .settings-footer--lines { white-space: pre-line; }
+
+/* A row on Settings' main page that is a switch and has an icon. */
+.app--settings .settings-cell--switch .settings-cell__icon + .settings-cell__label {
+  flex: 1;
+}
+
+/* An app: its Home screen icon at a row icon's 29pt -- SpringBoard's own
+   icon box at that size (css/icon.css scales everything in it by
+   --icon-size), so Calendar wears the day -- its name, and under it what
+   it does, 13pt in the grey of a value. Two lines in a 44pt row, as on the
+   capture. */
+.app--settings .settings-cell__icon--app {
+  --icon-size: calc(29 * var(--pt));
+  flex: none;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.app--settings .settings-cell__icon--app .icon__tile {
+  position: relative;
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+/* Samples: the seconds until a row's notification goes. */
+.app--settings .settings-page--samples .settings-cell__value {
+  margin-left: auto;
+  padding-right: calc(4 * var(--pt));
+}
+
+.app--settings .settings-cell--app .settings-cell__label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+.app--settings .settings-cell__name {
+  line-height: calc(19 * var(--pt));
+}
+
+.app--settings .settings-cell__sub {
+  color: #6f737a;
+  font-size: calc(13 * var(--pt));
+  font-weight: 400;
+  line-height: calc(15 * var(--pt));
+}
+
+.app--settings .settings-cell.is-pressed .settings-cell__sub { color: #fff; }
+
+.app--settings .settings-cell--empty .settings-cell__label {
+  color: #8a8e96;
+  font-weight: 400;
+}
+
+/* In Edit every app has UITableGrabber in place of its chevron, 19x17pt,
+   and no row opens. */
+.app--settings .settings-cell__grip {
+  display: none;
+  flex: none;
+  width: calc(44 * var(--pt));
+  height: 100%;
+  margin-right: calc(-8 * var(--pt));
+  background: url("../../images/uikit/table-grabber.png") 50% 50% / calc(19 * var(--pt)) calc(17 * var(--pt)) no-repeat;
+  touch-action: none;
+}
+
+.app--settings .settings-page.is-editing .settings-cell__grip { display: block; }
+.app--settings .settings-page.is-editing .settings-cell--app .settings-cell__chevron { display: none; }
+
+.app--settings .settings-cell.is-lifted {
+  position: relative;
+  z-index: 3;
+  background: #fff;
+  box-shadow: 0 calc(3 * var(--pt)) calc(8 * var(--pt)) rgba(0, 0, 0, 0.45);
+  opacity: 0.94;
+}
+
+/* Alert Style: three pictures of a phone on one card, each with its name
+   under it, the chosen one's in a blue lozenge. */
+.app--settings .settings-group.settings-styles {
+  display: flex;
+  justify-content: space-around;
+  padding: calc(12 * var(--pt)) calc(8 * var(--pt)) calc(9 * var(--pt));
+  border: 1px solid #abadb0;
+  border-radius: calc(8 * var(--pt));
+  background: #f7f7f7;
+}
+
+.app--settings .settings-style {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(84 * var(--pt));
+  touch-action: manipulation;
+}
+
+.app--settings .settings-style__phone {
+  width: calc(52 * var(--pt));
+  height: calc(86 * var(--pt));
+}
+
+.app--settings .settings-style__name {
+  margin-top: calc(6 * var(--pt));
+  padding: 0 calc(11 * var(--pt));
+  border-radius: calc(10 * var(--pt));
+  color: #000;
+  font-size: calc(12 * var(--pt));
+  font-weight: 700;
+  line-height: calc(20 * var(--pt));
+}
+
+.app--settings .settings-style.is-chosen .settings-style__name {
+  background: linear-gradient(to bottom, #4d8ff0, #1c63d9);
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.app--settings .settings-style.is-pressed .settings-style__phone { filter: brightness(0.85); }
+
+/* Do Not Disturb's hours: From over To, and the two times at the right. */
+.app--settings .settings-cell.settings-cell--hours {
+  height: calc(60 * var(--pt));
+  line-height: calc(22 * var(--pt));
+}
+
+.app--settings .settings-cell--hours .settings-cell__value {
+  text-align: right;
+  line-height: calc(22 * var(--pt));
+}

@@ -1,0 +1,198 @@
+/* Videos (apps/videos/). Every rule is scoped to .app--videos.
+
+   One screen: iOS 6's Videos with nothing to play. Sizes are iOS 6 points
+   times --pt, at UIKit's scale (--app-s, from js/layout.js), read off the
+   owner's capture, refrence/iPod Touch 4 screenshots/misc/videos.jpg, at 2px
+   a point; videos.js has the ones that place the pieces. What was judged,
+   not measured, says so. */
+
+.app--videos {
+  --pt: calc(1px * var(--app-s, 1));
+  /* The ground is white, every row of it. */
+  background: #fff;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --------------------------------------------------------------------- bar */
+
+/* UINavigationBar's default ramp, a 1pt column of it, 44pt; under it its
+   shadow, 3pt, which is the capture's 214, 227, 238, 247 down to white. */
+.app--videos .videos-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: calc(44 * var(--pt));
+  background: #6d84a2 url("../../images/uikit/nav-bar.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+}
+
+.app--videos .videos-bar::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(3 * var(--pt));
+  background: url("../../images/uikit/nav-shadow.png") 0 0 / calc(1 * var(--pt)) 100% repeat-x;
+  pointer-events: none;
+}
+
+.app--videos .videos-bar__title {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(320 * var(--pt));
+  height: 100%;
+  margin-left: calc(-160 * var(--pt));
+  overflow: visible;
+}
+
+/* -------------------------------------------------------------------- type */
+
+/* Unkerned, as iOS 6 set it. Sizes are in the viewBox's points. */
+.app--videos .videos-type {
+  font-family: "iOS6 Helvetica NeueUI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-kerning: none;
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+
+/* 20pt bold white, embossed: on a dark bar the shadow goes above, half
+   black a point up, as on every UIKit bar. */
+.app--videos .videos-type--title {
+  font-size: 20px;
+  font-weight: 700;
+  fill: #fff;
+}
+.app--videos .videos-type--title.videos-type--shade { fill: rgba(0, 0, 0, 0.5); }
+
+/* 18pt bold, the slate of the set. */
+.app--videos .videos-type--headline {
+  font-size: 18px;
+  font-weight: 700;
+  fill: #5a626f;
+}
+
+/* 12pt regular: at that size the line is the capture's 258pt wide. */
+.app--videos .videos-type--hint {
+  font-size: 12px;
+  font-weight: 400;
+  fill: #5e6366;
+}
+
+/* 12pt bold, with a white copy a point lower. */
+.app--videos .videos-type--store {
+  font-size: 12px;
+  font-weight: 700;
+  fill: #676767;
+}
+.app--videos .videos-type--store.videos-type--light { fill: #fff; }
+
+/* ------------------------------------------------------------------- empty */
+
+/* The set, the two lines and the button, as one block 320x287pt. On the
+   3.5" capture its middle is 7.5pt above the middle of the ground under the
+   bar, and that is where it is kept on a taller screen -- a judgement. */
+.app--videos .videos-empty {
+  position: absolute;
+  left: 50%;
+  top: calc(44 * var(--pt) + (100% - 44 * var(--pt)) / 2 - 7.5 * var(--pt));
+  width: calc(320 * var(--pt));
+  height: calc(287 * var(--pt));
+  transform: translate(-50%, -50%);
+}
+
+/* NoContentVideos, 184x162pt. */
+.app--videos .videos-empty__set {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+
+.app--videos .videos-empty__type {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- Store */
+
+/* A dead button: it lights and nothing follows. */
+.app--videos .videos-store {
+  position: absolute;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.app--videos .videos-store:focus { outline: none; }
+.app--videos .videos-store:focus-visible {
+  outline: calc(2 * var(--pt)) solid #4a6c9b;
+  outline-offset: calc(2 * var(--pt));
+}
+
+/* silver-button, 49x28pt: 12pt caps round a middle drawn out to 69pt. */
+.app--videos .videos-store__face {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(28 * var(--pt));
+  border: 0 solid transparent;
+  border-width: 0 calc(12 * var(--pt));
+  border-image: url("../../images/videos/button.png") 0 24 fill / 0 calc(12 * var(--pt)) stretch;
+}
+
+/* silver-button-pressed, a point taller for the light along its foot;
+   translucent, so laid up whole (.is-whole) once it has loaded. */
+.app--videos .videos-store__held {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(29 * var(--pt));
+  border: 0 solid transparent;
+  border-width: 0 calc(12 * var(--pt));
+  border-image: url("../../images/videos/button-pressed.png") 0 24 fill / 0 calc(12 * var(--pt)) stretch;
+  opacity: 0;
+}
+
+.app--videos .videos-store__held.is-whole {
+  border: 0;
+  border-image: none;
+  background: 0 0 / 100% 100% no-repeat;
+}
+
+.app--videos .videos-store.is-pressed .videos-store__held { opacity: 1; }
+.app--videos .videos-store.is-pressed .videos-store__face { opacity: 0; }
+
+.app--videos .videos-store__label {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Held, the label is white with its shadow thrown up. A judgement: there
+   is no capture of it held. */
+.app--videos .videos-store.is-pressed .videos-type--store { fill: #fff; }
+.app--videos .videos-store.is-pressed .videos-type--store.videos-type--light {
+  fill: rgba(0, 0, 0, 0.45);
+  transform: translateY(-2px);
+}

@@ -1,0 +1,380 @@
+/* Settings (apps/settings/). Every rule is scoped to .app--settings.
+
+   The main page's numbers came from the SF Symbols browser's iOS 6 theme,
+   which had already measured this screen against the owner's 2x captures
+   -- ../16 Apple (SF) Symbols/css/themes/shared/ios6.css, whose notes give
+   the evidence for each -- converted back to iOS 6 points: that file draws
+   a 44pt row at 52px.
+   Everything added since was measured off the iPod's own captures in
+   refrence/iPod Touch 4 screenshots/settings/ the same way. --pt is one
+   point at the app's scale (--app-s: 1 on a 320pt iPhone, 52/44 on a 13 Pro,
+   where it stops). Hairlines -- the bar's rule, the card's ring, the
+   separators -- stay one pixel at any scale. */
+
+@import url("wallpaper.css");
+@import url("general.css");
+@import url("home-button.css");
+@import url("notifications.css");
+
+/* --safe-bottom is the home indicator's safe area where the screen runs to
+   the bottom of the phone, and nothing where a Home button's glass lies
+   under it (css/base.css). */
+.app--settings {
+  --pt: calc(1px * var(--app-s));
+  /* The navigation bar: 43pt of bar and its 1px rule. */
+  --nav-h: calc(43 * var(--pt) + 1px);
+  background: #c9cdd6;
+}
+
+/* A push or a pop takes no touches until it lands. */
+.app--settings.is-navigating { pointer-events: none; }
+
+/* ------------------------------------------------------ navigation bar */
+
+/* UIKit's default bar, read off the shipped asset: one even ramp from
+   #becbdd to #587397, no gloss break, under half a point of opaque #eff2f7
+   that is its lit top edge. Below the 1px #3f5c80 rule it casts a shadow --
+   black at 22%, 1.3pt down, 1.63pt of blur -- across the table scrolling
+   beneath it, which is why it stacks above the pages. */
+.app--settings .settings-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: var(--nav-h);
+  border-bottom: 1px solid #3f5c80;
+  background-color: #8296b0;
+  background-image: linear-gradient(
+    #eff2f7 0,
+    #eff2f7 0.5px,
+    #d0d9e6 0.5px,
+    #becbdd 1.5px,
+    #587397 100%);
+  box-shadow: 0 calc(1.3 * var(--pt)) calc(1.63 * var(--pt)) rgba(0, 0, 0, 0.22);
+}
+
+/* One page's Back button and title; nav.js crossfades them. */
+.app--settings .settings-bar__item {
+  position: absolute;
+  inset: 0;
+}
+
+/* 20pt bold white, embossed: the shadow goes above white type on a dark
+   material. Centred on the bar, or slid clear of Back (nav.js). */
+.app--settings .settings-bar__title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #fff;
+  font-size: calc(20 * var(--pt));
+  font-weight: 700;
+  line-height: calc(43 * var(--pt));
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+}
+
+/* Back is UIKit's own button, UINavigationBarDefaultBack: a 14pt arrow and a
+   6pt rounded tail around a stretched middle. Measured off "Settings" on
+   the Brightness & Wallpaper capture: 29pt of face 7pt down the bar, its
+   point 5pt from the edge, 12pt bold white, the word's ink 12.5pt past the
+   point and 10.5pt short of the tail's end. */
+.app--settings .settings-back {
+  position: absolute;
+  top: calc(7 * var(--pt));
+  left: calc(5 * var(--pt));
+  height: calc(30 * var(--pt));
+  max-width: calc(150 * var(--pt));
+  padding: 0 calc(4 * var(--pt)) calc(1 * var(--pt)) 0;
+  border-style: solid;
+  border-width: 0 calc(6 * var(--pt)) 0 calc(14 * var(--pt));
+  border-image: url("../../images/uikit/nav-back.png") 0 12 0 28 fill stretch;
+  color: #fff;
+  font-size: calc(12 * var(--pt));
+  font-weight: 700;
+  line-height: calc(29 * var(--pt));
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.app--settings .settings-back.is-pressed {
+  border-image-source: url("../../images/uikit/nav-back-pressed.png");
+}
+
+.app--settings .settings-back__label {
+  display: block;
+  margin-left: calc(-1.9 * var(--pt));
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* A 30pt button is smaller than a fingertip. */
+.app--settings .settings-back::after {
+  content: "";
+  position: absolute;
+  inset: calc(-7 * var(--pt)) calc(-10 * var(--pt)) calc(-7 * var(--pt)) calc(-19 * var(--pt));
+}
+
+/* ----------------------------------------------------------------- pages */
+
+.app--settings .settings-pages {
+  position: absolute;
+  top: var(--nav-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+}
+
+/* A table page scrolls under the bar. Its ground slides with it on a push:
+   a ramp from #dadee7 at the top of the screen to #c9cdd6 at the bottom,
+   with UIKit's pinstripe over it -- 5.5pt lit, 2.5pt shaded by a percent
+   and a half of black -- which stays put while the rows scroll over it, as
+   a table's background view did. The content is always a pixel taller than
+   the page, so it rubber-bands even when the rows all fit. */
+.app--settings .settings-page {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  /* iOS drew a scroll indicator only while scrolling; a desktop browser's
+     gutter has no place in the phone. Either rule alone hides it -- in
+     Chrome the first switches the second off. */
+  scrollbar-width: none;
+  background-color: #c9cdd6;
+  background-image:
+    repeating-linear-gradient(90deg,
+      rgba(0, 0, 0, 0) 0 calc(5.5 * var(--pt)),
+      rgba(0, 0, 0, 0.016) calc(5.5 * var(--pt)) calc(8 * var(--pt))),
+    linear-gradient(#dadee7, #c9cdd6);
+}
+
+.app--settings .settings-page::-webkit-scrollbar { display: none; }
+
+/* 10pt of ground from the bar's rule to the first card's ring, and the
+   ring's outer edge 9pt in from the screen. The ring is a pixel of shadow
+   outside the card's box, so each padding is its gap plus that pixel. */
+.app--settings .settings-page__content {
+  min-height: calc(100% + 1px);
+  padding:
+    calc(10 * var(--pt) + 1px)
+    calc(9 * var(--pt) + 1px)
+    calc(20 * var(--pt) + var(--safe-bottom));
+}
+
+/* ----------------------------------------------------------------- table */
+
+/* A #f7f7f7 card inside a neutral #b0b3ba ring, its corner 8pt at the
+   ring's outer edge. Inside the ring's top edge the card shades inward, a
+   hairline of #dfe0e4 -- not a highlight: it is lit from above like
+   everything else, so its own top edge falls into shadow. */
+.app--settings .settings-group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+  background: #f7f7f7;
+  border-radius: calc(8 * var(--pt) - 1px);
+  box-shadow:
+    0 0 0 1px #b0b3ba,
+    inset 0 1px 0 #dfe0e4;
+}
+
+/* Two cards with no header between them stand 21pt apart, ring to ring
+   (the wallpaper picker's capture). */
+.app--settings .settings-group + .settings-group {
+  margin-top: calc(21 * var(--pt) + 2px);
+}
+
+/* A section header: 17pt bold, engraved -- #4d5569 with white a point below
+   -- 10pt in from the card. On the Brightness & Wallpaper capture its
+   baseline is 35pt below the card above's ring and 13pt above the next
+   one's; with the face's ascent that puts its 17pt line 21.9pt and 9.1pt
+   clear of them. */
+.app--settings .settings-header {
+  margin: calc(21.9 * var(--pt) + 1px) 0 calc(9.1 * var(--pt) + 1px) calc(10 * var(--pt));
+  color: #4d5569;
+  font-size: calc(17 * var(--pt));
+  font-weight: 700;
+  line-height: calc(17 * var(--pt));
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* A header that opens a page -- Font, on Notes'. On the iOS 5 capture of
+   that page at 640x960 its baseline is 34pt below the bar's rule, a point
+   less than one under a card: its line is 10.9pt below the page's own 10pt
+   of ground. */
+.app--settings .settings-header--first {
+  margin-top: calc(10.9 * var(--pt));
+}
+
+/* A 44pt row. The first row's upper line is the card's ring, outside its
+   box, so it is a pixel short; each row after carries its separator across
+   its own top pixel and centres what it holds in the rest. Inside: a 29pt
+   icon 7pt in from the ring, the label 10pt after it, the chevron's point
+   10.5pt from the card's edge. */
+.app--settings .settings-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(10 * var(--pt));
+  height: calc(44 * var(--pt) - 1px);
+  padding: 0 calc(10.5 * var(--pt)) 0 calc(7 * var(--pt));
+  font-size: calc(17 * var(--pt));
+}
+
+.app--settings .settings-cell + .settings-cell {
+  height: calc(44 * var(--pt));
+  padding-top: 1px;
+}
+
+.app--settings .settings-cell[role="button"]:focus-visible,
+.app--settings .settings-list__row[role="button"]:focus-visible {
+  outline: 2px solid #1268d4;
+  outline-offset: -3px;
+  z-index: 2;
+}
+
+/* Everything in a row lies over its selection. */
+.app--settings .settings-cell > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* A grouped separator ran the card's full width and is two lines: #cacaca,
+   and a hairline of white directly beneath it. */
+.app--settings .settings-cell + .settings-cell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  height: 1px;
+  background: #cacaca;
+  box-shadow: 0 1px 0 #fdfdfd;
+}
+
+.app--settings .settings-cell__icon {
+  display: block;
+  flex: none;
+  width: calc(29 * var(--pt));
+  height: calc(29 * var(--pt));
+}
+
+/* A grouped cell's label was bold. */
+.app--settings .settings-cell__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #000;
+  font-weight: 700;
+  transition: color 300ms linear;
+}
+
+/* The era's disclosure chevron, cut out of the element's own box: a 3pt
+   stroke, both arms at 45 degrees and 5.5pt long, square ends, a sharp
+   mitred point, #7b7b7b. Eighteen of them on three captures agree on it to
+   a tenth of a pixel. */
+.app--settings .settings-cell__chevron {
+  --stroke: calc(3 * var(--pt));
+  --arm: calc(5.5 * var(--pt));
+  flex: none;
+  width: calc(var(--arm) + var(--stroke) * 1.0607);
+  height: calc(var(--arm) * 2 + var(--stroke) * 0.7071);
+  background: #7b7b7b;
+  clip-path: polygon(
+    calc(var(--stroke) * 0.7071) 0,
+    100% 50%,
+    calc(var(--stroke) * 0.7071) 100%,
+    0 calc(100% - var(--stroke) * 0.7071),
+    calc(100% - var(--stroke) * 1.4142) 50%,
+    0 calc(var(--stroke) * 0.7071));
+  transition: background-color 300ms linear;
+}
+
+/* A held row, off a capture of one: the system blue falling from #048bf7 to
+   #005fe8, the label and chevron pure white, the separator above still
+   drawn but its white line gone -- a held cell is not lit. The icon stays
+   as it was. It lights at once and, let go, fades as UIKit deselected. */
+.app--settings .settings-cell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#048bf7, #005fe8);
+  opacity: 0;
+  transition: opacity 300ms linear;
+  pointer-events: none;
+}
+
+.app--settings .settings-cell.is-pressed::after {
+  opacity: 1;
+  transition: none;
+}
+
+.app--settings .settings-cell.is-pressed::before { box-shadow: none; }
+
+.app--settings .settings-cell.is-pressed .settings-cell__label {
+  color: #fff;
+  transition: none;
+}
+
+.app--settings .settings-cell.is-pressed .settings-cell__chevron {
+  background: #fff;
+  transition: none;
+}
+
+/* A row that is one of a set of choices -- Notes' three fonts. The chosen
+   one's label is UIKit's checked blue and UIPreferencesBlueCheck, 14pt,
+   stands at the row's end, its ink 10pt from the card's edge (both off the
+   captures of Settings > Notes). Shown by opacity: `visibility: visible`
+   would show through the app while it is hidden in the background. A held
+   row's check is white, like its label. */
+.app--settings .settings-cell__check {
+  flex: none;
+  width: calc(14 * var(--pt));
+  height: calc(14 * var(--pt));
+  margin-right: calc(-0.5 * var(--pt));
+  opacity: 0;
+}
+
+.app--settings .settings-cell.is-checked .settings-cell__check { opacity: 1; }
+
+.app--settings .settings-cell.is-checked .settings-cell__label { color: #324f85; }
+
+.app--settings .settings-cell.is-checked.is-pressed .settings-cell__label { color: #fff; }
+
+.app--settings .settings-cell.is-pressed .settings-cell__check { filter: brightness(0) invert(1); }
+
+/* A row led by a photo instead of an icon: the wallpaper picker's. 55pt
+   tall between its rings, the photo square and flush with the card's edge,
+   the label 10pt after it. */
+.app--settings .settings-cell--thumb {
+  height: calc(55 * var(--pt));
+  padding-left: 0;
+}
+
+.app--settings .settings-cell__thumb {
+  flex: none;
+  width: calc(55 * var(--pt));
+  height: 100%;
+  overflow: hidden;
+  background: #d6d7db;
+}
+
+.app--settings .settings-cell__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.app--settings .settings-picker { display: none; }
