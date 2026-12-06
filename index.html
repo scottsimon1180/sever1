@@ -1,281 +1,343 @@
 <!DOCTYPE html>
-<html lang="en" data-layout="mobile" data-theme="ios18"
-      data-appearance="light" data-color-mode="light">
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<title>SF Symbols 8</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Browse, search and copy 7,151 SF Symbols.">
-<meta name="theme-color" content="#f2f2f7">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="SF Symbols">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<!-- Theme metadata is synchronous so the correct layout and visual tokens are
-     selected before the application body is parsed. -->
-<script src="js/theme/catalog.js"></script>
-<link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" id="app-layout-stylesheet" href="css/layouts/mobile.css">
-<script src="js/theme/bootstrap.js"></script>
-<!-- The symbol sheet is injected by sheet-loader.js, which only runs once every
-     module has been fetched. Preloading starts the 8 MB download now, alongside
-     the module graph, instead of after it. -->
-<link rel="preload" href="linked-icon-sheets/sf-symbols-8.js" as="script">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <!-- Must stay "default": under black-translucent, iOS 26+ blurs the top of an installed app
+         whatever the page does (see .status-band in css/style.css). iOS reads this only when the
+         app is added to the Home Screen: after changing it, delete the app and add it again. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+    <meta name="apple-mobile-web-app-title" content="IOS Color Picker">
+
+    <!-- App icons, all built from images/icon (ORIGINAL).png by make_icons.py.
+         Browser tabs and desktop shortcuts: favicon.ico / favicon-*.png. iPhone and iPad Home Screen
+         (and Safari favorites): apple-touch-icon.png. Android and installed desktop apps: the manifest. -->
+    <link rel="icon" href="images/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+
+    <title>IOS Color Picker</title>
+
+    <!-- Apply saved settings before first paint, as applySettings() in js/settings/settings-store.js
+         does (which also reads and saves them): <html data-<name>="value"> for each non-default choice
+         listed here, and --order-<part> for the interface layout. Keep both lists and the storage key
+         in step with SETTING_CHOICES, LAYOUT_PARTS and SETTINGS_KEY in js/core/config.js. -->
+    <script>
+        (function () {
+            var nonDefault = { theme: ["light", "dark"] };
+            var parts = ["toolbar", "photo", "values"];
+            try {
+                var root = document.documentElement;
+                var saved = JSON.parse(localStorage.getItem("iosColorPicker.settings")) || {};
+                for (var name in nonDefault) {
+                    if (nonDefault[name].indexOf(saved[name]) >= 0) root.setAttribute("data-" + name, saved[name]);
+                }
+                var layout = saved.layout;
+                if (Array.isArray(layout) && layout.length === parts.length &&
+                        parts.every(function (part) { return layout.indexOf(part) >= 0; })) {
+                    layout.forEach(function (part, i) { root.style.setProperty("--order-" + part, String(i)); });
+                }
+            } catch (e) { /* storage blocked: use the defaults */ }
+
+            // Title bar of an installed Chrome/Edge app (and Android's bars): the app's --app-bg, which
+            // syncThemeColor() in js/settings/settings-store.js keeps up to date. Not on iPhone/iPad,
+            // where the status bar comes from .status-band. The colors are --app-bg's in css/style.css.
+            var ua = navigator.userAgent;
+            if (!/iPhone|iPad|iPod/.test(ua) && !(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+                var theme = document.documentElement.getAttribute("data-theme");
+                var dark = theme ? theme === "dark"
+                    : !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+                var meta = document.createElement("meta");
+                meta.name = "theme-color";
+                meta.content = dark ? "#000000" : "#ffffff";
+                document.head.appendChild(meta);
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<!-- Fixed bands iOS 26+ colors its status bar and Safari's bottom toolbar area from; without them iOS blurs the top or freezes the color (see css/components/system-bars.css). Keep them the first children of <body>. -->
-<div class="status-band" aria-hidden="true"></div>
-<div class="bottom-band" aria-hidden="true"></div>
 
-<!-- Shown until the icon sheet has loaded and indexed. -->
-<div id="boot" class="boot">
-  <div class="boot__spinner" aria-hidden="true"></div>
-  <p class="boot__label" id="boot-label">Loading icons</p>
-  <p class="boot__error" id="boot-error" hidden></p>
-</div>
+    <!-- Fixed band iOS 26+ colours its status bar from; without it iOS blurs the top (css/style.css). -->
+    <div class="status-band" aria-hidden="true"></div>
+    <!-- Its twin for Safari's bottom toolbar; never paints (see .bottom-band in the CSS). -->
+    <div class="bottom-band" aria-hidden="true"></div>
 
-<!-- Home: category list -->
-<section class="view" id="view-home" hidden>
-  <header class="nav nav--large">
-    <div class="nav__titlebar">
-      <h1 class="nav__title">SF Symbols</h1>
-      <div class="nav__actions">
-        <!-- Each bar button carries both a glyph and a word, and a theme
-             shows one and hides the other: a 2012 bar spelled these two
-             controls out where a modern one draws them. The word repeats the
-             aria-label, so the accessible name is the same either way. -->
-        <button class="nav__settings" id="mobile-settings-open" type="button"
-                aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"
-                aria-controls="settings">
-          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-          <span class="nav__btn-label">Settings</span>
+    <div class="toolbar">
+        <!-- Opens the settings sheet -->
+        <button id="settings-btn" class="action-btn" type="button" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
+            <svg class="icon-svg" aria-hidden="true"><use href="#icon-settings"></use></svg>
         </button>
-        <button class="nav__info" id="info-open" type="button" aria-label="About">
-          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-          <span class="nav__btn-label">About</span>
-        </button>
-      </div>
-    </div>
-    <p class="nav__subtitle" id="home-subtitle"></p>
-  </header>
-  <div class="scroll scroll--autohide scroll--edge-fade" id="home-scroll">
-    <div class="groups" id="category-groups"></div>
-    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
-  </div>
-</section>
 
-<!-- Grid: one category's icons -->
-<section class="view" id="view-grid" hidden>
-  <!-- Left-edge grab zone for the interactive back gesture. Sits over the
-       grid's gutter so it never covers an icon. -->
-  <div class="edge-back" id="edge-back" aria-hidden="true"></div>
-  <header class="nav">
-    <!-- Back and the category name form the upper header row. The wrapper is
-         `contents` in themes that keep the original stacked title treatment. -->
-    <div class="nav__toprow">
-      <button class="nav__back" id="grid-back" type="button">
-        <!-- The leading arrowhead of a bar-theme Back button. Drawn, not
-             typeset: a beveled theme needs three separately clipped copies of
-             the wedge and a pseudo-element pair is one short. Flat themes hide
-             it and use the chevron instead. -->
-        <span class="nav__back-head" aria-hidden="true"></span>
-        <svg class="nav__chevron" viewBox="0 0 24 24" aria-hidden="true"></svg>
-        <span>Categories</span>
-      </button>
-      <div class="nav__titlerow">
-        <h2 class="nav__heading" id="grid-title"></h2>
-        <p class="nav__count" id="grid-count"></p>
-      </div>
-    </div>
-    <div class="nav__searchrow">
-      <div class="searchbar">
-        <svg class="searchbar__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-        <input class="searchbar__input" id="search-input" type="search"
-               placeholder="Search" aria-label="Search symbols"
-               autocomplete="off" autocorrect="off"
-               autocapitalize="none" spellcheck="false" enterkeyhint="search">
-        <button class="searchbar__clear" id="search-clear" type="button" hidden aria-label="Clear search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-        </button>
-      </div>
-      <!-- The Cancel button a 2012 UISearchBar grew beside its field while
-           editing. mobile-search-header.js shows it, and only in a theme whose
-           shelf is a row of its own; everywhere else it stays hidden. -->
-      <button class="nav__search-cancel" id="search-cancel" type="button" hidden>Cancel</button>
-    </div>
-    <!-- Grid density. Desktop only; the phone grid is fixed at six columns. -->
-    <div class="zoom" id="zoom">
-      <button class="zoom__step" id="zoom-smaller" type="button" aria-label="Smaller icons">
-        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-      </button>
-      <input class="zoom__slider" id="zoom-slider" type="range"
-             step="1" aria-label="Icons per row">
-      <button class="zoom__step" id="zoom-larger" type="button" aria-label="Larger icons">
-        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-      </button>
-    </div>
-  </header>
-
-  <div class="scroll" id="grid-scroll">
-    <div class="grid" id="grid-sizer">
-      <div class="grid__cells" id="grid-cells"></div>
-    </div>
-    <!-- Before the credit, so an empty grid still ends with it, as the list
-         does. -->
-    <div class="empty" id="grid-empty" hidden>
-      <p class="empty__title" id="empty-title"></p>
-      <button class="empty__action" id="empty-action" type="button" hidden></button>
-    </div>
-    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
-  </div>
-  <!-- The same editing state darkens the grid until something is typed; a tap
-       on it ends the search. It lies under the header, so the shelf needs no
-       measuring to stay clear of it. -->
-  <div class="search-dim" id="search-dim" hidden></div>
-</section>
-
-<!-- Icon detail -->
-<div class="modal" id="modal" hidden>
-  <div class="modal__scrim" id="modal-scrim"></div>
-  <!-- Desktop inspector only. Matches the grid pane's toolbar. -->
-  <header class="inspector-toolbar" id="inspector-toolbar">
-    <div class="inspector-toolbar__history" aria-label="Icon history navigation">
-      <button class="inspector-toolbar__history-button" id="history-back" type="button"
-              aria-label="Back in icon history" title="Back (Ctrl+Z)" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-      </button>
-      <button class="inspector-toolbar__history-button" id="history-forward" type="button"
-              aria-label="Forward in icon history" title="Forward (Ctrl+Shift+Z or Ctrl+Y)" disabled>
-        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-      </button>
-    </div>
-    <button class="inspector-toolbar__settings" id="settings-open" type="button"
-            aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
-      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-    </button>
-  </header>
-  <div class="modal__panel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-name">
-    <div class="modal__grabber" aria-hidden="true"></div>
-    <button class="modal__close" id="modal-close" type="button" aria-label="Close">
-      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-    </button>
-
-    <!-- Shown in the desktop inspector before anything is picked. -->
-    <div class="inspector-empty" id="inspector-empty" hidden>
-      <svg class="inspector-empty__glyph" viewBox="0 0 24 24" aria-hidden="true"></svg>
-      <p class="inspector-empty__text">Select a symbol</p>
-    </div>
-
-    <div id="modal-body">
-      <div class="preview" id="modal-preview"></div>
-      <!-- The copy button is the desktop inspector's. It sits inline after
-           the name's last character, so it trails a wrapped name too. -->
-      <p class="modal__name"><span id="modal-name"></span><button class="name-copy" id="btn-copy-name" type="button" aria-label="Copy name" title="Copy name">
-          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-        </button></p>
-
-      <div class="segmented" id="modal-variants" hidden>
-        <button class="segmented__option" id="variant-outline" type="button" aria-pressed="false">Outline</button>
-        <button class="segmented__option" id="variant-fill" type="button" aria-pressed="false">Filled</button>
-      </div>
-
-      <div class="modal__actions">
-        <button class="btn btn--primary" id="btn-copy" type="button">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-          <span id="btn-copy-label">Copy SVG</span>
-        </button>
-        <button class="btn btn--icon" id="btn-share" type="button" aria-label="Save as SVG file">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-          <span class="btn__desktop-label">Save</span>
-        </button>
-        <button class="btn btn--star" id="btn-favorite" type="button" aria-pressed="false">
-          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
-          <span id="btn-favorite-label">Favorite</span>
-        </button>
-      </div>
-
-      <p class="modal__hint" id="copy-hint" role="status"></p>
-
-      <!-- Desktop inspector only. The tile well is the one part of the pane
-           that scrolls. -->
-      <section class="related inspector-section" id="modal-related" hidden aria-labelledby="related-title related-count">
-        <div class="inspector-section__header">
-          <h2 class="inspector-section__title" id="related-title">Related</h2>
-          <span class="inspector-section__count" id="related-count"></span>
+        <!-- Segmented control: selection modes -->
+        <div class="mode-group" role="group" aria-label="Selection mode">
+            <button id="mode-crosshair" class="mode-btn active" type="button" aria-label="Individual Pixel Mode" aria-pressed="true">
+                <svg class="icon-svg" aria-hidden="true"><use href="#icon-crosshair"></use></svg>
+            </button>
+            <button id="mode-rect" class="mode-btn" type="button" aria-label="Rectangle Average Mode" aria-pressed="false">
+                <svg class="icon-svg" aria-hidden="true"><use href="#icon-rectangle"></use></svg>
+            </button>
+            <button id="mode-lasso" class="mode-btn" type="button" aria-label="Lasso Average Mode" aria-pressed="false">
+                <svg class="icon-svg" aria-hidden="true"><use href="#icon-lasso"></use></svg>
+            </button>
         </div>
-        <div class="related__well scroll scroll--autohide" id="related-scroll">
-          <div class="related__grid" id="related-list"></div>
+
+        <!-- View controls: pixel grid, lock (select) / unlock (pan & zoom) -->
+        <div class="view-group">
+            <button id="grid-toggle" class="action-btn" type="button" aria-label="Toggle pixel grid" aria-pressed="false">
+                <svg class="icon-svg" aria-hidden="true"><use href="#icon-grid-slash"></use></svg>
+            </button>
+            <button id="mode-toggle" class="action-btn locked" type="button" aria-label="Unlock to pan and zoom" aria-pressed="true">
+                <span class="icon-lock">
+                    <svg class="icon-svg" aria-hidden="true"><use href="#icon-lock"></use></svg>
+                </span>
+                <span class="icon-unlock">
+                    <svg class="icon-svg" aria-hidden="true"><use href="#icon-unlock"></use></svg>
+                </span>
+            </button>
         </div>
-      </section>
+    </div>
 
-      <!-- The title is the desktop inspector's; the phone shows the chips alone. -->
-      <section class="inspector-section" aria-labelledby="categories-title categories-count">
-        <div class="inspector-section__header">
-          <h2 class="inspector-section__title" id="categories-title">Categories</h2>
-          <span class="inspector-section__count" id="categories-count"></span>
+    <div class="canvas-container">
+        <div class="placeholder-content" id="placeholderContent" role="button" aria-label="Select photo">
+            <svg class="icon-svg" aria-hidden="true"><use href="#icon-photo"></use></svg>
+            <span class="placeholder-text">Tap to select photo</span>
         </div>
-        <div class="chips" id="modal-categories"></div>
-      </section>
+
+        <!-- imageCanvas: the photo + pixel grid. selectionCanvas: marquee / lasso overlay. -->
+        <canvas id="imageCanvas"></canvas>
+        <canvas id="selectionCanvas"></canvas>
+
+        <button id="zoom-out-btn" type="button" aria-label="Zoom out to full view">
+            <svg class="icon-svg" aria-hidden="true"><use href="#icon-zoom-out"></use></svg>
+        </button>
     </div>
-  </div>
-</div>
 
-<!-- Info alert. Its rows come from js/version.js. -->
-<div class="alert" id="info" hidden>
-  <div class="alert__scrim" id="info-scrim"></div>
-  <div class="alert__panel" role="alertdialog" aria-modal="true" aria-labelledby="info-title">
-    <h2 class="alert__title" id="info-title">About</h2>
-    <div class="alert__rows" id="info-rows"></div>
-    <button class="alert__ok" id="info-ok" type="button">OK</button>
-  </div>
-</div>
-
-<!-- App settings: a desktop toolbar popover and a phone bottom sheet, both
-     populated from the layout-aware theme catalog. -->
-<div class="settings-scrim" id="settings-scrim" hidden></div>
-<div class="settings" id="settings" role="dialog" aria-label="Settings" hidden>
-  <section class="settings__section" aria-labelledby="settings-theme-title">
-    <h2 class="settings__caption" id="settings-theme-title">Theme</h2>
-    <div class="settings__themes" id="settings-themes"></div>
-  </section>
-  <section class="settings__section" aria-labelledby="settings-appearance-title">
-    <h2 class="settings__caption" id="settings-appearance-title">Appearance</h2>
-    <div class="settings__appearances" id="settings-appearances"></div>
-  </section>
-  <section class="settings__section" aria-labelledby="settings-history-title">
-    <h2 class="settings__caption" id="settings-history-title">History</h2>
-    <div class="settings__history-row">
-      <label class="settings__retention" for="settings-history-retention">
-        <span>Keep history</span>
-        <select class="settings__retention-select" id="settings-history-retention"></select>
-      </label>
-      <button class="settings__history-clear" id="settings-clear-history" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
-        <span id="settings-clear-history-label" aria-live="polite">Clear History</span>
-      </button>
+    <div id="result-card">
+        <div class="color-info">
+            <div class="color-row">
+                <span class="color-label">HEX</span>
+                <span class="color-value" id="hexValue">#------</span>
+            </div>
+            <div class="color-row">
+                <span class="color-label">RGB</span>
+                <span class="color-value" id="rgbValue">---, ---, ---</span>
+            </div>
+        </div>
+        <div id="color-swatch">
+            <input type="color" id="color-input" value="#000000" aria-label="Adjust color">
+        </div>
     </div>
-  </section>
-  <button class="settings__done" id="settings-close" type="button">Done</button>
-</div>
 
-<!-- Search words: a hidden developer view, opened by double-clicking the
-     inspector's Categories caption. Its sections come from js/ui/words-dialog.js. -->
-<div class="alert words" id="words" hidden>
-  <div class="alert__scrim" id="words-scrim"></div>
-  <div class="alert__panel words__panel" role="dialog" aria-modal="true" aria-labelledby="words-title" aria-describedby="words-name">
-    <h2 class="alert__title words__title" id="words-title">Search Words</h2>
-    <p class="words__name" id="words-name"></p>
-    <div class="words__body scroll scroll--autohide" id="words-body"></div>
-    <button class="alert__ok words__done" id="words-done" type="button">Done</button>
-  </div>
-</div>
+    <!-- Paste Photo (clipboard) and Select Photo (file picker); js/ui/photo-picker.js -->
+    <div class="upload-btn-wrapper">
+        <button class="btn btn-paste" id="pasteBtn" type="button">Paste Photo</button>
+        <button class="btn" id="btnText" type="button">Select Photo</button>
+        <input type="file" id="imageLoader" class="visually-hidden" accept="image/*" tabindex="-1" aria-hidden="true">
+        <p id="photo-status" class="visually-hidden" aria-live="polite"></p>
+    </div>
 
-<!-- Fallback target for clipboard writes on non-secure origins. -->
-<textarea id="copy-fallback" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
+    <div id="crosshair" aria-hidden="true">
+        <div class="crosshair-ring"></div>
+    </div>
 
-<script type="module" src="js/main.js"></script>
+    <!-- Settings sheet: two pages under one header. To add a setting, add a .settings-section to a
+         page (see CLAUDE.md, "Settings"). -->
+    <div id="settings" class="settings-layer">
+        <div class="settings-backdrop"></div>
+        <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+            <div class="settings-header">
+                <span class="sheet-grabber" aria-hidden="true"></span>
+                <button id="settings-back" class="settings-back" type="button">
+                    <svg viewBox="0 0 11 19" aria-hidden="true"><path d="M9.5 1.5 1.5 9.5l8 8"/></svg>
+                    Settings
+                </button>
+                <div class="settings-titles">
+                    <h2 id="settings-title" class="settings-title" data-page="main">Settings</h2>
+                    <h2 id="layout-title" class="settings-title" data-page="layout" aria-hidden="true">Interface Layout</h2>
+                </div>
+                <button id="settings-done" class="settings-done" type="button">Done</button>
+            </div>
+
+            <div class="settings-pages">
+                <!-- Page 1: Settings -->
+                <div class="settings-body" data-page="main" tabindex="-1">
+                    <section class="settings-section">
+                        <h3 id="appearance-title" class="settings-section-title">Appearance</h3>
+                        <div class="settings-group">
+                            <div class="preview-picker" role="radiogroup" aria-labelledby="appearance-title">
+                                <label class="preview-option">
+                                    <input type="radio" name="theme" value="light" class="visually-hidden">
+                                    <span class="preview-thumb" aria-hidden="true">
+                                        <span class="thumb-screen thumb-light">
+                                            <span class="thumb-bar"><span class="thumb-dot"></span><span class="thumb-seg"></span><span class="thumb-dot thumb-lock"></span></span>
+                                            <span class="thumb-canvas"></span>
+                                            <span class="thumb-card"><span class="thumb-text"></span><span class="thumb-swatch"></span></span>
+                                            <span class="thumb-btn"></span>
+                                        </span>
+                                    </span>
+                                    <span class="preview-name">Light</span>
+                                    <span class="preview-check" aria-hidden="true"></span>
+                                </label>
+                                <label class="preview-option">
+                                    <input type="radio" name="theme" value="dark" class="visually-hidden">
+                                    <span class="preview-thumb" aria-hidden="true">
+                                        <span class="thumb-screen thumb-dark">
+                                            <span class="thumb-bar"><span class="thumb-dot"></span><span class="thumb-seg"></span><span class="thumb-dot thumb-lock"></span></span>
+                                            <span class="thumb-canvas"></span>
+                                            <span class="thumb-card"><span class="thumb-text"></span><span class="thumb-swatch"></span></span>
+                                            <span class="thumb-btn"></span>
+                                        </span>
+                                    </span>
+                                    <span class="preview-name">Dark</span>
+                                    <span class="preview-check" aria-hidden="true"></span>
+                                </label>
+                                <label class="preview-option">
+                                    <input type="radio" name="theme" value="auto" class="visually-hidden">
+                                    <!-- Auto: the light preview, with the dark one clipped to the lower-right half -->
+                                    <span class="preview-thumb thumb-auto" aria-hidden="true">
+                                        <span class="thumb-screen thumb-light">
+                                            <span class="thumb-bar"><span class="thumb-dot"></span><span class="thumb-seg"></span><span class="thumb-dot thumb-lock"></span></span>
+                                            <span class="thumb-canvas"></span>
+                                            <span class="thumb-card"><span class="thumb-text"></span><span class="thumb-swatch"></span></span>
+                                            <span class="thumb-btn"></span>
+                                        </span>
+                                        <span class="thumb-screen thumb-dark">
+                                            <span class="thumb-bar"><span class="thumb-dot"></span><span class="thumb-seg"></span><span class="thumb-dot thumb-lock"></span></span>
+                                            <span class="thumb-canvas"></span>
+                                            <span class="thumb-card"><span class="thumb-text"></span><span class="thumb-swatch"></span></span>
+                                            <span class="thumb-btn"></span>
+                                        </span>
+                                    </span>
+                                    <span class="preview-name">Auto</span>
+                                    <span class="preview-check" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="settings-note">Auto follows your device's light or dark setting.</p>
+                    </section>
+
+                    <section class="settings-section">
+                        <div class="settings-group">
+                            <button id="open-layout" class="settings-row" type="button">
+                                <span class="row-icon row-icon-layout" aria-hidden="true"><span></span><span></span><span></span></span>
+                                <span class="settings-row-label">Interface Layout</span>
+                                <svg class="settings-chevron" viewBox="0 0 8 14" aria-hidden="true"><path d="M1.5 1.5 6.5 7l-5 5.5"/></svg>
+                            </button>
+                        </div>
+                        <p class="settings-note">Customize the arrangement and layout of the apps interface.</p>
+                    </section>
+
+                    <!-- About: set apart from the settings above (no group card). The link leaves the app:
+                         a new tab in a browser, Safari from a Home Screen app. -->
+                    <footer class="about" aria-labelledby="about-name">
+                        <div class="about-row">
+                            <span class="about-icon">
+                                <img src="images/in-app-icon-1024.png" alt="" width="56" height="56" decoding="async" draggable="false">
+                            </span>
+                            <div class="about-text">
+                                <h3 id="about-name" class="about-name">Color Picker</h3>
+                                <p class="about-by">by Scott Simon</p>
+                            </div>
+                            <a class="about-link" href="https://scottsimon1180.github.io/home/" target="_blank" rel="noopener">
+                                More Apps
+                                <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg>
+                                <span class="visually-hidden">(opens in a new tab)</span>
+                            </a>
+                        </div>
+                        <!-- js/main.js fills in the version from js/version.js -->
+                        <p class="about-legal"><span id="app-version" class="about-version"></span>Copyright © 2026 Scott Simon. All rights reserved.</p>
+                    </footer>
+                </div>
+
+                <!-- Page 2: Interface Layout -->
+                <div class="settings-body" data-page="layout" tabindex="-1" role="region" aria-labelledby="layout-title">
+                    <section class="settings-section layout-preview-section">
+                        <div class="settings-group layout-preview-group">
+                            <!-- Live miniature in the current theme; follows the list as rows are dragged -->
+                            <div class="layout-preview" aria-hidden="true">
+                                <span class="preview-thumb">
+                                    <span class="thumb-screen thumb-current">
+                                        <span class="thumb-bar" data-part="toolbar"><span class="thumb-dot"></span><span class="thumb-seg"></span><span class="thumb-dot thumb-lock"></span></span>
+                                        <span class="thumb-canvas" data-part="photo"></span>
+                                        <span class="thumb-card" data-part="values"><span class="thumb-text"></span><span class="thumb-swatch"></span></span>
+                                        <span class="thumb-btn"></span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="settings-section">
+                        <h3 id="order-title" class="settings-section-title">Order, top to bottom</h3>
+                        <div class="settings-group layout-group">
+                            <!-- js/settings/layout-editor.js puts the rows in the saved order -->
+                            <ol id="layout-list" class="layout-list" aria-labelledby="order-title" aria-describedby="layout-hint">
+                                <li class="layout-row" data-part="toolbar" tabindex="0">
+                                    <span class="layout-tile" aria-hidden="true"><span class="tile-dot"></span><span class="tile-seg"></span><span class="tile-dot"></span></span>
+                                    <span class="layout-label">Toolbar</span>
+                                    <span class="layout-grip" aria-hidden="true"></span>
+                                </li>
+                                <li class="layout-row" data-part="photo" tabindex="0">
+                                    <span class="layout-tile" aria-hidden="true"><svg class="icon-svg"><use href="#icon-photo"></use></svg></span>
+                                    <span class="layout-label">Photo</span>
+                                    <span class="layout-grip" aria-hidden="true"></span>
+                                </li>
+                                <li class="layout-row" data-part="values" tabindex="0">
+                                    <span class="layout-tile" aria-hidden="true"><span class="tile-lines"></span><span class="tile-swatch"></span></span>
+                                    <span class="layout-label">Color values</span>
+                                    <span class="layout-grip" aria-hidden="true"></span>
+                                </li>
+                            </ol>
+                        </div>
+                        <p id="layout-hint" class="settings-note">Drag to reorder.<span class="visually-hidden"> With a keyboard, focus an item and press the up or down arrow.</span></p>
+                        <p id="layout-status" class="visually-hidden" aria-live="polite"></p>
+                    </section>
+
+                    <section class="settings-section">
+                        <div class="settings-group">
+                            <button id="layout-reset" class="settings-row settings-row-action" type="button">Reset Layout</button>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ICONS_linked.js"></script>
+    <script src="js/version.js"></script>   <!-- the app version: edit it there -->
+
+    <!-- The app: one module per file, all on window.ColorPicker. Order matters: core/ first, as
+         listed (config.js creates the namespace; dom.js uses utils.js), the feature files in any
+         order, main.js last (it starts the app). -->
+    <script src="js/core/config.js"></script>
+    <script src="js/core/utils.js"></script>
+    <script src="js/core/dom.js"></script>
+    <script src="js/core/state.js"></script>
+    <script src="js/view/photo.js"></script>
+    <script src="js/view/viewport.js"></script>
+    <script src="js/view/frame-loop.js"></script>
+    <script src="js/view/renderer.js"></script>
+    <script src="js/selection/reticle.js"></script>
+    <script src="js/selection/marquee.js"></script>
+    <script src="js/selection/lasso.js"></script>
+    <script src="js/selection/averaging.js"></script>
+    <script src="js/input/gestures.js"></script>
+    <script src="js/ui/toolbar.js"></script>
+    <script src="js/ui/photo-picker.js"></script>
+    <script src="js/ui/result-card.js"></script>
+    <script src="js/ui/zoom-button.js"></script>
+    <script src="js/ui/system-bars.js"></script>
+    <script src="js/settings/settings-store.js"></script>
+    <script src="js/settings/settings-sheet.js"></script>
+    <script src="js/settings/layout-editor.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

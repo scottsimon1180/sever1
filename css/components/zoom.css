@@ -1,5 +1,0 @@
-/* ---------------------------------------------------------------- zoom */
-
-/* Icon-size control. Desktop only -- the phone grid uses pinch resizing,
-   and the toolbar there is a stacked header with no room for it. */
-.zoom { display: none; }

@@ -1,9 +1,0 @@
-/* Theme registry for CSS.
- *
- * Every theme stylesheet listed in js/theme/catalog.js must also be imported
- * here. Selectors inside each file keep inactive themes inert. */
-
-@import url("./mobile/ios18.css");
-@import url("./shared/ios6.css");
-@import url("./desktop/ipados.css");
-@import url("./desktop/macos.css");
