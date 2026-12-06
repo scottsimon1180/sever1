@@ -1,7 +1,0 @@
-The simulator keyboard uses a frequency list derived from count_1w.txt,
-published by Peter Norvig with Natural Language Corpus Data (2009).
-Source: https://www.norvig.com/ngrams/
-The list derives from the Google Web Trillion Word Corpus, attributed to
-Thorsten Brants and Alex Franz and distributed by the Linguistic Data Consortium.
-The simulator retains 40,000 words ordered by frequency and groups their counts
-into powers of two.

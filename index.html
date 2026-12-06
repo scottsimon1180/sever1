@@ -1,506 +1,307 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<title>iOS 6</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<!-- The status bar is iOS's own. `default` keeps the page below it, and iOS
-     paints it with the background-color of the fixed band at the top edge
-     (css/status-bar.css), iOS 6's slate, and blurs if it finds no such band.
-     `black-translucent` put the page under it, and iOS 26 and later lay a
-     Liquid Glass blur over whatever is up there. iOS reads this once, when
-     the app is added to the Home Screen: changing it means adding it again.
-     Older Safari tabs tint their bar from theme-color, so that is the slate
-     too. -->
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="iOS 6">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#41464c">
-<meta name="color-scheme" content="dark">
-<meta name="format-detection" content="telephone=no">
-<!-- The Home Screen icon: the knob of "slide to unlock" at the head of its
-     track, cut from the lock screen's own artwork by MakeHomeScreenIcon.py.
-     180px is an @3x iPhone's and 120px an @2x one's. They are opaque squares;
-     iOS rounds the corners. Without these iOS makes the icon from a
-     screenshot of the page. Like the status bar style, iOS reads it once,
-     when the app is added to the Home Screen. -->
-<link rel="apple-touch-icon" sizes="180x180" href="images/icon/icon-180.png">
-<link rel="apple-touch-icon" sizes="120x120" href="images/icon/icon-120.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 
-<!-- Everything the first screen needs, asked for now rather than when the
-     stylesheets or the modules get round to naming it. Without these the
-     browser finds each module only once the one importing it has arrived,
-     five round trips deep, and the fonts and the lock screen's pieces only
-     once all of that has run. The text waits for its fonts
-     (font-display: block), so they come first. The modules are every one
-     main.js imports, directly or not: add a line with a new import.
-     `node --test tests/check-preloads.mjs` says which are missing. The
-     wallpapers are not here: which file each screen shows is decided below. -->
-<link rel="preload" href="fonts/ios6-helvetica-neue-ui-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ios6-helvetica-neue-ui-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/lock-clock-light.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="preload" href="images/lock/bar-lcd.png" as="image">
-<link rel="preload" href="images/lock/bar-bottom.png" as="image">
-<link rel="preload" href="images/lock/well.png" as="image">
-<link rel="preload" href="images/lock/knob.png" as="image">
-<link rel="preload" href="images/lock/camera-grabber.png" as="image">
-<link rel="preload" href="images/springboard/wallpaper-top.png" as="image">
-<link rel="preload" href="images/springboard/wallpaper-bottom.png" as="image">
-<link rel="modulepreload" href="js/main.js">
-<link rel="modulepreload" href="js/portrait.js">
-<link rel="modulepreload" href="js/springboard.js">
-<link rel="modulepreload" href="js/paging.js">
-<link rel="modulepreload" href="js/edit-mode.js">
-<link rel="modulepreload" href="js/folder-view.js">
-<link rel="modulepreload" href="js/newsstand.js">
-<link rel="modulepreload" href="js/press.js">
-<link rel="modulepreload" href="js/spotlight.js">
-<link rel="modulepreload" href="js/lock-screen.js">
-<link rel="modulepreload" href="js/power-off.js">
-<link rel="modulepreload" href="js/app-host.js">
-<link rel="modulepreload" href="js/assistive-touch.js">
-<link rel="modulepreload" href="js/home-button.js">
-<link rel="modulepreload" href="js/home-style.js">
-<link rel="modulepreload" href="js/audio.js">
-<link rel="modulepreload" href="js/input.js">
-<link rel="modulepreload" href="js/keyboard.js">
-<link rel="modulepreload" href="js/switcher.js">
-<link rel="modulepreload" href="js/notification-center.js">
-<link rel="modulepreload" href="js/notifications.js">
-<link rel="modulepreload" href="js/storage.js">
-<link rel="modulepreload" href="js/notes-store.js">
-<link rel="modulepreload" href="js/clock.js">
-<link rel="modulepreload" href="js/alarms.js">
-<link rel="modulepreload" href="js/alarm-time.js">
-<link rel="modulepreload" href="js/clock-store.js">
-<link rel="modulepreload" href="js/weather-store.js">
-<link rel="modulepreload" href="js/tones.js">
-<link rel="modulepreload" href="js/brightness.js">
-<link rel="modulepreload" href="js/icon-size.js">
-<link rel="modulepreload" href="js/invert-colors.js">
-<link rel="modulepreload" href="js/wallpaper.js">
-<link rel="modulepreload" href="js/pwa.js">
-<link rel="modulepreload" href="js/layout.js">
-<link rel="modulepreload" href="js/icon-view.js">
-<link rel="modulepreload" href="js/apps.js">
-<link rel="modulepreload" href="js/alert.js">
-<link rel="modulepreload" href="js/motion.js">
-<link rel="modulepreload" href="js/slider.js">
-<link rel="modulepreload" href="js/wheel.js">
-<link rel="modulepreload" href="js/icon-art.js">
+  <!-- Browser and Home Screen icon exports. The editable SVGs are in js/ICONS_linked.js. -->
+  <link rel="icon" href="images/favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Gradient Generator">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+
+  <title>Gradient Generator</title>
+  <!-- Applies the saved theme before first paint. The colors are --app-bg's in css/theme.css
+       (THEME_BACKGROUNDS in js/script.js); keep all three in step. -->
+  <script>
+    (function(){
+      var key = 'gradient_generator_settings_v1';
+      var theme = 'light';
+      try {
+        var saved = JSON.parse(localStorage.getItem(key) || '{}');
+        if (saved.theme === 'dark' || saved.theme === 'system') theme = saved.theme;
+      } catch (_) {}
+      var effective = theme;
+      if (theme === 'system') {
+        effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = effective;
+      document.documentElement.dataset.themeSetting = theme;
+      var metas = document.querySelectorAll('meta[name="theme-color"]');
+      for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', effective === 'dark' ? '#000000' : '#f2f2f7');
+    })();
+  </script>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/ICONS_linked.js" defer></script>
+  <script src="js/version.js" defer></script>   <!-- the app version: edit it there -->
+  <script src="js/script.js" defer></script>
 </head>
+
 <body>
+  <!-- Fixed band iOS 26+ colours its status bar from; without it iOS blurs the top (see .status-band in the CSS). -->
+  <div class="status-band" aria-hidden="true"></div>
+  <!-- Its twin for Safari's bottom toolbar area. js/script.js ("System bars") keeps both bands' colours
+       on what the page shows at each edge, popups included, and has iOS read them at once. -->
+  <div class="bottom-band" aria-hidden="true"></div>
 
-<!-- The phone: the screen and, when Settings gives the simulator a Home
-     button of its own, the glass under the screen that the button sits in
-     (js/home-style.js). js/portrait.js turns this box, not the screen. -->
-<div class="phone" id="phone">
-<div class="device" id="device">
+  <div class="preview-row">
+    <div class="visualizer-container" id="svg-container">
+      <div id="vector-rect"></div>
+    </div>
+  </div>
 
-  <!-- The app switcher's tray (js/switcher.js), under everything: an upward
-       swipe, or a double-click of the Home button, lifts the screen off it.
-       It pages sideways, as iOS 6's did. It comes up on the apps last used,
-       four to a page, which a long press sets wobbling to be quit. The
-       page to their left -- where iOS 6 kept the music controls, and beyond
-       them the volume -- holds the icon size's slider, and its value where
-       AirPlay was; the page left of that, the simulator's own buttons: Lock,
-       Refresh and Power Off, which js/switcher.js draws. -->
-  <div class="switcher" id="switcher" hidden>
-    <div class="switcher__strip" id="switcher-strip">
-      <div class="switcher__page" id="switcher-controls"></div>
-      <div class="switcher__page" id="switcher-size">
-        <div class="switcher__slider" id="switcher-slider">
-          <span class="switcher__track switcher__track--min"></span>
-          <span class="switcher__track switcher__track--max"></span>
-          <span class="switcher__thumb" id="switcher-thumb" role="slider" tabindex="0" aria-label="Icon size"
-                aria-valuemin="60" aria-valuemax="70"></span>
+  <div class="section size-section">
+    <div class="size-row">
+      <label class="size-field">
+        <span class="sub-label">Width</span>
+        <input type="number" id="resW" value="3840" inputmode="numeric" pattern="\d*">
+      </label>
+      <span class="size-separator" aria-hidden="true">×</span>
+      <label class="size-field">
+        <span class="sub-label">Height</span>
+        <input type="number" id="resH" value="2160" inputmode="numeric" pattern="\d*">
+      </label>
+    </div>
+
+    <div class="res-toolbar" role="toolbar" aria-label="Resolution tools">
+      <button class="tb-btn" id="tbSettings" type="button" aria-label="App settings" title="Settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
+        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-settings"></use></svg>
+      </button>
+      <button class="tb-btn" id="tbType" type="button" aria-label="Toggle Gradient Type" title="Toggle Angular/Linear">
+        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-gradient-linear"></use></svg>
+      </button>
+      <button class="tb-btn" id="tbSwap" type="button" aria-label="Swap width and height">
+        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-swap-dimensions"></use></svg>
+      </button>
+      <button class="tb-btn" id="tbAngle" type="button" aria-label="Angle" title="Angle" aria-haspopup="dialog" aria-controls="angleSheet" aria-expanded="false">
+        <div id="tbAngleRotator" class="tb-angle-rotator" aria-hidden="true">
+          <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-angle-dial"></use></svg>
         </div>
-        <span class="switcher__value" id="switcher-value"></span>
-      </div>
-      <div class="switcher__apps" id="switcher-apps"></div>
-    </div>
-  </div>
-
-  <!-- Wallpaper: Apple's own water surface, iOS 6's stock Home screen
-       wallpaper off the device, with a drawn stand-in in case the image is
-       ever missing. The stand-in's filters are the costliest paint in the
-       app, so it is drawn only if the photo fails (js/main.js). An open
-       folder clones this whole block into two halves and parts them. The
-       photo has no src here: the script after the lock screen's wallpaper
-       gives it one. -->
-  <div class="backdrop" id="backdrop" aria-hidden="true">
-    <img class="wallpaper wallpaper--photo" data-stock="images/wallpapers/ios6-104.jpg" alt="" aria-hidden="true">
-    <svg class="wallpaper wallpaper--drawn" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <linearGradient id="wp-water" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0"    stop-color="#9cb6c4"/>
-          <stop offset="0.14" stop-color="#7ba1b5"/>
-          <stop offset="0.40" stop-color="#4f7c96"/>
-          <stop offset="0.70" stop-color="#2f5670"/>
-          <stop offset="1"    stop-color="#15293e"/>
-        </linearGradient>
-        <radialGradient id="wp-sheen" cx="0.5" cy="0.06" r="0.72">
-          <stop offset="0"   stop-color="#ffffff" stop-opacity="0.34"/>
-          <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.06"/>
-          <stop offset="1"   stop-color="#ffffff" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="wp-deep" cx="0.5" cy="1" r="0.9">
-          <stop offset="0"   stop-color="#0c1c2a" stop-opacity="0.55"/>
-          <stop offset="1"   stop-color="#0c1c2a" stop-opacity="0"/>
-        </radialGradient>
-        <filter id="wp-ripple" x="-20%" y="-20%" width="140%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.004 0.03" numOctaves="3" seed="11" result="noise"/>
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="34" xChannelSelector="R" yChannelSelector="G"/>
-          <feGaussianBlur stdDeviation="1.1"/>
-        </filter>
-      </defs>
-
-      <rect width="390" height="844" fill="url(#wp-water)"/>
-
-      <g filter="url(#wp-ripple)" opacity="0.7">
-        <g fill="#ffffff" opacity="0.34">
-          <rect x="-60" y="96"  width="520" height="3"/>
-          <rect x="-60" y="168" width="520" height="2"/>
-          <rect x="-60" y="246" width="520" height="4"/>
-          <rect x="-60" y="330" width="520" height="2"/>
-          <rect x="-60" y="404" width="520" height="3"/>
-          <rect x="-60" y="486" width="520" height="2"/>
-          <rect x="-60" y="562" width="520" height="3"/>
-          <rect x="-60" y="640" width="520" height="2"/>
-          <rect x="-60" y="714" width="520" height="3"/>
-          <rect x="-60" y="784" width="520" height="2"/>
-        </g>
-        <g fill="#0a1c2b" opacity="0.30">
-          <rect x="-60" y="112" width="520" height="6"/>
-          <rect x="-60" y="196" width="520" height="5"/>
-          <rect x="-60" y="272" width="520" height="7"/>
-          <rect x="-60" y="356" width="520" height="5"/>
-          <rect x="-60" y="432" width="520" height="8"/>
-          <rect x="-60" y="516" width="520" height="6"/>
-          <rect x="-60" y="592" width="520" height="8"/>
-          <rect x="-60" y="668" width="520" height="7"/>
-          <rect x="-60" y="742" width="520" height="9"/>
-          <rect x="-60" y="812" width="520" height="7"/>
-        </g>
-      </g>
-
-      <rect width="390" height="844" fill="url(#wp-sheen)"/>
-      <rect width="390" height="844" fill="url(#wp-deep)"/>
-    </svg>
-
-    <div class="wallpaper-shade wallpaper-shade--top"></div>
-    <div class="wallpaper-shade wallpaper-shade--bottom"></div>
-  </div>
-
-  <!-- What iOS colours its own status bar from: a fixed, solid band at the
-       top edge (css/status-bar.css). We draw no status bar of our own, only
-       iOS 6's 1pt dark edge under the one iOS draws. -->
-  <div class="status-bar" id="status-bar" aria-hidden="true"></div>
-
-  <!-- SpringBoard -->
-  <div class="springboard" id="springboard">
-    <div class="track" id="track">
-
-      <!-- Page 0: Spotlight -->
-      <section class="spotlight" id="spotlight" aria-hidden="true">
-        <div class="spotlight__bar">
-          <div class="search-field">
-            <!-- The era's magnifier, fitted to the Contacts capture: the
-                 ring's outer circle, its hole, and the handle. -->
-            <svg class="search-field__glass" viewBox="0 0 18.9 18.9" aria-hidden="true">
-              <path d="M 0 7.1 A 7.1 7.1 0 1 1 14.2 7.1 A 7.1 7.1 0 1 1 0 7.1 Z M 2.39 7.1 A 4.71 4.71 0 1 0 11.81 7.1 A 4.71 4.71 0 1 0 2.39 7.1 Z M 11.86 10.79 L 15.82 15.44 A 1.22 1.22 0 0 1 13.96 17.03 L 10 12.38 Z"/>
-            </svg>
-            <input class="search-field__input" id="search-input" type="search" placeholder="Search iPhone"
-                   inputmode="none"
-                   autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="search">
-            <button class="search-field__clear" id="search-clear" type="button" aria-label="Clear search" hidden>&#10005;</button>
-          </div>
-        </div>
-        <ul class="results" id="results"></ul>
-      </section>
-
-      <!-- Pages 1..n: one canvas, icons placed by index -->
-      <div class="icons" id="icons"></div>
-    </div>
-
-    <div class="page-dots" id="page-dots"></div>
-
-    <div class="dock" id="dock">
-      <div class="dock__icons" id="dock-icons"></div>
-    </div>
-
-    <!-- An open folder: linen revealed between the parted halves. -->
-    <div class="folder" id="folder" role="dialog" hidden>
-      <div class="folder__linen"></div>
-      <div class="folder__edge" id="folder-edge-top"></div>
-      <div class="folder__edge" id="folder-edge-bottom"></div>
-      <div class="folder__title" id="folder-title">
-        <span class="folder__name" id="folder-name"></span>
-        <label class="folder__field">
-          <input class="folder__input" id="folder-input" type="text" maxlength="40" aria-label="Folder name"
-                 inputmode="none"
-                 autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-          <button class="folder__clear" id="folder-clear" type="button" aria-label="Clear name" hidden></button>
-        </label>
-      </div>
-      <div class="folder__icons" id="folder-icons"></div>
-    </div>
-
-    <!-- A dragged icon rides above everything, pages, dock and folder alike. -->
-    <div class="drag-layer" id="drag-layer"></div>
-  </div>
-
-  <!-- The apps (js/app-host.js), over the Home screen and under the lock
-       screen. Each builds itself inside an element the host adds here, and
-       stays there in the background until it is quit; idle, with none in
-       front, the layer is hidden but never `display: none`. -->
-  <div class="app-layer is-idle" id="app-layer"></div>
-
-  <!-- The keyboard: iOS 6's, the simulator's own (js/keyboard.js), for
-       whatever field has the focus -- on the Home screen or in an app, on a
-       phone or a desktop. The phone's own keyboard never comes up: every
-       text field in the simulator is marked inputmode="none". -->
-  <div class="kb" id="keyboard" aria-hidden="true" hidden></div>
-
-  <!-- Notification Center (js/notification-center.js): iOS 6's sheet of
-       linen, pulled down from the top edge of the screen over the Home
-       screen or an app -- the keyboard too -- and under AssistiveTouch, the
-       lock screen and an alert. What casts its shadow is the sheet's bottom
-       edge, which is what follows the finger. The widgets and the sections
-       are drawn by js/nc/list.js; the words are SVG text, so each baseline
-       lands where it was measured. -->
-  <div class="nc" id="notification-center" hidden>
-    <div class="nc__shadow" id="nc-shadow" aria-hidden="true"></div>
-    <div class="nc__sheet" id="nc-sheet" role="dialog" aria-label="Notification Center">
-      <div class="nc__list" id="nc-list">
-        <div class="nc__widgets" id="nc-widgets"></div>
-        <div class="nc__sections" id="nc-sections"></div>
-      </div>
-      <svg class="nc__empty" id="nc-empty" viewBox="0 0 320 24" preserveAspectRatio="xMidYMid meet" role="img" aria-label="No New Notifications" hidden>
-        <text class="nc__empty-shadow" x="160" y="18.5" aria-hidden="true">No New Notifications</text>
-        <text class="nc__empty-text" x="160" y="17.5" aria-hidden="true">No New Notifications</text>
-      </svg>
-      <span class="nc__corner nc__corner--left" aria-hidden="true"></span>
-      <span class="nc__corner nc__corner--right" aria-hidden="true"></span>
-      <div class="nc__handle" id="nc-handle" role="button" aria-label="Close Notification Center">
-        <span class="nc__grabber" aria-hidden="true"></span>
-      </div>
-    </div>
-  </div>
-
-  <!-- A banner: a notification as it arrives, rolled in over the top of the
-       screen and away again (js/nc/banner.js). -->
-  <div class="banner" id="banner" role="status" hidden></div>
-
-  <!-- AssistiveTouch's button: the Home button, while an app is open
-       (js/assistive-touch.js). -->
-  <button class="assistive-touch" id="assistive-touch" type="button" aria-label="Home" hidden></button>
-
-  <!-- While the tray is up under an open app, the app above it is only
-       something to tap to put the tray away (js/switcher.js). -->
-  <div class="switcher-catch" id="switcher-catch" hidden></div>
-
-  <!-- The lock screen, shown at every launch (js/lock-screen.js). The sheet
-       is everything that lifts when the camera grabber is dragged; the closed
-       iris of the camera is what it lifts off. The clock, the date and the
-       label are SVG text so each baseline lands exactly where it was
-       measured, whatever the platform's font metrics. -->
-  <div class="lock" id="lock">
-    <div class="lock__camera" id="lock-camera" aria-hidden="true">
-      <div class="lock__iris"></div>
-      <div class="lock__camera-bar"></div>
-    </div>
-
-    <div class="lock__sheet" id="lock-sheet">
-      <div class="lock__backdrop" id="lock-backdrop" aria-hidden="true">
-        <img class="lock__wallpaper" data-stock="images/wallpapers/lock.png" alt="">
-        <div class="wallpaper-shade wallpaper-shade--top"></div>
-        <div class="wallpaper-shade wallpaper-shade--bottom"></div>
-      </div>
-
-      <!-- Each screen's wallpaper, chosen while the page is still being read,
-           from what Settings last left under ios6.wallpaper (js/wallpaper.js,
-           which checks the choice properly once it runs). So the file starts
-           downloading before any module has arrived, and the stock one is
-           never fetched for a screen that shows something else. A photo is in
-           IndexedDB, which only answers asynchronously: js/wallpaper.js puts
-           it up, and until then the screen shows the black behind it. -->
-      <script>
-        (() => {
-          let stored = null;
-          try {
-            stored = JSON.parse(localStorage.getItem('ios6.wallpaper') || 'null');
-          } catch {
-            stored = null;
-          }
-          const preset = /^images\/wallpapers\/[\w.-]+$/;
-          /* The two that were renamed (RENAMED in js/wallpaper.js). */
-          const renamed = { 'images/wallpapers/1.png': 'images/wallpapers/ios6-100.jpg', 'images/wallpapers/2.jpg': 'images/wallpapers/ios6-104.jpg' };
-          for (const [which, selector] of [['home', '.wallpaper--photo'], ['lock', '.lock__wallpaper']]) {
-            const img = document.querySelector(selector);
-            const choice = stored && stored[which];
-            if (!img || (choice && choice.photo === true)) continue;
-            img.src = choice && preset.test(choice.preset) ? (renamed[choice.preset] || choice.preset) : img.dataset.stock;
-          }
-        })();
-      </script>
-
-      <div class="top-bar lock__lcd" id="lock-lcd">
-        <svg class="lock__lcd-text" viewBox="0 0 320 96" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="lock-time lock-date">
-          <text class="lock__time lock__time--shadow" x="160" y="59" aria-hidden="true"></text>
-          <text class="lock__time" id="lock-time" x="160" y="60"></text>
-          <text class="lock__date lock__date--shadow" x="160" y="81.5" aria-hidden="true"></text>
-          <text class="lock__date" id="lock-date" x="160" y="82.5"></text>
-        </svg>
-      </div>
-
-      <div class="bottom-bar lock__bar" id="lock-bar">
-        <div class="slider lock__well" id="lock-well">
-          <div class="slider__label" aria-hidden="true">
-            <svg viewBox="0 0 166 52" preserveAspectRatio="xMidYMid meet">
-              <defs>
-                <!-- Apple's text mask, a white ramp 80pt wide, swept across
-                     the label: where it passes, the text shines white. The
-                     sweep's 2s is a judgement; nothing on the device records
-                     it. SMIL rather than CSS, which WebKit is surer to
-                     repaint inside a mask. -->
-                <mask id="lock-shine" maskUnits="userSpaceOnUse" x="0" y="0" width="166" height="52">
-                  <image class="lock__shine" href="images/lock/shimmer.png" x="-80" y="0" width="80" height="52" preserveAspectRatio="none">
-                    <animate attributeName="x" values="-80;166" dur="2s" repeatCount="indefinite"/>
-                  </image>
-                </mask>
-              </defs>
-              <text class="slider__text" x="83" y="33.25">slide to unlock</text>
-              <text class="slider__text slider__text--shine" x="83" y="33.25" mask="url(#lock-shine)">slide to unlock</text>
-            </svg>
-          </div>
-          <div class="slider__knob" id="lock-knob" role="button" tabindex="0" aria-label="Slide to unlock"></div>
-        </div>
-        <div class="lock__grabber" id="lock-grabber" role="button" aria-label="Camera"></div>
-      </div>
-
-      <div class="lock__camera-shadow" aria-hidden="true"></div>
-    </div>
-  </div>
-
-  <!-- The backlight going off and on again when Lock is tapped, the way the
-       Sleep button turns the screen dark. It swallows touches while up. -->
-  <div class="backlight" id="backlight" hidden></div>
-
-  <!-- "slide to power off" (js/power-off.js): the lock screen's bars and
-       well, the red knob, the dark glass Cancel button, over the Home screen
-       dimmed. Slid, it hands over to the screen below. -->
-  <div class="power" id="power" hidden>
-    <div class="power__dim" id="power-dim"></div>
-    <div class="top-bar power__top" id="power-top">
-      <div class="slider power__well" id="power-well">
-        <div class="slider__label" aria-hidden="true">
-          <!-- The same text mask as the lock screen's, swept across a label
-               214pt wide instead of 166pt, in proportionally longer so it
-               moves at the same speed. -->
-          <svg viewBox="0 0 214 52" preserveAspectRatio="xMidYMid meet">
-            <defs>
-              <mask id="power-shine" maskUnits="userSpaceOnUse" x="0" y="0" width="214" height="52">
-                <image href="images/lock/shimmer.png" x="-80" y="0" width="80" height="52" preserveAspectRatio="none">
-                  <animate attributeName="x" values="-80;214" dur="2.39s" repeatCount="indefinite"/>
-                </image>
-              </mask>
-            </defs>
-            <text class="slider__text" x="107" y="33.25">slide to power off</text>
-            <text class="slider__text slider__text--shine" x="107" y="33.25" mask="url(#power-shine)">slide to power off</text>
-          </svg>
-        </div>
-        <div class="slider__knob slider__knob--red" id="power-knob" role="button" tabindex="0" aria-label="Slide to power off"></div>
-      </div>
-    </div>
-    <div class="bottom-bar power__bottom" id="power-bottom">
-      <!-- The label is SVG text, like the lock screen's, so its baseline lands
-           where the screenshot has it on every platform. -->
-      <button class="power__cancel" id="power-cancel" type="button" aria-label="Cancel">
-        <svg class="power__cancel-label" viewBox="0 0 100 47" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-          <text class="power__cancel-emboss" x="50" y="33.6">Cancel</text>
-          <text class="power__cancel-text" x="50" y="32.6">Cancel</text>
-        </svg>
+      </button>
+      <button class="tb-btn" id="tbPresets" type="button" aria-label="Resolution presets" title="Resolution presets" aria-haspopup="dialog" aria-controls="presetsSheet" aria-expanded="false">
+        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-resolution-presets"></use></svg>
       </button>
     </div>
   </div>
 
-  <!-- Powered off: black, the spinner while it shuts down, then "tap to
-       wake", which brings the phone back up on the lock screen. -->
-  <div class="power-off" id="power-off" hidden>
-    <svg class="power-off__spinner" id="power-spinner" viewBox="0 0 37 37" aria-hidden="true"></svg>
-    <p class="power-off__wake" id="power-wake" hidden>tap to wake</p>
+  <div class="section panel">
+    <div class="colors-header">
+      <div class="colors-header-left">
+        <h2 class="colors-title">Colors</h2>
+        <button class="info-btn" id="infoBtn" type="button" aria-label="Color input help">
+          <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-help"></use></svg>
+        </button>
+      </div>
+      <!-- iOS stepper: remove / add a color stop (js/script.js disables each end at its limit) -->
+      <div class="stepper" role="group" aria-label="Number of colors">
+        <button class="stepper-btn stepper-minus" id="minusBtn" type="button" aria-label="Remove color"></button>
+        <span class="stepper-divider" aria-hidden="true"></span>
+        <button class="stepper-btn stepper-plus" id="plusBtn" type="button" aria-label="Add color"></button>
+      </div>
+    </div>
+    <!-- One .color-row per stop: drag the grip to reorder, swipe left to delete (js/script.js) -->
+    <div class="colors-list" id="colorsList"></div>
   </div>
 
-  <div class="alert-layer" id="alert-layer" hidden></div>
+  <div class="footer">
+    <button class="btn btn-generate" id="generateBtn" type="button">Generate Gradient</button>
+    <div class="status" id="status" role="status"></div>
+  </div>
 
-  <!-- Invert Colors (js/invert-colors.js): a backdrop filter over
-       everything, shown only while it is on. -->
-  <div class="invert-colors" id="invert-colors" aria-hidden="true" hidden></div>
+  <iframe id="cpIframe" class="is-parked" src="pages/IOS-colorPicker.html" style="position: fixed; inset: 0; width: 100%; height: 100%; border: none; z-index: 9999; background: transparent; pointer-events: none;" title="Color Picker"></iframe>
 
-  <!-- Brightness (js/brightness.js): black over everything, clear at full
-       brightness. The page cannot reach the real backlight. -->
-  <div class="brightness" id="brightness" aria-hidden="true"></div>
-</div>
+  <!-- Resolution presets: a bottom sheet (css/style.css, "Sheets" and "Presets sheet"; js/script.js,
+       "Presets sheet"). A tap on a preset sets the size and closes it; Cancel, a tap outside,
+       Escape or a drag down closes it with the size unchanged. -->
+  <div class="sheet-layer presets-layer" id="presetsSheet">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="presetTitle" tabindex="-1">
+      <div class="sheet-header">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <button class="sheet-btn sheet-cancel" id="presetCloseBtn" type="button">Cancel</button>
+        <h2 class="sheet-title" id="presetTitle">Resolution Presets</h2>
+      </div>
 
-<!-- The glass under the screen, and the Home button in it
-     (js/home-button.js, css/home-button.css). Outside the screen box:
-     brightness, Invert Colors and powering off stop at the screen's edge, as
-     they do on a phone. Drawn, not Apple's: the button was hardware. -->
-<div class="chin" id="chin" hidden>
-  <span class="chin__glare" aria-hidden="true"></span>
-  <button class="home-button" id="home-button" type="button" aria-label="Home">
-    <span class="home-button__cap" aria-hidden="true">
-      <span class="home-button__dish"></span>
-      <span class="home-button__glyph"></span>
-    </span>
-  </button>
-</div>
-</div>
+      <div class="sheet-body">
+        <div class="preset-list" id="presetGrid"></div>
+      </div>
+    </div>
+  </div>
 
-<!-- The first paint's guess at the glass: the stored choice and the phone's
-     box, by js/home-style.js's own arithmetic -- an iPhone 5's 320x548pt
-     screen across the width, the glass what is left, at least 88pt of it.
-     Without this the lock screen is drawn the height of the phone and then
-     shrinks. The button is drawn at the Home screen's scale, which the Icon
-     Size setting caps: js/layout.js's, guessed the same way. js/main.js
-     measures properly once it runs. -->
-<script>
-  (() => {
-    let style = 'button';
-    try {
-      const stored = JSON.parse(localStorage.getItem('ios6.homebutton') || 'null');
-      if (stored && stored.style === 'assistive') style = 'assistive';
-    } catch {
-      style = 'button';
-    }
-    if (style !== 'button') return;
-    const root = document.documentElement;
-    const phone = document.getElementById('phone');
-    root.classList.add('has-home-button');
-    const scale = phone.clientWidth / 320;
-    const chin = Math.floor(phone.clientHeight - 548 * scale);
-    if (!(scale > 0) || chin < 88 * scale) {
-      root.classList.remove('has-home-button');
-      return;
-    }
-    /* js/icon-size.js: 60 to 70pt, 63 unless set. */
-    let size = 63;
-    try {
-      const set = parseFloat(localStorage.getItem('ios6.iconsize'));
-      if (set >= 60 && set <= 70) size = set;
-    } catch {
-      size = 63;
-    }
-    phone.style.setProperty('--chin-h', `${chin}px`);
-    phone.style.setProperty('--chin-s', String(Math.min(scale, size / 57)));
-    document.getElementById('chin').hidden = false;
-  })();
-</script>
+  <!-- Angle: a bottom sheet (css/style.css, "Sheets" and "Angle sheet"; js/script.js, "Angle
+       sheet"). Every change shows on the preview at once, which the dim leaves uncovered. Done, a
+       tap outside or a drag down keeps the angle; Cancel or Escape puts back the one it opened with. -->
+  <div class="sheet-layer angle-layer" id="angleSheet">
+    <div class="angle-dim" id="angleDim" aria-hidden="true"></div>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="angleTitle" tabindex="-1">
+      <div class="sheet-header">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <button class="sheet-btn sheet-cancel" id="angleCancel" type="button">Cancel</button>
+        <h2 class="sheet-title" id="angleTitle">Angle</h2>
+        <button class="sheet-btn sheet-done" id="angleDone" type="button">Done</button>
+      </div>
 
-<script type="module" src="js/main.js"></script>
+      <div class="sheet-body angle-body">
+        <!-- Drag anywhere on the dial to turn it. The knob wears the gradient's first colour,
+             which starts where the needle points. js/script.js draws the ticks (buildDialTicks). -->
+        <div class="angle-dial" id="angleDial" role="slider" tabindex="0" aria-label="Angle"
+             aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 degrees">
+          <svg class="dial-ticks" id="dialTicks" viewBox="0 0 200 200" aria-hidden="true" focusable="false"></svg>
+          <span class="dial-face" aria-hidden="true"></span>
+          <span class="dial-hand" id="dialHand" aria-hidden="true">
+            <span class="dial-needle"></span>
+            <span class="dial-knob"></span>
+          </span>
+          <span class="dial-hub" aria-hidden="true"></span>
+        </div>
+
+        <input id="degAngleInput" class="angle-input" type="text" inputmode="numeric" enterkeyhint="done"
+               autocomplete="off" spellcheck="false" value="0°" aria-label="Angle in degrees">
+
+        <!-- Preset angles: a segmented control whose thumb shows the matching preset, if any. -->
+        <div class="angle-presets" id="anglePresets" role="group" aria-label="Preset angles">
+          <span class="angle-presets-thumb" aria-hidden="true"></span>
+          <button class="angle-preset" type="button" data-deg="0" aria-pressed="false">0°</button>
+          <button class="angle-preset" type="button" data-deg="45" aria-pressed="false">45°</button>
+          <button class="angle-preset" type="button" data-deg="90" aria-pressed="false">90°</button>
+          <button class="angle-preset" type="button" data-deg="135" aria-pressed="false">135°</button>
+          <button class="angle-preset" type="button" data-deg="180" aria-pressed="false">180°</button>
+        </div>
+
+        <!-- Flip on the left, turn by 45° on the right: two separate pairs. -->
+        <div class="angle-tools">
+          <div class="tool-pair" role="group" aria-label="Flip">
+            <button class="tool-btn" type="button" id="btnHInvert" aria-label="Flip horizontally" title="Flip horizontally">
+              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-flip-horizontal"></use></svg>
+            </button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button class="tool-btn" type="button" id="btnVInvert" aria-label="Flip vertically" title="Flip vertically">
+              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-flip-vertical"></use></svg>
+            </button>
+          </div>
+          <div class="tool-pair" role="group" aria-label="Rotate by 45°">
+            <button class="tool-btn" type="button" id="btnRotateCCW" aria-label="Rotate 45° counterclockwise" title="Rotate 45° counterclockwise">
+              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-rotate-counterclockwise"></use></svg>
+            </button>
+            <span class="tool-divider" aria-hidden="true"></span>
+            <button class="tool-btn" type="button" id="btnRotateCW" aria-label="Rotate 45° clockwise" title="Rotate 45° clockwise">
+              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-rotate-clockwise"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings: a bottom sheet, as in the sister app (iOS Color Picker). js/script.js
+       ("Settings sheet") opens, drags and closes it; every change saves at once. -->
+  <div class="sheet-layer settings-layer" id="settings">
+    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
+      <div class="sheet-header">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <h2 class="sheet-title" id="settingsTitle">Settings</h2>
+        <button class="sheet-btn sheet-done" id="settingsDone" type="button">Done</button>
+      </div>
+
+      <div class="sheet-body settings-body">
+        <section class="settings-section">
+          <h3 class="settings-section-title" id="appearanceTitle">Appearance</h3>
+          <div class="settings-group">
+            <!-- Miniatures of the app, painted with the gradient being edited (css/style.css, "Appearance") -->
+            <div class="preview-picker" role="radiogroup" aria-labelledby="appearanceTitle">
+              <label class="preview-option">
+                <input type="radio" name="theme" value="light" class="visually-hidden">
+                <span class="preview-thumb" aria-hidden="true">
+                  <span class="thumb-screen thumb-light">
+                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
+                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
+                    <span class="thumb-btn"></span>
+                  </span>
+                </span>
+                <span class="preview-name">Light</span>
+                <span class="preview-check" aria-hidden="true"></span>
+              </label>
+              <label class="preview-option">
+                <input type="radio" name="theme" value="dark" class="visually-hidden">
+                <span class="preview-thumb" aria-hidden="true">
+                  <span class="thumb-screen thumb-dark">
+                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
+                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
+                    <span class="thumb-btn"></span>
+                  </span>
+                </span>
+                <span class="preview-name">Dark</span>
+                <span class="preview-check" aria-hidden="true"></span>
+              </label>
+              <label class="preview-option">
+                <input type="radio" name="theme" value="system" class="visually-hidden">
+                <!-- Auto: the light preview, with the dark one clipped to the lower-right half -->
+                <span class="preview-thumb thumb-auto" aria-hidden="true">
+                  <span class="thumb-screen thumb-light">
+                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
+                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
+                    <span class="thumb-btn"></span>
+                  </span>
+                  <span class="thumb-screen thumb-dark">
+                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
+                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
+                    <span class="thumb-btn"></span>
+                  </span>
+                </span>
+                <span class="preview-name">Auto</span>
+                <span class="preview-check" aria-hidden="true"></span>
+              </label>
+            </div>
+          </div>
+          <p class="settings-note">Auto follows your device's light or dark setting.</p>
+        </section>
+
+        <section class="settings-section">
+          <h3 class="settings-section-title" id="resolutionTitle">Default resolution</h3>
+          <div class="settings-group" role="group" aria-labelledby="resolutionTitle">
+            <label class="settings-row">
+              <span class="settings-row-label">Width</span>
+              <input class="settings-input" id="settingsDefaultW" type="number" inputmode="numeric" pattern="\d*" enterkeyhint="done">
+            </label>
+            <label class="settings-row">
+              <span class="settings-row-label">Height</span>
+              <input class="settings-input" id="settingsDefaultH" type="number" inputmode="numeric" pattern="\d*" enterkeyhint="done">
+            </label>
+          </div>
+          <p class="settings-note">The app opens at this size. Changes save as you type.</p>
+        </section>
+
+        <!-- About: set apart from the settings above (no group card). The link leaves the app:
+             a new tab in a browser, Safari from a Home Screen app. -->
+        <footer class="about" aria-labelledby="aboutName">
+          <div class="about-row">
+            <span class="about-icon" aria-hidden="true">
+              <span class="about-icon-glow"><svg focusable="false"><use href="#icon-app-icon-masked"></use></svg></span>
+              <svg class="about-icon-art" focusable="false"><use href="#icon-app-icon-masked"></use></svg>
+            </span>
+            <div class="about-text">
+              <h3 class="about-name" id="aboutName">Gradient</h3>
+              <p class="about-by">by Scott Simon</p>
+            </div>
+            <a class="about-link" href="https://scottsimon1180.github.io/home/" target="_blank" rel="noopener">
+              More Apps
+              <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg>
+              <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </div>
+          <!-- js/script.js fills in the version from js/version.js -->
+          <p class="about-legal"><span class="about-version" id="appVersion"></span>Copyright © 2026 Scott Simon. All rights reserved.</p>
+        </footer>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>

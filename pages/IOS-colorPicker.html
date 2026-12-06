@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Color Picker</title>
+  <!-- The colour picker, in a full-screen iframe over the app (index.html, #cpIframe). It is a
+       bottom sheet shaped and animated like the sister app's Settings sheet, drawn from the
+       app's palette (css/theme.css). The app opens it and gets the colour back by postMessage
+       (js/color-picker.js lists the messages). Opened on its own, it shows the sheet at once. -->
+  <script>
+    (function () {
+      var theme = 'light';
+      try {
+        var requested = new URL(location.href).searchParams.get('theme');
+        if (requested === 'light' || requested === 'dark') theme = requested;
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+      } catch (_) {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/color-picker.css">
+  <script src="../js/color-picker.js" defer></script>
+</head>
+<body>
+
+  <div class="picker-layer" id="pickerLayer">
+    <!-- Takes taps outside the sheet (Done). The dim itself is .picker-dim, which leaves a hole
+         over the app's gradient preview so the colour can be judged in place. -->
+    <div class="picker-backdrop" id="pickerBackdrop"></div>
+    <div class="picker-dim" id="pickerDim" aria-hidden="true"></div>
+
+    <div class="picker-sheet" id="pickerSheet" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" tabindex="-1">
+      <!-- Grabber + title bar: drag it down to close (keeps the colour, as Done does). -->
+      <div class="picker-header" id="pickerHeader">
+        <span class="sheet-grabber" aria-hidden="true"></span>
+        <button class="header-btn header-cancel" id="cancelBtn" type="button">Cancel</button>
+        <h2 class="picker-title" id="pickerTitle">Color</h2>
+        <button class="header-btn header-done" id="doneBtn" type="button">Done</button>
+      </div>
+
+      <div class="picker-body" id="pickerBody">
+        <!-- The colour the sheet opened with (tap to go back to it) beside the new one, and its hex code. -->
+        <div class="color-summary">
+          <div class="compare">
+            <button class="compare-old" id="compareOld" type="button" aria-label="Restore the original color">
+              <svg class="revert-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5 4.5 8 8 11.5"/><path d="M5 8h6.5a4.5 4.5 0 0 1 0 9H9"/></svg>
+            </button>
+            <span class="compare-new" id="compareNew" role="img" aria-label="New color"></span>
+          </div>
+          <label class="hex-field">
+            <span class="hex-prefix" aria-hidden="true">#</span>
+            <input class="hex-input" id="hexInput" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Hex code">
+          </label>
+        </div>
+
+        <!-- Sets the colour row apart from the tabs and the controls under them. -->
+        <div class="picker-divider" role="presentation"></div>
+
+        <!-- Ways to pick, drawn as the app's segmented control (js/color-picker.js slides the thumb
+             with --seg-index; keep the order in step with MODES there). -->
+        <div class="segmented" id="modeSeg" role="tablist" aria-label="Picker">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button class="segmented-option" type="button" role="tab" id="tab-spectrum" data-mode="spectrum" aria-controls="pane-spectrum">Spectrum</button>
+          <button class="segmented-option" type="button" role="tab" id="tab-wheel" data-mode="wheel" aria-controls="pane-wheel">Wheel</button>
+          <button class="segmented-option" type="button" role="tab" id="tab-rgb" data-mode="rgb" aria-controls="pane-rgb">RGB</button>
+          <button class="segmented-option" type="button" role="tab" id="tab-hsb" data-mode="hsb" aria-controls="pane-hsb">HSB</button>
+          <button class="segmented-option" type="button" role="tab" id="tab-hsl" data-mode="hsl" aria-controls="pane-hsl">HSL</button>
+        </div>
+
+        <!-- All panes share one grid cell, so the sheet keeps one height whichever is shown: the
+             wheel's (js/color-picker.js sizes it as --surface). -->
+        <div class="panes" id="panes">
+          <section class="pane" id="pane-spectrum" data-mode="spectrum" role="tabpanel" aria-labelledby="tab-spectrum">
+            <div class="surface surface-field" id="field" role="application" aria-label="Saturation and brightness">
+              <div class="surface-paint"></div>
+              <span class="reticle" id="fieldReticle"></span>
+            </div>
+            <div class="slider" id="spectrumHue" aria-label="Hue"></div>
+          </section>
+
+          <!-- The wheel, with its brightness slider standing beside it (bright at the top). -->
+          <section class="pane pane-wheel" id="pane-wheel" data-mode="wheel" role="tabpanel" aria-labelledby="tab-wheel">
+            <div class="surface surface-wheel" id="wheel" role="application" aria-label="Hue and saturation wheel">
+              <div class="surface-paint"><div class="wheel-shade" id="wheelShade"></div></div>
+              <span class="reticle" id="wheelReticle"></span>
+            </div>
+            <div class="slider slider-vertical" id="wheelBrightness" aria-label="Brightness"></div>
+          </section>
+
+          <!-- Built by js/color-picker.js: three channel rows (label, value, stepper, slider), a
+               divider, and the preset colours. -->
+          <section class="pane pane-channels" id="pane-rgb" data-mode="rgb" role="tabpanel" aria-labelledby="tab-rgb"></section>
+          <section class="pane pane-channels" id="pane-hsb" data-mode="hsb" role="tabpanel" aria-labelledby="tab-hsb"></section>
+          <section class="pane pane-channels" id="pane-hsl" data-mode="hsl" role="tabpanel" aria-labelledby="tab-hsl"></section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

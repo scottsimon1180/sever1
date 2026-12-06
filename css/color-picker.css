@@ -1,0 +1,401 @@
+/* ===================== Colour picker (pages/IOS-colorPicker.html) =====================
+   A bottom sheet over the app, shaped and animated like the sister app's Settings sheet: 20px
+   top corners, a grabber, Cancel / title / Done, a 0.5s slide on --ease-ios and a 0.4s dim.
+   Colours come from css/theme.css. The controls are drawn as the app's own: the stepper as in
+   css/style.css, the segmented control in the iOS style, fields and buttons from the same tokens.
+   js/color-picker.js sets --surface (the wheel's size; the panes are as tall as the wheel or
+   the channel panes, whichever is taller),
+   --color (the colour being picked), --hue (its pure hue) and --original (the colour the sheet
+   opened with).
+   Spacing runs on one 16px step: colour row, 16, divider, 16, tabs, 16, controls. */
+
+:root{
+  --thumb:28px;                       /* slider thumb and track thickness; THUMB in js/color-picker.js */
+  --wheel-gap:20px;                   /* wheel to its brightness slider; WHEEL_GAP in js/color-picker.js */
+  --pane-gap:16px;                    /* spectrum to its hue slider */
+  --swatch-size:32px;                 /* the preset colours, as tall as the steppers */
+  --reticle:28px;
+  --white-ring:#ffffff;
+  --surface-edge:rgba(0,0,0,.08);     /* hairline round the wheel, the spectrum and the tracks */
+  --swatch-edge:rgba(0,0,0,.14);
+}
+:root[data-theme="dark"]{ --surface-edge:rgba(255,255,255,.1); --swatch-edge:rgba(255,255,255,.2); }
+
+html, body{
+  margin:0;
+  height:100%;
+  overflow:hidden;
+  background:transparent;
+  font-family:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color:var(--text);
+  -webkit-text-size-adjust:100%;
+  -webkit-user-select:none; user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+button, input{ font:inherit; color:inherit; }
+input{ -webkit-user-select:text; user-select:text; }
+
+/* ===================== The layer ===================== */
+
+.picker-layer{
+  position:fixed; inset:0;
+  visibility:hidden;
+  transition:visibility 0s linear .5s;    /* stays visible while the sheet slides away */
+}
+.picker-layer.open{ visibility:visible; transition-delay:0s; }
+
+.picker-backdrop{ position:absolute; inset:0; }
+
+/* The dim, with a hole over the app's gradient preview. js/color-picker.js places it on the
+   preview's rectangle; its huge shadow darkens everything else. */
+.picker-dim{
+  position:absolute; top:0; left:0; width:0; height:0;
+  border-radius:12px;
+  box-shadow:0 0 0 200vmax var(--backdrop);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .4s ease;
+}
+.picker-layer.open .picker-dim{ opacity:1; }
+
+/* ===================== The sheet ===================== */
+
+.picker-sheet{
+  position:absolute; left:0; right:0; bottom:0;
+  margin:0 auto;
+  max-width:560px;
+  max-height:calc(100% - 12px);           /* js/color-picker.js lowers it to keep the preview in view */
+  box-sizing:border-box;
+  display:flex; flex-direction:column;
+  background:var(--sheet-bg);
+  color:var(--text);
+  border-radius:20px 20px 0 0;
+  box-shadow:0 -4px 24px var(--shadow-subtle);
+  outline:none;
+  transform:translateY(100%);
+  transition:transform .5s var(--ease-ios);
+}
+.picker-layer.open .picker-sheet{ transform:none; }
+
+/* More sheet below its bottom edge, so tugging it upward shows sheet rather than the app.
+   It overlaps the bottom 1px so no seam shows at fractional offsets. */
+.picker-sheet::after{
+  content:""; position:absolute; left:0; right:0; top:calc(100% - 1px);
+  height:100vh; background-color:inherit;
+}
+
+/* While the sheet follows a finger, js/color-picker.js sets its transform and the dim directly. */
+.picker-layer.dragging .picker-sheet,
+.picker-layer.dragging .picker-dim{ transition:none; }
+
+/* 62px tall as in the sister app: a 44px row under 14px of top padding, so the title sits
+   13.5px clear of the grabber. */
+.picker-header{
+  position:relative; flex-shrink:0;
+  display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
+  min-height:44px; box-sizing:content-box;
+  padding:14px 20px 4px;
+  touch-action:none;
+  transition:box-shadow .2s;
+}
+/* Hairline under the title bar once the content scrolls beneath it, as on iOS. */
+.picker-header.is-scrolled{ box-shadow:0 .5px 0 var(--separator); }
+
+.sheet-grabber{
+  position:absolute; top:6px; left:50%;
+  width:36px; height:5px; margin-left:-18px;
+  border-radius:3px; background:var(--placeholder); opacity:.45;
+}
+.picker-title{
+  grid-column:2; margin:0;
+  font-size:17px; font-weight:600; white-space:nowrap;
+  max-width:52vw; overflow:hidden; text-overflow:ellipsis;
+}
+.header-btn{
+  padding:8px; margin:-8px;               /* a larger invisible touch target */
+  border:none; background:transparent; color:var(--primary);
+  font-size:17px; white-space:nowrap; cursor:pointer;
+  -webkit-appearance:none; -webkit-tap-highlight-color:transparent;
+  transition:opacity .2s;
+}
+.header-btn:active{ opacity:.4; }
+.header-btn:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; border-radius:8px; }
+.header-cancel{ grid-column:1; justify-self:start; }
+.header-done{ grid-column:3; justify-self:end; font-weight:600; }
+
+.picker-body{
+  flex:0 1 auto; min-height:0;
+  overflow-y:auto; overscroll-behavior:contain;
+  padding:8px 20px max(20px, var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+/* ===================== Original / new colour and hex ===================== */
+
+.color-summary{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:stretch; }
+
+.compare{
+  position:relative;
+  display:grid; grid-template-columns:1fr 1fr;
+  height:44px; border-radius:12px; overflow:hidden;
+  isolation:isolate;
+}
+/* A hairline over both halves, so a white or a black edge still reads against the sheet. */
+.compare::after{
+  content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  box-shadow:inset 0 0 0 1px var(--surface-edge);
+}
+.compare-old, .compare-new{ display:block; margin:0; padding:0; border:none; }
+.compare-old{
+  position:relative;
+  background:var(--original);
+  color:var(--revert-ink, #fff);
+  cursor:pointer; -webkit-appearance:none; -webkit-tap-highlight-color:transparent;
+}
+.compare-old:disabled{ cursor:default; }
+.compare-old:focus-visible{ outline:none; box-shadow:inset 0 0 0 2px var(--primary); }
+/* The new colour fills the whole capsule and the original covers its left half, so no
+   hairline of sheet shows between the halves at fractional widths. */
+.compare{ background:var(--color); }
+.compare-new{ background:transparent; }
+
+/* Shown once the colour has changed: tap the original to go back to it. */
+.revert-icon{
+  position:absolute; top:50%; left:50%;
+  width:20px; height:20px; margin:-10px 0 0 -10px;
+  fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
+  opacity:0; transform:scale(.6) rotate(40deg);
+  transition:opacity .2s, transform .35s var(--ease-ios);
+}
+.compare.is-changed .revert-icon{ opacity:.9; transform:none; }
+.compare-old:not(:disabled):active .revert-icon{ transform:rotate(-30deg); }
+
+/* A hairline between the colour row and the picking controls, inset to the content edges like
+   the app's list separators. */
+.picker-divider{
+  flex-shrink:0;
+  height:1px; margin:16px 0;
+  background:var(--separator);
+  transform:scaleY(.5);
+}
+
+.hex-field{
+  display:flex; align-items:center;
+  height:44px; padding:0 12px 0 11px; box-sizing:border-box;
+  border:1px solid var(--field-border-inset); border-radius:12px;
+  background:var(--group-bg);
+  transition:border-color .2s, box-shadow .2s;
+  cursor:text;
+}
+.hex-field:focus-within{ border-color:var(--primary); box-shadow:0 0 0 3px var(--focus-ring); }
+.hex-prefix{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:17px; font-weight:500; color:var(--placeholder);
+  margin-right:2px;
+}
+.hex-input{
+  width:6.4ch; padding:0; margin:0;
+  border:none; outline:none; background:transparent;
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:17px; font-weight:600; letter-spacing:.5px; text-transform:uppercase;
+  -webkit-appearance:none;
+}
+
+/* ===================== Segmented control ===================== */
+
+.segmented{
+  --seg-index:0;
+  position:relative;
+  display:grid; grid-template-columns:repeat(5, minmax(0,1fr));
+  padding:2px; border-radius:9px; background:var(--seg-track);
+}
+.segmented-thumb{
+  position:absolute; top:2px; bottom:2px; left:2px;
+  width:calc((100% - 4px) / 5); border-radius:7px;
+  background:var(--seg-thumb);
+  box-shadow:0 3px 8px rgba(0,0,0,.12), 0 3px 1px rgba(0,0,0,.04), 0 0 0 .5px rgba(0,0,0,.04);
+  transform:translateX(calc(100% * var(--seg-index)));
+  transition:transform .35s var(--ease-ios);
+}
+.segmented.instant .segmented-thumb{ transition:none; }
+.segmented-option{
+  position:relative; z-index:1;
+  height:32px; min-width:0; padding:0;
+  border:none; background:transparent; color:var(--text);
+  font-size:13px; font-weight:500; white-space:nowrap;
+  -webkit-appearance:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  transition:opacity .2s;
+}
+.segmented-option.is-selected{ font-weight:600; }
+.segmented-option:active:not(.is-selected){ opacity:.45; }
+.segmented-option:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; border-radius:7px; }
+
+/* ===================== Panes =====================
+   Stacked in one cell; the chosen one fades in over the last. */
+
+.panes{ display:grid; margin-top:16px; }
+.pane{
+  grid-area:1 / 1;
+  display:flex; flex-direction:column; justify-content:center;
+  gap:var(--pane-gap); min-width:0;
+  opacity:0; visibility:hidden;
+  transition:opacity .22s ease, visibility 0s linear .22s;
+}
+.pane.is-active{ opacity:1; visibility:visible; transition:opacity .22s ease; }
+.panes.instant .pane{ transition:none; }
+
+/* ----- Spectrum and wheel ----- */
+.surface{
+  position:relative; flex-shrink:0;
+  width:var(--surface, 280px); height:var(--surface, 280px);
+  touch-action:none; cursor:crosshair;
+  outline:none;
+}
+/* The spectrum and its hue slider together stand at least as tall as the wheel; the spectrum
+   grows to fill the panes when the channel panes are taller. */
+.surface-field{
+  flex:1 0 auto;
+  width:100%; height:calc(var(--surface, 280px) - var(--pane-gap) - var(--thumb));
+  border-radius:14px;
+}
+.surface-wheel{ border-radius:50%; }
+
+/* The wheel with its brightness slider beside it; centred as a pair when the sheet is short or wide. */
+.pane-wheel{ flex-direction:row; align-items:center; justify-content:center; gap:var(--wheel-gap); }
+.surface-paint{
+  position:absolute; inset:0;
+  border-radius:inherit; overflow:hidden;
+  box-shadow:inset 0 0 0 1px var(--surface-edge);
+}
+/* Exact HSV: white fades out from the centre over the hue ring (saturation), and black fades
+   in over both (brightness). The colour field below works the same way. */
+.surface-wheel .surface-paint{
+  background:
+    radial-gradient(circle closest-side, #fff, rgba(255,255,255,0)),
+    conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.wheel-shade{ position:absolute; inset:0; border-radius:inherit; background:#000; opacity:var(--shade, 0); }
+.surface-field .surface-paint{
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,0), #000),
+    linear-gradient(to right, #fff, var(--hue, #f00));
+}
+.surface:focus-visible .surface-paint{ box-shadow:inset 0 0 0 1px var(--surface-edge), 0 0 0 3px var(--focus-ring); }
+
+/* The marker: the colour under it, in a white ring. It swells while held. */
+.reticle{
+  position:absolute; left:50%; top:50%;
+  width:var(--reticle); height:var(--reticle);
+  margin:calc(var(--reticle) / -2) 0 0 calc(var(--reticle) / -2);
+  border-radius:50%;
+  background:var(--color);
+  box-shadow:0 0 0 3px var(--white-ring), 0 0 0 3.5px rgba(0,0,0,.16), 0 3px 10px rgba(0,0,0,.28);
+  pointer-events:none;
+  transition:transform .2s var(--ease-ios);
+}
+.surface.is-active .reticle{ transform:scale(1.2); }
+
+/* ----- Sliders: a capsule track with the thumb inside it ----- */
+.slider{
+  position:relative; flex-shrink:0;
+  height:var(--thumb); border-radius:calc(var(--thumb) / 2);
+  background:var(--track, #808080);
+  box-shadow:inset 0 0 0 1px var(--surface-edge);
+  touch-action:none; cursor:pointer; outline:none;
+}
+.slider::after{ content:""; position:absolute; inset:-8px 0; }   /* a taller touch target */
+.slider:focus-visible{ box-shadow:inset 0 0 0 1px var(--surface-edge), 0 0 0 3px var(--focus-ring); }
+.slider-thumb{
+  position:absolute; top:0;
+  left:calc(var(--pos, 0) * (100% - var(--thumb)));
+  width:var(--thumb); height:var(--thumb); box-sizing:border-box;
+  border-radius:50%; border:3px solid var(--white-ring);
+  background:var(--thumb-fill, var(--color));
+  box-shadow:0 0 0 .5px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.25);
+  pointer-events:none;
+  transition:transform .2s var(--ease-ios);
+}
+.slider.is-active .slider-thumb{ transform:scale(1.14); }
+
+/* Standing upright beside the wheel: low values at the bottom (js/color-picker.js draws the
+   track from the bottom up). */
+.slider-vertical{ width:var(--thumb); height:var(--surface, 280px); }
+.slider-vertical::after{ inset:0 -10px; }
+.slider-vertical .slider-thumb{ top:auto; left:0; bottom:calc(var(--pos, 0) * (100% - var(--thumb))); }
+
+/* ----- Channel panes (RGB, HSB, HSL): three rows, a divider, then the preset colours -----
+   js/color-picker.js builds them. Their height sets the sheet's when it is more than the wheel's. */
+.pane-channels{ justify-content:flex-start; gap:0; }
+.channel-list{ display:flex; flex-direction:column; gap:20px; }
+.channel{
+  display:grid; grid-template-columns:minmax(0,1fr) auto auto;
+  align-items:center; column-gap:10px; row-gap:10px;
+}
+.channel .slider{ grid-column:1 / -1; }
+.channel-label{ font-size:15px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.channel-value{
+  width:58px; height:32px; padding:0 4px; margin:0; box-sizing:border-box;
+  border:1px solid var(--field-border-inset); border-radius:9px;
+  background:var(--group-bg); color:var(--text);
+  font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; text-align:center;
+  outline:none; -webkit-appearance:none;
+  transition:border-color .2s, box-shadow .2s;
+}
+.channel-value:focus{ border-color:var(--primary); box-shadow:0 0 0 3px var(--focus-ring); }
+
+/* iOS stepper: − | +, drawn as the app's (css/style.css .stepper). Hold to repeat. */
+.stepper{
+  display:flex; align-items:center; flex-shrink:0;
+  height:32px; box-sizing:border-box; border-radius:9px;
+  background:var(--button); border:1px solid var(--button-border); box-shadow:var(--button-shadow);
+}
+.stepper-btn{
+  position:relative; width:40px; height:100%; padding:0;
+  border:none; border-radius:8px; background:transparent; color:var(--icon);
+  -webkit-appearance:none; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:background-color .15s, color .15s, opacity .15s;
+}
+:root[data-theme="dark"] .stepper-btn:not(:disabled){ color:var(--text); }
+.stepper-btn::before,
+.stepper-plus::after{
+  content:""; position:absolute; left:50%; top:50%;
+  width:12px; height:2px; margin:-1px 0 0 -6px; border-radius:1px;
+  background:currentColor;
+}
+.stepper-plus::after{ transform:rotate(90deg); }
+.stepper-btn:active:not(:disabled){ background:var(--button-pressed); }
+.stepper-btn:disabled{ color:var(--placeholder); opacity:.45; cursor:default; }
+.stepper-btn:focus-visible{ outline:2px solid var(--primary); outline-offset:-2px; }
+.stepper-divider{ width:1px; height:16px; background:var(--separator); }
+
+/* Preset colours: a tap sets the colour. The first and last sit on the content edges, in line
+   with the sliders above. No selected state, as with the app's resolution presets. */
+.swatches{ display:flex; justify-content:space-between; }
+.swatch{
+  position:relative; flex-shrink:0;
+  width:var(--swatch-size); height:var(--swatch-size);
+  padding:0; margin:0; border:none; border-radius:50%;
+  background:var(--swatch);
+  box-shadow:inset 0 0 0 1px var(--swatch-edge);   /* keeps white (light) and black (dark) visible */
+  cursor:pointer; -webkit-appearance:none; -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+  transition:transform .2s var(--ease-ios);
+}
+.swatch::after{ content:""; position:absolute; inset:-6px; border-radius:50%; }   /* a larger touch target */
+.swatch:active{ transform:scale(.86); }
+.swatch:focus-visible{ outline:none; box-shadow:inset 0 0 0 1px var(--swatch-edge), 0 0 0 3px var(--focus-ring); }
+
+/* ===================== Small and reduced-motion ===================== */
+
+@media (max-width: 350px){
+  .picker-body{ padding-left:14px; padding-right:14px; }
+  .segmented-option{ font-size:12px; }
+  .stepper-btn{ width:34px; }
+  :root{ --swatch-size:30px; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .picker-sheet{ transform:none; opacity:0; transition:opacity .2s ease; }
+  .picker-layer.open .picker-sheet{ opacity:1; }
+  .segmented-thumb, .pane, .reticle, .slider-thumb, .revert-icon, .swatch{ transition-duration:0s; }
+}
