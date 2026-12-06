@@ -1,0 +1,63 @@
+/* ---------------------------------------------------------------- grid */
+
+.grid {
+  position: relative;
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 10px var(--grid-gutter) calc(24px + var(--safe-bottom));
+}
+
+.grid__cells {
+  position: relative;
+  width: 100%;
+}
+
+/* Cells are absolutely positioned by the virtualizer. */
+.cell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border-radius: var(--radius-cell);
+  contain: strict;
+  /* The virtualizer places a cell with translate() alone, which no origin
+     affects. Everything that resizes the grid adds a scale over that -- the
+     desktop zoom glide, a phone pinch, and the settle at the end of one -- and
+     each measures it from the top-left corner translate() has positioned. */
+  transform-origin: 0 0;
+}
+
+.cell--pressed { background: var(--surface-press); }
+
+.cell svg {
+  width: calc(56% * 1.2);
+  height: calc(56% * 1.2);
+  fill: var(--icon);
+  pointer-events: none;
+}
+
+/* Keep native one-finger scrolling; two-finger sizing belongs to the grid. */
+#grid-scroll { touch-action: pan-y; }
+
+.empty {
+  padding: 56px 32px;
+  text-align: center;
+}
+
+.empty__title {
+  margin: 0;
+  color: var(--label-secondary);
+  font-size: 16px;
+}
+
+.empty__action {
+  margin-top: 14px;
+  padding: 9px 18px;
+  color: var(--tint);
+  font-size: 16px;
+  background: var(--fill-search);
+  border-radius: 20px;
+}

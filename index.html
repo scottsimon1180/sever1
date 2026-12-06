@@ -1,307 +1,281 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-layout="mobile" data-theme="ios18"
+      data-appearance="light" data-color-mode="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-
-  <!-- Browser and Home Screen icon exports. The editable SVGs are in js/ICONS_linked.js. -->
-  <link rel="icon" href="images/favicon.ico">
-  <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="images/favicon-16.png">
-  <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Gradient Generator">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-
-  <title>Gradient Generator</title>
-  <!-- Applies the saved theme before first paint. The colors are --app-bg's in css/theme.css
-       (THEME_BACKGROUNDS in js/script.js); keep all three in step. -->
-  <script>
-    (function(){
-      var key = 'gradient_generator_settings_v1';
-      var theme = 'light';
-      try {
-        var saved = JSON.parse(localStorage.getItem(key) || '{}');
-        if (saved.theme === 'dark' || saved.theme === 'system') theme = saved.theme;
-      } catch (_) {}
-      var effective = theme;
-      if (theme === 'system') {
-        effective = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-      }
-      document.documentElement.dataset.theme = effective;
-      document.documentElement.dataset.themeSetting = theme;
-      var metas = document.querySelectorAll('meta[name="theme-color"]');
-      for (var i = 0; i < metas.length; i++) metas[i].setAttribute('content', effective === 'dark' ? '#000000' : '#f2f2f7');
-    })();
-  </script>
-  <link rel="stylesheet" href="css/theme.css">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="js/ICONS_linked.js" defer></script>
-  <script src="js/version.js" defer></script>   <!-- the app version: edit it there -->
-  <script src="js/script.js" defer></script>
+<meta charset="utf-8">
+<title>SF Symbols 8</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="description" content="Browse, search and copy 7,151 SF Symbols.">
+<meta name="theme-color" content="#f2f2f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SF Symbols">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<!-- Theme metadata is synchronous so the correct layout and visual tokens are
+     selected before the application body is parsed. -->
+<script src="js/theme/catalog.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" id="app-layout-stylesheet" href="css/layouts/mobile.css">
+<script src="js/theme/bootstrap.js"></script>
+<!-- The symbol sheet is injected by sheet-loader.js, which only runs once every
+     module has been fetched. Preloading starts the 8 MB download now, alongside
+     the module graph, instead of after it. -->
+<link rel="preload" href="linked-icon-sheets/sf-symbols-8.js" as="script">
 </head>
-
 <body>
-  <!-- Fixed band iOS 26+ colours its status bar from; without it iOS blurs the top (see .status-band in the CSS). -->
-  <div class="status-band" aria-hidden="true"></div>
-  <!-- Its twin for Safari's bottom toolbar area. js/script.js ("System bars") keeps both bands' colours
-       on what the page shows at each edge, popups included, and has iOS read them at once. -->
-  <div class="bottom-band" aria-hidden="true"></div>
+<!-- Fixed bands iOS 26+ colors its status bar and Safari's bottom toolbar area from; without them iOS blurs the top or freezes the color (see css/components/system-bars.css). Keep them the first children of <body>. -->
+<div class="status-band" aria-hidden="true"></div>
+<div class="bottom-band" aria-hidden="true"></div>
 
-  <div class="preview-row">
-    <div class="visualizer-container" id="svg-container">
-      <div id="vector-rect"></div>
-    </div>
-  </div>
+<!-- Shown until the icon sheet has loaded and indexed. -->
+<div id="boot" class="boot">
+  <div class="boot__spinner" aria-hidden="true"></div>
+  <p class="boot__label" id="boot-label">Loading icons</p>
+  <p class="boot__error" id="boot-error" hidden></p>
+</div>
 
-  <div class="section size-section">
-    <div class="size-row">
-      <label class="size-field">
-        <span class="sub-label">Width</span>
-        <input type="number" id="resW" value="3840" inputmode="numeric" pattern="\d*">
-      </label>
-      <span class="size-separator" aria-hidden="true">×</span>
-      <label class="size-field">
-        <span class="sub-label">Height</span>
-        <input type="number" id="resH" value="2160" inputmode="numeric" pattern="\d*">
-      </label>
-    </div>
-
-    <div class="res-toolbar" role="toolbar" aria-label="Resolution tools">
-      <button class="tb-btn" id="tbSettings" type="button" aria-label="App settings" title="Settings" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
-        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-settings"></use></svg>
-      </button>
-      <button class="tb-btn" id="tbType" type="button" aria-label="Toggle Gradient Type" title="Toggle Angular/Linear">
-        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-gradient-linear"></use></svg>
-      </button>
-      <button class="tb-btn" id="tbSwap" type="button" aria-label="Swap width and height">
-        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-swap-dimensions"></use></svg>
-      </button>
-      <button class="tb-btn" id="tbAngle" type="button" aria-label="Angle" title="Angle" aria-haspopup="dialog" aria-controls="angleSheet" aria-expanded="false">
-        <div id="tbAngleRotator" class="tb-angle-rotator" aria-hidden="true">
-          <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-angle-dial"></use></svg>
-        </div>
-      </button>
-      <button class="tb-btn" id="tbPresets" type="button" aria-label="Resolution presets" title="Resolution presets" aria-haspopup="dialog" aria-controls="presetsSheet" aria-expanded="false">
-        <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-resolution-presets"></use></svg>
-      </button>
-    </div>
-  </div>
-
-  <div class="section panel">
-    <div class="colors-header">
-      <div class="colors-header-left">
-        <h2 class="colors-title">Colors</h2>
-        <button class="info-btn" id="infoBtn" type="button" aria-label="Color input help">
-          <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-help"></use></svg>
+<!-- Home: category list -->
+<section class="view" id="view-home" hidden>
+  <header class="nav nav--large">
+    <div class="nav__titlebar">
+      <h1 class="nav__title">SF Symbols</h1>
+      <div class="nav__actions">
+        <!-- Each bar button carries both a glyph and a word, and a theme
+             shows one and hides the other: a 2012 bar spelled these two
+             controls out where a modern one draws them. The word repeats the
+             aria-label, so the accessible name is the same either way. -->
+        <button class="nav__settings" id="mobile-settings-open" type="button"
+                aria-label="Settings" aria-haspopup="dialog" aria-expanded="false"
+                aria-controls="settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="nav__btn-label">Settings</span>
+        </button>
+        <button class="nav__info" id="info-open" type="button" aria-label="About">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="nav__btn-label">About</span>
         </button>
       </div>
-      <!-- iOS stepper: remove / add a color stop (js/script.js disables each end at its limit) -->
-      <div class="stepper" role="group" aria-label="Number of colors">
-        <button class="stepper-btn stepper-minus" id="minusBtn" type="button" aria-label="Remove color"></button>
-        <span class="stepper-divider" aria-hidden="true"></span>
-        <button class="stepper-btn stepper-plus" id="plusBtn" type="button" aria-label="Add color"></button>
+    </div>
+    <p class="nav__subtitle" id="home-subtitle"></p>
+  </header>
+  <div class="scroll scroll--autohide scroll--edge-fade" id="home-scroll">
+    <div class="groups" id="category-groups"></div>
+    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
+  </div>
+</section>
+
+<!-- Grid: one category's icons -->
+<section class="view" id="view-grid" hidden>
+  <!-- Left-edge grab zone for the interactive back gesture. Sits over the
+       grid's gutter so it never covers an icon. -->
+  <div class="edge-back" id="edge-back" aria-hidden="true"></div>
+  <header class="nav">
+    <!-- Back and the category name form the upper header row. The wrapper is
+         `contents` in themes that keep the original stacked title treatment. -->
+    <div class="nav__toprow">
+      <button class="nav__back" id="grid-back" type="button">
+        <!-- The leading arrowhead of a bar-theme Back button. Drawn, not
+             typeset: a beveled theme needs three separately clipped copies of
+             the wedge and a pseudo-element pair is one short. Flat themes hide
+             it and use the chevron instead. -->
+        <span class="nav__back-head" aria-hidden="true"></span>
+        <svg class="nav__chevron" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <span>Categories</span>
+      </button>
+      <div class="nav__titlerow">
+        <h2 class="nav__heading" id="grid-title"></h2>
+        <p class="nav__count" id="grid-count"></p>
       </div>
     </div>
-    <!-- One .color-row per stop: drag the grip to reorder, swipe left to delete (js/script.js) -->
-    <div class="colors-list" id="colorsList"></div>
-  </div>
-
-  <div class="footer">
-    <button class="btn btn-generate" id="generateBtn" type="button">Generate Gradient</button>
-    <div class="status" id="status" role="status"></div>
-  </div>
-
-  <iframe id="cpIframe" class="is-parked" src="pages/IOS-colorPicker.html" style="position: fixed; inset: 0; width: 100%; height: 100%; border: none; z-index: 9999; background: transparent; pointer-events: none;" title="Color Picker"></iframe>
-
-  <!-- Resolution presets: a bottom sheet (css/style.css, "Sheets" and "Presets sheet"; js/script.js,
-       "Presets sheet"). A tap on a preset sets the size and closes it; Cancel, a tap outside,
-       Escape or a drag down closes it with the size unchanged. -->
-  <div class="sheet-layer presets-layer" id="presetsSheet">
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="presetTitle" tabindex="-1">
-      <div class="sheet-header">
-        <span class="sheet-grabber" aria-hidden="true"></span>
-        <button class="sheet-btn sheet-cancel" id="presetCloseBtn" type="button">Cancel</button>
-        <h2 class="sheet-title" id="presetTitle">Resolution Presets</h2>
+    <div class="nav__searchrow">
+      <div class="searchbar">
+        <svg class="searchbar__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <input class="searchbar__input" id="search-input" type="search"
+               placeholder="Search" aria-label="Search symbols"
+               autocomplete="off" autocorrect="off"
+               autocapitalize="none" spellcheck="false" enterkeyhint="search">
+        <button class="searchbar__clear" id="search-clear" type="button" hidden aria-label="Clear search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button>
       </div>
-
-      <div class="sheet-body">
-        <div class="preset-list" id="presetGrid"></div>
-      </div>
+      <!-- The Cancel button a 2012 UISearchBar grew beside its field while
+           editing. mobile-search-header.js shows it, and only in a theme whose
+           shelf is a row of its own; everywhere else it stays hidden. -->
+      <button class="nav__search-cancel" id="search-cancel" type="button" hidden>Cancel</button>
     </div>
-  </div>
+    <!-- Grid density. Desktop only; the phone grid is fixed at six columns. -->
+    <div class="zoom" id="zoom">
+      <button class="zoom__step" id="zoom-smaller" type="button" aria-label="Smaller icons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+      <input class="zoom__slider" id="zoom-slider" type="range"
+             step="1" aria-label="Icons per row">
+      <button class="zoom__step" id="zoom-larger" type="button" aria-label="Larger icons">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+  </header>
 
-  <!-- Angle: a bottom sheet (css/style.css, "Sheets" and "Angle sheet"; js/script.js, "Angle
-       sheet"). Every change shows on the preview at once, which the dim leaves uncovered. Done, a
-       tap outside or a drag down keeps the angle; Cancel or Escape puts back the one it opened with. -->
-  <div class="sheet-layer angle-layer" id="angleSheet">
-    <div class="angle-dim" id="angleDim" aria-hidden="true"></div>
-    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="angleTitle" tabindex="-1">
-      <div class="sheet-header">
-        <span class="sheet-grabber" aria-hidden="true"></span>
-        <button class="sheet-btn sheet-cancel" id="angleCancel" type="button">Cancel</button>
-        <h2 class="sheet-title" id="angleTitle">Angle</h2>
-        <button class="sheet-btn sheet-done" id="angleDone" type="button">Done</button>
+  <div class="scroll" id="grid-scroll">
+    <div class="grid" id="grid-sizer">
+      <div class="grid__cells" id="grid-cells"></div>
+    </div>
+    <!-- Before the credit, so an empty grid still ends with it, as the list
+         does. -->
+    <div class="empty" id="grid-empty" hidden>
+      <p class="empty__title" id="empty-title"></p>
+      <button class="empty__action" id="empty-action" type="button" hidden></button>
+    </div>
+    <footer class="credits"><span class="credits__text">SF Symbols is a trademark of Apple Inc.</span></footer>
+  </div>
+  <!-- The same editing state darkens the grid until something is typed; a tap
+       on it ends the search. It lies under the header, so the shelf needs no
+       measuring to stay clear of it. -->
+  <div class="search-dim" id="search-dim" hidden></div>
+</section>
+
+<!-- Icon detail -->
+<div class="modal" id="modal" hidden>
+  <div class="modal__scrim" id="modal-scrim"></div>
+  <!-- Desktop inspector only. Matches the grid pane's toolbar. -->
+  <header class="inspector-toolbar" id="inspector-toolbar">
+    <div class="inspector-toolbar__history" aria-label="Icon history navigation">
+      <button class="inspector-toolbar__history-button" id="history-back" type="button"
+              aria-label="Back in icon history" title="Back (Ctrl+Z)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+      <button class="inspector-toolbar__history-button" id="history-forward" type="button"
+              aria-label="Forward in icon history" title="Forward (Ctrl+Shift+Z or Ctrl+Y)" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <button class="inspector-toolbar__settings" id="settings-open" type="button"
+            aria-label="Settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+    </button>
+  </header>
+  <div class="modal__panel" id="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modal-name">
+    <div class="modal__grabber" aria-hidden="true"></div>
+    <button class="modal__close" id="modal-close" type="button" aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+    </button>
+
+    <!-- Shown in the desktop inspector before anything is picked. -->
+    <div class="inspector-empty" id="inspector-empty" hidden>
+      <svg class="inspector-empty__glyph" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      <p class="inspector-empty__text">Select a symbol</p>
+    </div>
+
+    <div id="modal-body">
+      <div class="preview" id="modal-preview"></div>
+      <!-- The copy button is the desktop inspector's. It sits inline after
+           the name's last character, so it trails a wrapped name too. -->
+      <p class="modal__name"><span id="modal-name"></span><button class="name-copy" id="btn-copy-name" type="button" aria-label="Copy name" title="Copy name">
+          <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        </button></p>
+
+      <div class="segmented" id="modal-variants" hidden>
+        <button class="segmented__option" id="variant-outline" type="button" aria-pressed="false">Outline</button>
+        <button class="segmented__option" id="variant-fill" type="button" aria-pressed="false">Filled</button>
       </div>
 
-      <div class="sheet-body angle-body">
-        <!-- Drag anywhere on the dial to turn it. The knob wears the gradient's first colour,
-             which starts where the needle points. js/script.js draws the ticks (buildDialTicks). -->
-        <div class="angle-dial" id="angleDial" role="slider" tabindex="0" aria-label="Angle"
-             aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 degrees">
-          <svg class="dial-ticks" id="dialTicks" viewBox="0 0 200 200" aria-hidden="true" focusable="false"></svg>
-          <span class="dial-face" aria-hidden="true"></span>
-          <span class="dial-hand" id="dialHand" aria-hidden="true">
-            <span class="dial-needle"></span>
-            <span class="dial-knob"></span>
-          </span>
-          <span class="dial-hub" aria-hidden="true"></span>
+      <div class="modal__actions">
+        <button class="btn btn--primary" id="btn-copy" type="button">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="btn-copy-label">Copy SVG</span>
+        </button>
+        <button class="btn btn--icon" id="btn-share" type="button" aria-label="Save as SVG file">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span class="btn__desktop-label">Save</span>
+        </button>
+        <button class="btn btn--star" id="btn-favorite" type="button" aria-pressed="false">
+          <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          <span id="btn-favorite-label">Favorite</span>
+        </button>
+      </div>
+
+      <p class="modal__hint" id="copy-hint" role="status"></p>
+
+      <!-- Desktop inspector only. The tile well is the one part of the pane
+           that scrolls. -->
+      <section class="related inspector-section" id="modal-related" hidden aria-labelledby="related-title related-count">
+        <div class="inspector-section__header">
+          <h2 class="inspector-section__title" id="related-title">Related</h2>
+          <span class="inspector-section__count" id="related-count"></span>
         </div>
-
-        <input id="degAngleInput" class="angle-input" type="text" inputmode="numeric" enterkeyhint="done"
-               autocomplete="off" spellcheck="false" value="0°" aria-label="Angle in degrees">
-
-        <!-- Preset angles: a segmented control whose thumb shows the matching preset, if any. -->
-        <div class="angle-presets" id="anglePresets" role="group" aria-label="Preset angles">
-          <span class="angle-presets-thumb" aria-hidden="true"></span>
-          <button class="angle-preset" type="button" data-deg="0" aria-pressed="false">0°</button>
-          <button class="angle-preset" type="button" data-deg="45" aria-pressed="false">45°</button>
-          <button class="angle-preset" type="button" data-deg="90" aria-pressed="false">90°</button>
-          <button class="angle-preset" type="button" data-deg="135" aria-pressed="false">135°</button>
-          <button class="angle-preset" type="button" data-deg="180" aria-pressed="false">180°</button>
+        <div class="related__well scroll scroll--autohide" id="related-scroll">
+          <div class="related__grid" id="related-list"></div>
         </div>
+      </section>
 
-        <!-- Flip on the left, turn by 45° on the right: two separate pairs. -->
-        <div class="angle-tools">
-          <div class="tool-pair" role="group" aria-label="Flip">
-            <button class="tool-btn" type="button" id="btnHInvert" aria-label="Flip horizontally" title="Flip horizontally">
-              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-flip-horizontal"></use></svg>
-            </button>
-            <span class="tool-divider" aria-hidden="true"></span>
-            <button class="tool-btn" type="button" id="btnVInvert" aria-label="Flip vertically" title="Flip vertically">
-              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-flip-vertical"></use></svg>
-            </button>
-          </div>
-          <div class="tool-pair" role="group" aria-label="Rotate by 45°">
-            <button class="tool-btn" type="button" id="btnRotateCCW" aria-label="Rotate 45° counterclockwise" title="Rotate 45° counterclockwise">
-              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-rotate-counterclockwise"></use></svg>
-            </button>
-            <span class="tool-divider" aria-hidden="true"></span>
-            <button class="tool-btn" type="button" id="btnRotateCW" aria-label="Rotate 45° clockwise" title="Rotate 45° clockwise">
-              <svg class="icon-svg" aria-hidden="true" focusable="false"><use href="#icon-rotate-clockwise"></use></svg>
-            </button>
-          </div>
+      <!-- The title is the desktop inspector's; the phone shows the chips alone. -->
+      <section class="inspector-section" aria-labelledby="categories-title categories-count">
+        <div class="inspector-section__header">
+          <h2 class="inspector-section__title" id="categories-title">Categories</h2>
+          <span class="inspector-section__count" id="categories-count"></span>
         </div>
-      </div>
+        <div class="chips" id="modal-categories"></div>
+      </section>
     </div>
   </div>
+</div>
 
-  <!-- Settings: a bottom sheet, as in the sister app (iOS Color Picker). js/script.js
-       ("Settings sheet") opens, drags and closes it; every change saves at once. -->
-  <div class="sheet-layer settings-layer" id="settings">
-    <div class="sheet settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" tabindex="-1">
-      <div class="sheet-header">
-        <span class="sheet-grabber" aria-hidden="true"></span>
-        <h2 class="sheet-title" id="settingsTitle">Settings</h2>
-        <button class="sheet-btn sheet-done" id="settingsDone" type="button">Done</button>
-      </div>
-
-      <div class="sheet-body settings-body">
-        <section class="settings-section">
-          <h3 class="settings-section-title" id="appearanceTitle">Appearance</h3>
-          <div class="settings-group">
-            <!-- Miniatures of the app, painted with the gradient being edited (css/style.css, "Appearance") -->
-            <div class="preview-picker" role="radiogroup" aria-labelledby="appearanceTitle">
-              <label class="preview-option">
-                <input type="radio" name="theme" value="light" class="visually-hidden">
-                <span class="preview-thumb" aria-hidden="true">
-                  <span class="thumb-screen thumb-light">
-                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
-                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
-                    <span class="thumb-btn"></span>
-                  </span>
-                </span>
-                <span class="preview-name">Light</span>
-                <span class="preview-check" aria-hidden="true"></span>
-              </label>
-              <label class="preview-option">
-                <input type="radio" name="theme" value="dark" class="visually-hidden">
-                <span class="preview-thumb" aria-hidden="true">
-                  <span class="thumb-screen thumb-dark">
-                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
-                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
-                    <span class="thumb-btn"></span>
-                  </span>
-                </span>
-                <span class="preview-name">Dark</span>
-                <span class="preview-check" aria-hidden="true"></span>
-              </label>
-              <label class="preview-option">
-                <input type="radio" name="theme" value="system" class="visually-hidden">
-                <!-- Auto: the light preview, with the dark one clipped to the lower-right half -->
-                <span class="preview-thumb thumb-auto" aria-hidden="true">
-                  <span class="thumb-screen thumb-light">
-                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
-                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
-                    <span class="thumb-btn"></span>
-                  </span>
-                  <span class="thumb-screen thumb-dark">
-                    <span class="thumb-art"></span><span class="thumb-fields"></span><span class="thumb-tools"></span>
-                    <span class="thumb-colors"><span class="thumb-row"></span><span class="thumb-row"></span></span>
-                    <span class="thumb-btn"></span>
-                  </span>
-                </span>
-                <span class="preview-name">Auto</span>
-                <span class="preview-check" aria-hidden="true"></span>
-              </label>
-            </div>
-          </div>
-          <p class="settings-note">Auto follows your device's light or dark setting.</p>
-        </section>
-
-        <section class="settings-section">
-          <h3 class="settings-section-title" id="resolutionTitle">Default resolution</h3>
-          <div class="settings-group" role="group" aria-labelledby="resolutionTitle">
-            <label class="settings-row">
-              <span class="settings-row-label">Width</span>
-              <input class="settings-input" id="settingsDefaultW" type="number" inputmode="numeric" pattern="\d*" enterkeyhint="done">
-            </label>
-            <label class="settings-row">
-              <span class="settings-row-label">Height</span>
-              <input class="settings-input" id="settingsDefaultH" type="number" inputmode="numeric" pattern="\d*" enterkeyhint="done">
-            </label>
-          </div>
-          <p class="settings-note">The app opens at this size. Changes save as you type.</p>
-        </section>
-
-        <!-- About: set apart from the settings above (no group card). The link leaves the app:
-             a new tab in a browser, Safari from a Home Screen app. -->
-        <footer class="about" aria-labelledby="aboutName">
-          <div class="about-row">
-            <span class="about-icon" aria-hidden="true">
-              <span class="about-icon-glow"><svg focusable="false"><use href="#icon-app-icon-masked"></use></svg></span>
-              <svg class="about-icon-art" focusable="false"><use href="#icon-app-icon-masked"></use></svg>
-            </span>
-            <div class="about-text">
-              <h3 class="about-name" id="aboutName">Gradient</h3>
-              <p class="about-by">by Scott Simon</p>
-            </div>
-            <a class="about-link" href="https://scottsimon1180.github.io/home/" target="_blank" rel="noopener">
-              More Apps
-              <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8 8 2M3 2h5v5"/></svg>
-              <span class="visually-hidden">(opens in a new tab)</span>
-            </a>
-          </div>
-          <!-- js/script.js fills in the version from js/version.js -->
-          <p class="about-legal"><span class="about-version" id="appVersion"></span>Copyright © 2026 Scott Simon. All rights reserved.</p>
-        </footer>
-      </div>
-    </div>
+<!-- Info alert. Its rows come from js/version.js. -->
+<div class="alert" id="info" hidden>
+  <div class="alert__scrim" id="info-scrim"></div>
+  <div class="alert__panel" role="alertdialog" aria-modal="true" aria-labelledby="info-title">
+    <h2 class="alert__title" id="info-title">About</h2>
+    <div class="alert__rows" id="info-rows"></div>
+    <button class="alert__ok" id="info-ok" type="button">OK</button>
   </div>
+</div>
 
+<!-- App settings: a desktop toolbar popover and a phone bottom sheet, both
+     populated from the layout-aware theme catalog. -->
+<div class="settings-scrim" id="settings-scrim" hidden></div>
+<div class="settings" id="settings" role="dialog" aria-label="Settings" hidden>
+  <section class="settings__section" aria-labelledby="settings-theme-title">
+    <h2 class="settings__caption" id="settings-theme-title">Theme</h2>
+    <div class="settings__themes" id="settings-themes"></div>
+  </section>
+  <section class="settings__section" aria-labelledby="settings-appearance-title">
+    <h2 class="settings__caption" id="settings-appearance-title">Appearance</h2>
+    <div class="settings__appearances" id="settings-appearances"></div>
+  </section>
+  <section class="settings__section" aria-labelledby="settings-history-title">
+    <h2 class="settings__caption" id="settings-history-title">History</h2>
+    <div class="settings__history-row">
+      <label class="settings__retention" for="settings-history-retention">
+        <span>Keep history</span>
+        <select class="settings__retention-select" id="settings-history-retention"></select>
+      </label>
+      <button class="settings__history-clear" id="settings-clear-history" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"></svg>
+        <span id="settings-clear-history-label" aria-live="polite">Clear History</span>
+      </button>
+    </div>
+  </section>
+  <button class="settings__done" id="settings-close" type="button">Done</button>
+</div>
+
+<!-- Search words: a hidden developer view, opened by double-clicking the
+     inspector's Categories caption. Its sections come from js/ui/words-dialog.js. -->
+<div class="alert words" id="words" hidden>
+  <div class="alert__scrim" id="words-scrim"></div>
+  <div class="alert__panel words__panel" role="dialog" aria-modal="true" aria-labelledby="words-title" aria-describedby="words-name">
+    <h2 class="alert__title words__title" id="words-title">Search Words</h2>
+    <p class="words__name" id="words-name"></p>
+    <div class="words__body scroll scroll--autohide" id="words-body"></div>
+    <button class="alert__ok words__done" id="words-done" type="button">Done</button>
+  </div>
+</div>
+
+<!-- Fallback target for clipboard writes on non-secure origins. -->
+<textarea id="copy-fallback" class="visually-hidden" aria-hidden="true" tabindex="-1"></textarea>
+
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

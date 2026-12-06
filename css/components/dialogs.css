@@ -1,0 +1,231 @@
+/* ---------------------------------------------------------------- alert */
+
+/* The Info popup, identical in both UIs -- an alert is a message rather than a
+   pane, so unlike the detail view it has nothing to re-compose at the
+   layout. It must stay `position: fixed`: an in-flow child of the desktop
+   body would become a fourth column of that three-pane grid. */
+.alert {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+/* Inert while it fades, so a second click cannot land on a dialog that is
+   already leaving. */
+.alert--closing { pointer-events: none; }
+
+.alert__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--scrim);
+  animation: fade 0.18s ease-out;
+}
+
+/* 270pt wide and settling *down* onto the screen, which is the alert iOS
+   itself draws. */
+.alert__panel {
+  position: relative;
+  width: 100%;
+  max-width: 270px;
+  padding: 19px 16px 0;
+  background: var(--surface-elevated);
+  border-radius: var(--radius-alert);
+  text-align: center;
+  animation: zoomIn 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes zoomIn { from { opacity: 0; transform: scale(1.12); } }
+
+.alert--closing .alert__scrim,
+.alert--closing .alert__panel {
+  animation: fadeOut 0.18s ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alert__scrim, .alert__panel,
+  .alert--closing .alert__scrim, .alert--closing .alert__panel {
+    animation: none;
+  }
+}
+
+.alert__title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.alert__rows {
+  margin: 0 0 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* A block break in version.js becomes a gap here -- enough to group the rows
+   without a rule or a header, which at this size would read as clutter. */
+.alert__section + .alert__section { margin-top: 10px; }
+
+/* Label left, value right, the way iOS states a version -- and a size down
+   from the title, since the alert is only 270px wide. */
+.alert__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+}
+
+.alert__label { color: var(--label-secondary); }
+
+/* A legal footnote, not a row. It has to read as a different kind of statement
+   from the facts above it, which is three things at once: a hairline, a clear
+   gap, and the smallest type in the card.
+
+   The rule is inset to the content width where the OK button's runs the
+   panel's full bleed -- one closes a section, the other separates an action,
+   and drawing both the same way would read as two buttons. */
+.alert__note {
+  margin: 14px 0 0;
+  padding-top: 11px;
+  border-top: 0.5px solid var(--separator);
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--label-secondary);
+  text-align: center;
+  /* Only matters if the notice outgrows one line: a legal line broken to
+     "...Apple" / "Inc." reads as a mistake. */
+  text-wrap: balance;
+}
+
+.alert__value {
+  color: var(--label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* An alert's single action is a full-width row under a hairline, not a pill,
+   so it spans the panel's padding and takes the bottom corners with it. */
+.alert__ok {
+  width: calc(100% + 32px);
+  min-height: 44px;
+  margin: 0 -16px;
+  color: var(--tint);
+  font-size: 17px;
+  border-top: 0.5px solid var(--separator);
+  border-radius: 0 0 var(--radius-alert) var(--radius-alert);
+}
+
+.alert__ok:active { background: var(--surface-press); }
+
+/* Same collision as `.nav__info` above, and worse here: the button's own
+   corners are the panel's bottom corners, so a 4px radius from the desktop
+   focus rule would square off the whole alert. The ring is drawn inside for the
+   same reason -- at the panel's edge there is nothing outside to draw it on. */
+.alert__ok:focus-visible {
+  border-radius: 0 0 var(--radius-alert) var(--radius-alert);
+  outline-offset: -3px;
+}
+
+/* The alert is the same card at every width, so its hover cue cannot live in
+   the desktop block the way the sidebar's does -- and a plain :hover would
+   stick to the button after a tap on a touch screen. */
+@media (hover: hover) {
+  .alert__ok:hover { background: var(--surface-press); }
+}
+
+/* --------------------------------------------------------- search words */
+
+/* A hidden developer view, opened from the desktop inspector: the alert's
+   card, widened to hold a list. Title, name and Done stay put; the sections
+   between them scroll once they outgrow the window. The list is read rather
+   than announced, so it is left-aligned under the centered header. */
+.words__panel {
+  display: flex;
+  flex-direction: column;
+  max-width: 420px;
+  max-height: min(640px, 100%);
+  padding: 19px 0 0;
+}
+
+.words__title { margin: 0 20px 2px; }
+
+/* The identifier, set the way the phone sheet sets it. Selectable, like the
+   words below it -- this view exists to be read and copied from. */
+.words__name {
+  margin: 0 20px 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--label-secondary);
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* The scrollbar's track comes off the right padding; see .related__well. */
+.words__body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 0 calc(20px - var(--scrollbar-size, 0px)) 18px 20px;
+  text-align: left;
+}
+
+.words__section + .words__section { margin-top: 16px; }
+
+/* Captioned like the inspector's sections, with the count set right the way
+   the Related caption carries its own. */
+.words__caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--label-secondary);
+}
+
+.words__count {
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.words__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* The category chip's pill, in the full label color: here the words are the
+   content, not a footnote to it. */
+.words__chip {
+  padding: 4px 10px;
+  background: var(--fill-segment);
+  border-radius: 20px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--label);
+}
+
+.words__none {
+  margin: 0;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--label-secondary);
+}
+
+/* The panel has no side padding to bleed through, so Done is simply full width. */
+.words__done {
+  flex: none;
+  width: 100%;
+  margin: 0;
+}

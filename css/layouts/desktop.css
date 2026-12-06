@@ -1,0 +1,1516 @@
+/* Loaded only for the desktop layout by js/theme/bootstrap.js. The media
+   wrapper keeps nested responsive queries valid without tying layout identity
+   to viewport width. */
+@media screen {
+  .zoom {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+  }
+
+  /* Steppers rather than labels: they say which way the scale runs and are
+     the precise way to change size, with the slider for coarse moves.
+
+     They stand on the canvas toolbar, so they take that bar's own secondary
+     ink rather than the page's. On a flat theme the two are the same value; on
+     a theme whose bars are a dark material they are not, and --label-secondary
+     here would have drawn three near-invisible marks. */
+  .zoom__step {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    color: var(--toolbar-count-ink);
+  }
+
+  .zoom__step svg {
+    width: 11px;
+    height: 11px;
+    fill: currentColor;
+  }
+
+  /* Every desktop hover sits behind (hover: hover). A touch-first tablet can
+     use this layout too, and there a plain :hover sticks to whatever was last
+     tapped. */
+  @media (hover: hover) {
+    .zoom__step:hover { background: var(--bar-btn-hover); color: var(--toolbar-ink); }
+  }
+  .zoom__step:active { background: var(--fill-segment); }
+
+  /* At either end of the range the button has nothing left to do. */
+  .zoom__step:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: none;
+    color: var(--toolbar-count-ink);
+  }
+
+  .zoom__slider {
+    -webkit-appearance: none;
+    appearance: none;
+    /* Long enough that the 6-16 range buys real precision. */
+    width: 104px;
+    height: 14px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  /* The track carries the fill itself, so the portion behind the knob is
+     tinted the way a macOS slider shows its value. --zoom-fill is set by
+     main.js as the value changes. */
+  .zoom__slider::-webkit-slider-runnable-track {
+    height: 3px;
+    border-radius: 2px;
+    background:
+      linear-gradient(var(--tint), var(--tint)) 0 / var(--zoom-fill, 50%) 100% no-repeat,
+      var(--fill-segment);
+  }
+
+  .zoom__slider::-moz-range-track {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--fill-segment);
+  }
+
+  .zoom__slider::-moz-range-progress {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--tint);
+  }
+
+  .zoom__slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--range-thumb);
+    border: 0.5px solid var(--range-thumb-border);
+    box-shadow: var(--range-thumb-shadow);
+  }
+
+  .zoom__slider::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--range-thumb);
+    border: 0.5px solid var(--range-thumb-border);
+    box-shadow: var(--range-thumb-shadow);
+  }
+
+  .zoom__slider:active::-webkit-slider-thumb { background: var(--range-thumb-active); }
+  .zoom__slider:active::-moz-range-thumb { background: var(--range-thumb-active); }
+
+  .zoom__slider:focus-visible {
+    outline: 2px solid var(--tint);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+}
+
+/* ---------------------------------------------------------------- desktop */
+
+/* One window, three panes: a source list, a canvas, and an inspector -- the
+   desktop idiom this project's own subject matter comes from, wearing the same
+   materials as the phone app: white tiles in a gray well, grouped lists, and
+   the phone's type scale. Nothing here is a navigation stack; the phone rules
+   above still own that. This file is loaded only for the desktop layout and
+   must not be imported into the common stylesheet. */
+
+@media screen {
+  :root {
+    --grid-gutter: 16px;
+    /* Roomy enough for what a row carries: 15px type, a count and a chevron.
+       Below this, long names like "Communication" clip. */
+    --sidebar-width: clamp(244px, 22vw, 300px);
+    --inspector-width: clamp(258px, 23vw, 320px);
+    /* The scrollbar's track, and the sidebar's inset from the pane edge. A
+       browser draws the bar inside the scroller's right edge, taking that
+       width off the content box, so anything laid out inside is pushed left by
+       it -- which is what made the sidebar's right gutter the left one plus a
+       whole scrollbar. The two are declared together because the fix is to
+       subtract one from the other: the gutter is the track plus 7px of real
+       padding, and .groups pays the track back out of its right side. */
+    --scrollbar-size: 9px;
+    /* The pane inset the arithmetic above is written from. A Mac source list
+       sits closer to its pane edge than an iPad card does, so the value is
+       the theme's, but the arithmetic stays here. */
+    --sidebar-gutter: var(--sidebar-inset);
+  }
+
+  body {
+    display: grid;
+    grid-template-columns:
+      var(--sidebar-width) minmax(0, 1fr) var(--inspector-width);
+    /* An auto row would grow to the tallest pane -- which, with a virtualized
+       list inside, means the full 120,000px of the icon grid. Bounding the row
+       is what keeps the panes at window height and the grid scrolling. */
+    grid-template-rows: minmax(0, 1fr);
+    height: 100dvh;
+    font-size: 17px;
+  }
+
+  /* The panes are laid out by the grid, not stacked. Any inline transform left
+     over from the phone navigation stack must not offset them. */
+  .view,
+  .modal {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    display: flex;
+    flex-direction: column;
+    box-shadow: none;
+    transform: none !important;
+    animation: none;
+    /* Flex and grid children default to min-height:auto, which refuses to
+       shrink below their content. Without this the panes grow, not scroll. */
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .scroll { min-height: 0; }
+
+  .view--animating { transition: none; }
+  #view-home::after { display: none; }
+  .edge-back { display: none; }
+
+  /* The phone's leading-edge shadow. The rule above cannot clear it: it is set
+     on the id, which outranks a class. Left on, the canvas cast it over both
+     side panes, the inspector's toolbar included. */
+  #view-grid { box-shadow: none; }
+
+  /* ----------------------------------------------------------- skin layer */
+
+  /* From here on, everything a desktop theme may disagree about beyond color:
+     the material of each pane and bar, the bevels on the controls, and the
+     rules between them. The composition above never moves -- a theme owns how
+     the window is drawn, not how it is arranged. It is the division
+     css/layouts/mobile.css draws for the phone, and it exists for the same
+     reason: iPadOS and macOS are flat, and a theme of the skeuomorphic decade
+     needs gradients, rings and text shadows wherever they leave a surface
+     empty. A theme that forgets one of these tokens fails
+     tests/theme-contract.mjs immediately. See docs/themes.md. */
+
+  /* Hairlines drawn on the pane rather than between them, so a pane can scroll
+     under its own edge. One border, not a border and a shadow: a theme that
+     wants a lit lip beside its rule puts that lip in the neighbouring pane's
+     own texture, where it belongs to the surface that is catching the light. */
+  #view-home { border-right: var(--pane-rule); }
+  .modal { border-left: var(--pane-rule); }
+
+  /* Each pane's ground: the fill first, then the image layer, because the
+     shorthand would reset a texture set before it. A flat theme hands its
+     texture the shared --pane-shade, or `none`; both are legal here.
+
+     Three grounds rather than one because the panes are not one surface. A
+     split view of the skeuomorphic decade sank its source list below the pane
+     beside it, and the canvas is in any case the one pane a theme may treat as
+     content rather than as window. */
+  #view-home {
+    background: var(--sidebar-fill);
+    background-image: var(--sidebar-texture);
+  }
+
+  /* Thin, unobtrusive scrollbars: closer to the overlay bars macOS draws than
+     the chunky default a Windows browser would use. One rule serves every
+     scroller -- the sidebar, the canvas, the inspector's Related list, and the
+     whole inspector once a short window makes it scroll -- so they cannot
+     drift apart. The phone keeps the
+     platform's own bars -- all of this sits inside the desktop layout file. */
+  /* `scrollbar-width` and `scrollbar-color` are the standard properties, and
+     in Chrome they do not merely coexist with the rules below -- setting
+     either one to a non-auto value makes the browser ignore every
+     ::-webkit-scrollbar pseudo-element on that scroller and draw its own
+     platform bar instead, arrows and all. So they are quarantined behind a
+     query no engine that understands the pseudo-elements can pass: Firefox,
+     which has no ::-webkit-scrollbar, takes them; Chrome and Safari skip the
+     block and use the full styling below. */
+  @supports not selector(::-webkit-scrollbar) {
+    .scroll, .modal { scrollbar-width: thin; scrollbar-color: var(--scrollbar-standard) transparent; }
+  }
+
+  /* Reserved whether or not the pane currently overflows, so a short list does
+     not sit 9px further right than a long one. Unlike scrollbar-width above,
+     scrollbar-gutter does not disable the pseudo-elements. */
+  .scroll { scrollbar-gutter: stable; }
+
+  .scroll::-webkit-scrollbar,
+  .modal::-webkit-scrollbar { width: var(--scrollbar-size); height: var(--scrollbar-size); }
+  .scroll::-webkit-scrollbar-track,
+  .modal::-webkit-scrollbar-track { background: transparent; }
+
+  /* Styling a WebKit scrollbar at all makes Chrome draw the classic Windows
+     stepper arrows at both ends, which no Apple scrollbar has. There is no
+     property that turns them off; the button pseudo-element has to be given a
+     display of none. */
+  .scroll::-webkit-scrollbar-button,
+  .modal::-webkit-scrollbar-button { display: none; }
+  .scroll::-webkit-scrollbar-corner,
+  .modal::-webkit-scrollbar-corner { background: transparent; }
+
+  /* The visible thumb is the content box -- a transparent border is what insets
+     it from the track -- so its width is the 9px above less twice the border,
+     and the radius it renders with is likewise the one below less the border. */
+  .scroll::-webkit-scrollbar-thumb,
+  .modal::-webkit-scrollbar-thumb {
+    background: var(--scrollbar);
+    border: 2.5px solid transparent;
+    background-clip: content-box;
+    border-radius: 5px;
+  }
+
+  /* macOS thickens its overlay thumb as the pointer reaches it. Narrowing the
+     border is what widens the thumb here, since the border is the inset; the
+     track keeps its width, so nothing on either side moves. */
+  .scroll::-webkit-scrollbar-thumb:hover,
+  .modal::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-hover);
+    background-clip: content-box;
+    border-width: 1.5px;
+  }
+
+  /* The sidebar's bar fades out while the list sits idle and comes back when
+     it scrolls or the pointer reaches it, the way a macOS overlay scroller
+     does. Only the sidebar: the canvas keeps its bar on screen, since there it
+     is the reader's one sense of where they are among 7,151 symbols. *When* is
+     js/ui/overlay-scrollbar.js; this is only *how*.
+
+     Chrome does not transition scrollbar pseudo-elements, so the thumb cannot
+     fade itself. It paints in currentColor instead, and what fades is the
+     scroller's own `color` -- which the list inside sets back for its text.
+     The hover rule above is more specific, so the thumb still darkens. */
+  .scroll--autohide {
+    color: transparent;
+    transition: color 0.25s ease-out;
+  }
+
+  /* Shown at once, not faded in: a macOS scroller is at full strength as soon
+     as scrolling starts. The color is the thumb's own, from the rule above. */
+  .scroll--autohide.scroll--bar-shown {
+    color: var(--scrollbar);
+    transition: none;
+  }
+
+  .scroll--autohide > * { color: var(--label); }
+  .scroll--autohide::-webkit-scrollbar-thumb { background-color: currentColor; }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .scroll--autohide:not(.scroll--bar-shown) {
+      scrollbar-color: transparent transparent;
+    }
+  }
+
+  /* A Mac focus ring is a wide, half-transparent band of the accent; an iPad
+     draws a thin solid one. Both are an outline, so one token carries it. */
+  :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 1px;
+    border-radius: 4px;
+  }
+
+  /* ------------------------------------------------------------- sidebar */
+
+  /* The sidebar's head. A flat theme treats it as part of the pane -- no
+     ground of its own, the pane's shading running through it -- and hands
+     --sidebar-head-face `none`. A theme whose panes each carry a bar of their
+     own dresses it as one, which is why the ground, the rule and the shadow
+     are the theme's and only the block padding is the layout's. Raised for the
+     same reason .nav is. */
+  #view-home .nav--large {
+    display: block;
+    height: auto;
+    position: relative;
+    z-index: 1;
+    padding: var(--sidebar-head-pad);
+    background: var(--sidebar-head-face);
+    border-bottom: var(--sidebar-head-rule);
+    box-shadow: var(--sidebar-head-shadow);
+    color: var(--sidebar-title-ink);
+  }
+
+  /* The list dissolves as it passes under the title, the way macOS fades
+     content into a toolbar, rather than being sliced off at the scroller's
+     edge. Desktop only: the phone keeps its plain edge.
+
+     The fade is painted over the scroller's own top padding, so the two are
+     one measurement: at rest it covers nothing but empty space, and a row only
+     fades once it has scrolled up into it. That padding stands in for the
+     list's own top padding, which is why .groups has none here.
+
+     The header keeps its 12px of bottom padding as a clear band above the
+     fade. Without it the fade began directly beneath the subtitle, and a row
+     still faintly visible there looked as if it were touching the count.
+
+     The ramp is a smoothstep, not a straight line: a linear mask leaves a
+     visible crease where it reaches full strength. The mask is on the
+     scroller's box, not its content, so it stays put as the list moves. */
+  .scroll--edge-fade {
+    --edge-fade: var(--sidebar-fade);
+    --edge-mask: linear-gradient(to bottom,
+      transparent 0,
+      rgba(0, 0, 0, 0.16) calc(var(--edge-fade) * 0.25),
+      rgba(0, 0, 0, 0.5) calc(var(--edge-fade) * 0.5),
+      rgba(0, 0, 0, 0.84) calc(var(--edge-fade) * 0.75),
+      #000 var(--edge-fade));
+    /* The ramp and the padding are one measurement for a theme that fades --
+        see above -- but only for such a theme. A theme whose list scrolls
+        under a plain hairline sets --sidebar-fade to 0, which collapses every
+        stop of the ramp onto the same position and leaves the mask opaque
+        throughout, and keeps --sidebar-pad as the list's own top margin.
+
+        The ramp cannot be handed over as a whole gradient: a custom property
+        holding var(--edge-mask) is resolved where it is *declared*, and on
+        :root --edge-mask does not exist, so it would arrive here already
+        invalid and mask-image would fall back to none. */
+    padding-top: var(--sidebar-pad);
+    -webkit-mask-image: var(--edge-mask);
+    mask-image: var(--edge-mask);
+  }
+
+  /* The track starts where the rows do, so the thumb never enters the fade
+     and never looks as if it begins inside the title. */
+  .scroll--edge-fade::-webkit-scrollbar-track { margin-top: var(--sidebar-pad); }
+
+  #view-home .nav__title {
+    font-size: var(--sidebar-title-size);
+    font-weight: var(--sidebar-title-weight);
+    letter-spacing: var(--sidebar-title-tracking);
+    text-shadow: var(--sidebar-title-shadow);
+  }
+
+  /* The symbol total, under the title. A bar of 44pt has room for one line, so
+     a theme that draws the head as a bar drops this rather than shrinking it;
+     the All row carries the same number a few pixels below. `display` is the
+     sanctioned switch for a theme dropping furniture -- see --row-rule. */
+  #view-home .nav__subtitle {
+    display: var(--sidebar-subtitle-display);
+    margin-top: 2px;
+    font-size: var(--sidebar-subtitle-size);
+    color: var(--sidebar-subtitle-ink);
+  }
+
+  /* Sized to the sidebar's smaller title, and inset by the same arithmetic as
+     the phone: the box's padding around the glyph is what the margin pays
+     back, so the glyph sits on the 16px pane gutter. */
+  .nav__info {
+    width: var(--toolbar-btn-box);
+    height: var(--toolbar-btn-box);
+    margin-right: -5px;
+  }
+
+  .nav__info svg { width: var(--toolbar-btn-ink); height: var(--toolbar-btn-ink); }
+
+  .nav__actions {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .nav__settings { display: none; }
+
+  /* The right padding is the gutter *less the track the bar already reserves*,
+     so the visible gap between the last row and the pane edge matches the left
+     one and the thumb sits inside it. Left and right are written from the same
+     token for that reason -- they are one measurement, not two. */
+  .groups {
+    max-width: none;
+    margin: 0;
+    padding: 0 calc(var(--sidebar-gutter) - var(--scrollbar-size))
+             20px var(--sidebar-gutter);
+  }
+
+  .group { margin-bottom: var(--group-gap); }
+
+  /* iPadOS groups its rows on a white card; a Mac source list has no card at
+     all, and its rows sit straight on the sidebar material. */
+  .group__card {
+    background: var(--group-card-bg);
+    border-radius: var(--group-card-radius);
+    box-shadow: var(--group-card-shadow);
+  }
+
+  /* Grouped-list headers really are set in caps. The phone app already does
+     this, and the brief is to match it. */
+  /* iPadOS sets these in caps, as a grouped table does. A Mac source list
+     header is small, semibold and in sentence case -- Finder, Music and Notes
+     all draw it that way -- so the case is the theme's to choose. */
+  .group__header {
+    margin: var(--group-header-pad);
+    font-size: var(--group-header-size);
+    font-weight: var(--group-header-weight);
+    text-transform: var(--group-header-transform);
+    letter-spacing: var(--group-header-tracking);
+    color: var(--group-header-ink);
+    text-shadow: var(--group-header-shadow);
+  }
+
+  .row {
+    gap: var(--row-gap);
+    margin-bottom: 0;
+    padding: var(--row-pad);
+    border-radius: var(--row-radius);
+    font-size: var(--row-size);
+  }
+
+  /* Inset at both ends, the way a modern grouped table draws its separators:
+     it starts at the label and stops where the chevron does, rather than
+     running out to the card's edge. Both numbers are the row's own metrics --
+     on iPadOS, 10px of padding plus the 24px glyph and the 8px gap on the
+     left, the same 10px of padding on the right, which is exactly where the
+     chevron ends -- so they move with the row and belong to the theme. A
+     grouped cell of 2012 ran its separator the card's full width and drew it
+     as two lines, the rule with a hairline of white directly beneath, which is
+     what --row-rule-glow is for. */
+  .row + .row::before {
+    display: var(--row-rule);
+    left: var(--row-rule-inset-start);
+    right: var(--row-rule-inset-end);
+    height: var(--row-rule-height);
+    background: var(--row-rule-fill);
+    box-shadow: var(--row-rule-glow);
+  }
+
+  .row__label { font-weight: var(--row-label-weight); }
+
+  /* Pressing keeps the phone's --surface-press. A lighter wash on a press
+     made a click flash *paler* than the hover it started from. */
+  @media (hover: hover) {
+    .row:hover { background: var(--row-hover); }
+    /* A selected row is already the strongest thing in the list; hovering it
+       must not repaint it as an unselected one. */
+    .row[aria-current="true"]:hover { background: var(--row-selected-bg); }
+  }
+
+  /* A grouped card clips to its radius, and an outline painted outside the row
+     is clipped with everything else -- a focused row loses the left and right
+     of its ring entirely. Drawing it inside keeps the whole ring visible. */
+  .row:focus-visible { outline-offset: -3px; }
+
+  /* No tile behind the glyph -- the symbol sits on the row itself, which is
+     where the transparent background and square corners come from. Only the
+     24px slot is carried over from the phone: the label column and the
+     separator's 42px inset are both measured from it. */
+  .row__glyph {
+    width: var(--row-glyph-box);
+    height: var(--row-glyph-box);
+    border-radius: var(--row-glyph-radius);
+    background: var(--row-glyph-face);
+    box-shadow: var(--row-glyph-shadow);
+  }
+
+  /* The phone's 19px was sized to sit inside a tile with room around it. With
+     the tile gone the symbol carries the slot on its own, so it takes most. */
+  .row__glyph svg {
+    width: var(--row-glyph-ink);
+    height: var(--row-glyph-ink);
+    fill: var(--row-glyph-fill);
+  }
+  /* More specific than the rule above, which would otherwise repaint the one
+     glyph that is not a category icon. The star is yellow on the phone; it has
+     to be here too. */
+  .row__glyph--star svg { fill: var(--star); }
+
+  .row__count {
+    font-size: var(--row-count-size);
+    color: var(--row-count-ink);
+  }
+
+  /* A disclosure chevron says a row pushes a view. Here a row swaps the
+     canvas beside it and the selection already says which one is open, so a
+     theme may drop it -- and give the room back to long category names. */
+  .row__chevron { display: var(--row-chevron); width: 14px; height: 14px; }
+
+  /* A split view marks its selected row with a tint wash, not a solid fill.
+     The grid keeps the solid fill, because there a selection has to be
+     findable among thousands of near-identical tiles. */
+  .row[aria-current="true"],
+  .row[aria-current="true"]:hover {
+    background: var(--row-selected-bg);
+  }
+
+  .row[aria-current="true"] .row__label {
+    color: var(--row-selected-ink);
+    font-weight: var(--row-selected-weight);
+  }
+
+  .row[aria-current="true"] .row__count { color: var(--row-selected-count); }
+  /* With no tile to fill, the selected glyph takes the tint itself, like the
+     label and the chevron beside it. A theme whose tile carries a color of its
+     own says so instead, and the mark on it is unchanged by the selection --
+     only the cell is repainted. The star keeps its own color either way: a
+     blue star on a pale wash would just read as the wrong star. */
+  .row[aria-current="true"] .row__glyph svg { fill: var(--row-selected-glyph); }
+  .row[aria-current="true"] .row__glyph--star svg { fill: var(--star); }
+  .row[aria-current="true"] .row__chevron { fill: var(--row-selected-ink); }
+
+  .credits { display: none; }
+
+  /* ------------------------------------------------------------- toolbar */
+
+  /* The canvas is the one pane a theme may treat as content rather than
+     window: iPadOS keeps the pane gray and floats white tiles on it, macOS
+     makes it a white sheet and drops the tiles entirely. */
+  #view-grid {
+    background: var(--canvas-bg);
+    background-image: var(--canvas-texture);
+  }
+
+  #grid-scroll { touch-action: auto; }
+
+  /* Title, count and search share one toolbar row. --toolbar-face is a whole
+     background value rather than a fill and an image, because a flat theme
+     needs the layer sized and positioned: it wears its pane's own shade at the
+     full pane height, so the bar carries on exactly where the ground beneath
+     the hairline begins. Flat --bg read lighter than the shaded pane below it.
+     Opaque either way, for the inspector's sticky bar, which content scrolls
+     under.
+
+     Raised above the pane it heads, so a bar that casts a shadow casts it over
+     that content rather than under it -- the phone bar's arrangement, for the
+     same reason; see css/layouts/mobile.css. */
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    z-index: 1;
+    padding: 0 16px;
+    height: var(--toolbar-height);
+    background: var(--toolbar-face);
+    border-bottom: var(--toolbar-rule);
+    box-shadow: var(--toolbar-shadow);
+    color: var(--toolbar-ink);
+  }
+
+  .nav__back { display: none; }
+
+  /* The category name is the most important thing in this toolbar, so it
+     truncates rather than being squeezed out of existence by the search field,
+     which is what an unbounded min-width let happen. The floor -- three ems of
+     the 20px heading -- sits on the row, not the heading: on the heading it
+     made the box at least 3em wide even when the name was shorter, and the
+     count, which follows the box rather than the text, stood a visible gap
+     away from "All" and "Time". */
+  .nav__titlerow {
+    flex: 1;
+    min-width: 60px;
+    margin: 0;
+    gap: 8px;
+  }
+
+  /* The heading does not take the row's free space, so the count stays beside
+     the name it belongs to rather than being pushed to the far side of the
+     toolbar. The title row still holds the space, which is what keeps the
+     search field and the size control at the right end. */
+  /* iPadOS gives the canvas an iOS large title. A Mac toolbar names its pane
+     in small semibold type instead and spends the height on content. */
+  .nav__heading {
+    flex: 0 1 auto;
+    font-size: var(--toolbar-title-size);
+    font-weight: var(--toolbar-title-weight);
+    letter-spacing: var(--toolbar-title-tracking);
+    text-shadow: var(--toolbar-title-shadow);
+  }
+
+  /* "All" is three letters beside a four-digit count, and at 8px the pair
+     reads as one cramped word. Set by setGridTitle() in main.js. */
+  .nav__titlerow--all { gap: 12px; }
+
+  .nav__count {
+    font-size: var(--toolbar-count-size);
+    color: var(--toolbar-count-ink);
+  }
+
+  .searchbar {
+    flex: 0 1 auto;
+    min-width: 92px;
+    width: clamp(130px, 18vw, 220px);
+    height: var(--search-height);
+    padding: 0 9px;
+    gap: 6px;
+    border-radius: var(--search-radius);
+    background: var(--search-face);
+    /* A Mac search field is a bezeled well, not a flat fill. iPadOS sets
+       this to `none` and keeps its tinted pill. */
+    box-shadow: var(--search-ring);
+  }
+
+  .searchbar__icon {
+    width: var(--search-glyph);
+    height: var(--search-glyph);
+    fill: var(--search-ink);
+  }
+
+  .searchbar__input { font-size: var(--search-size); }
+  .searchbar__input::placeholder { color: var(--search-placeholder); }
+
+  .searchbar__clear svg {
+    width: calc(var(--search-glyph) - 1px);
+    height: calc(var(--search-glyph) - 1px);
+    fill: var(--search-ink);
+  }
+
+  /* The search field wears no focus ring. The desktop `:focus-visible` rule
+     lands on the input, which sits *inside* the pill, so the ring drew a
+     4px-radius blue rectangle within a 9px-radius field. Focus moves to the
+     pill instead: the fill deepens and the magnifier takes the tint, so the
+     state is still visible without the border. */
+  .searchbar__input:focus-visible { outline: none; }
+  .searchbar:focus-within {
+    background: var(--search-face-focus);
+    box-shadow: var(--search-ring-focus);
+  }
+  .searchbar:focus-within .searchbar__icon { fill: var(--tint); }
+
+  /* On narrower desktop windows the canvas can be very small once the two side
+     panes take their share. Rather than let the toolbar overflow, the
+     count stands down -- it is secondary to the name, the search and the
+     slider itself. */
+  @media (max-width: 1023px) {
+    .nav__count { display: none; }
+    /* The steppers stay: unlike the old decorative marks they are controls.
+       The slider gives up the width instead. */
+    .zoom__slider { width: 68px; }
+  }
+
+  /* Below 920px the three-pane layout leaves little room for the canvas. A
+     one-row toolbar cannot fit its title, search field and full
+     density control there without overlap, so the search gets a deliberate
+     full-width second row until the canvas has enough room again. */
+  @media (max-width: 919px) {
+    #view-grid > .nav {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 12px;
+      row-gap: 6px;
+      height: auto;
+      min-height: var(--toolbar-height-stacked);
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+
+    #view-grid .nav__titlerow {
+      grid-column: 1;
+      grid-row: 1;
+    }
+
+    #view-grid .zoom {
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    #view-grid .searchbar {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      width: 100%;
+    }
+
+    /* Keeps the inspector's hairline level with the grid's two-row bar. */
+    .inspector-toolbar {
+      height: auto;
+      min-height: var(--toolbar-height-stacked);
+    }
+
+    /* And the sidebar's, for a theme that draws its head as a bar: three
+       visible strips of two different heights read as a mistake. A theme whose
+       head is part of the pane has nothing to keep level and leaves this at
+       `auto`, since its own head is already taller than the stacked bar and a
+       minimum would only move the list down a few pixels. */
+    #view-home .nav--large { min-height: var(--sidebar-head-stacked); }
+  }
+
+  /* -------------------------------------------------------------- canvas */
+
+  /* Right padding is the gutter less the track the scrollbar already reserves,
+     so the gray strip at the pane edge measures the same on both sides and the
+     thumb sits inside the right one. Same arithmetic as .groups; see the
+     scrollbar note in docs/ui-conventions.md. */
+  .grid {
+    max-width: none;
+    padding: 12px calc(var(--grid-gutter) - var(--scrollbar-size))
+             20px var(--grid-gutter);
+  }
+
+  /* iPadOS floats every symbol on a white tile. macOS sets --cell-face to
+     `transparent`: the marks sit straight on the white canvas, the way a Mac
+     symbol library shows them, and the tile shape only appears under the
+     pointer or a selection. */
+  .cell {
+    background: var(--cell-face);
+    border-radius: var(--radius-cell);
+    box-shadow: var(--cell-shadow);
+    transition: background-color 0.1s ease;
+  }
+
+  /* Written as the ink a reader actually sees, times 24/20. Every symbol is
+     scaled to a 20-unit box centered in the 24-unit viewBox, so that 2-unit ring
+     is a constant on all 7,151 of them and the <svg> element always measures a
+     fifth more than the mark inside it. Stating the number this way keeps it
+     honest: a plain 60% here drew a glyph at 50% of the tile. */
+  /* A tile frames its symbol, so iPadOS can leave air around the mark. With
+     the tile gone the slot has no edge of its own and the same 56% reads as a
+     small glyph adrift, so a tileless theme draws it larger. Written as the
+     ink a reader sees, times 24/20; see below. */
+  .cell svg {
+    width: calc(var(--cell-ink) * 1.2);
+    height: calc(var(--cell-ink) * 1.2);
+  }
+
+  @media (hover: hover) {
+    .cell:hover { background: var(--cell-hover); }
+  }
+  /* The class is doubled to hold the specificity `.cell:active` had: a press
+     starts from a hover, and it has to outrank the wash it starts from. */
+  .cell.cell--pressed { background: var(--cell-active); }
+
+  /* Selection lands at once. Only the hover wash fades -- macOS marks a
+     selection instantly, and an easing selected state reads as lag. */
+  .cell--selected,
+  .cell--selected:hover,
+  .cell--selected.cell--pressed {
+    background: var(--selection-fill);
+    box-shadow: var(--cell-selected-shadow);
+    transition: none;
+  }
+
+  .cell--selected svg { fill: var(--on-tint); }
+
+  /* A Ctrl-click copy's confirmation: the tile takes the Copy SVG button's
+     green for the button's 1.5s, easing in and out over the button's 0.18s.
+     Neither keyframe list has a `from` or a `to`, so the flash starts from and
+     returns to whatever the tile already was -- white, hovered, or the
+     selection's blue -- and an animation outranks all three while it runs. */
+  @keyframes cell-copied { 11%, 89% { background-color: var(--green); } }
+  @keyframes cell-copied-glyph { 11%, 89% { fill: var(--on-tint); } }
+  .cell--copied { animation: cell-copied 1.68s ease; }
+  .cell--copied svg { animation: cell-copied-glyph 1.68s ease; }
+
+  .empty { margin: auto; padding: 40px 24px; }
+  .empty__title { font-size: var(--empty-size); }
+
+  /* The one control on the canvas. On a gray pane a plain tinted fill reads;
+     on macOS's white one it disappears, so a tileless theme gives it the same
+     bezel its inspector push buttons wear. */
+  .empty__action {
+    background: var(--empty-action-face);
+    border-radius: var(--empty-action-radius);
+    box-shadow: var(--action-ring);
+    font-size: var(--empty-size);
+  }
+
+  /* ----------------------------------------------------------- inspector */
+
+  .modal {
+    background: var(--inspector-fill);
+    background-image: var(--inspector-texture);
+    align-items: stretch;
+    justify-content: flex-start;
+    overflow-y: auto;
+  }
+
+  .modal__scrim,
+  .modal__grabber,
+  .modal__close,
+  .modal__panel::after { display: none; }
+
+  /* The grid pane's toolbar, one pane over: same height, ground and hairline,
+     so the two bars read as one strip across the window. Sticky, because a
+     short window scrolls the whole inspector and the bar must stay put. */
+  .inspector-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: none;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0 16px;
+    height: var(--toolbar-height);
+    background: var(--toolbar-face);
+    border-bottom: var(--toolbar-rule);
+    box-shadow: var(--toolbar-shadow);
+    color: var(--toolbar-ink);
+  }
+
+  .inspector-toolbar__history {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-left: -5px;
+  }
+
+  .inspector-toolbar__history-button {
+    display: grid;
+    place-items: center;
+    width: var(--toolbar-btn-box);
+    height: var(--toolbar-btn-box);
+  }
+
+  .inspector-toolbar__history-button svg {
+    width: var(--toolbar-btn-ink);
+    height: var(--toolbar-btn-ink);
+    fill: currentColor;
+  }
+
+  .inspector-toolbar__history-button:disabled {
+    opacity: 0.28;
+    cursor: default;
+  }
+
+  /* The settings gear, set right. Drawn as the sidebar's Info button is, one
+     pane over, and pulled right by the same 5px so the glyph, not its box,
+     sits on the pane gutter. */
+  .inspector-toolbar__settings {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--toolbar-btn-box);
+    height: var(--toolbar-btn-box);
+    margin: 0 -5px 0 auto;
+  }
+
+  .inspector-toolbar__settings svg {
+    width: var(--toolbar-btn-ink);
+    height: var(--toolbar-btn-ink);
+    fill: currentColor;
+  }
+
+  /* ----------------------------------------------------------- bar buttons */
+
+  /* Info in the sidebar's head, Back and Forward in the inspector's, and the
+     gear beside them: one control, drawn three times, so they are skinned
+     once. A flat theme leaves the box empty, keeps the glyph in the tint and
+     paints a round wash under the pointer. A theme of the bordered-bar-button
+     era fills the box instead, which is why the face, the ring and the corner
+     belong to the theme and only the box belongs to the layout.
+
+     Hover and press are whole background values rather than washes laid over
+     a face, so a theme with a real face keeps it by naming it again: a flat
+     overlay on a beveled button reads as a dead patch rather than a press.
+     The pair works like --action-fade and --action-press one pane over -- a
+     theme either fades the control or repaints it, never both. Declared after
+     each button's own rules so it is these that win.
+
+     `filter` rather than `text-shadow`: the mark is an SVG, and the emboss a
+     dark bar puts above white type has to follow its outline. */
+  .nav__info,
+  .inspector-toolbar__history-button,
+  .inspector-toolbar__settings {
+    border-radius: var(--bar-btn-radius);
+    background: var(--bar-btn-face);
+    box-shadow: var(--bar-btn-ring);
+    color: var(--bar-btn-ink);
+  }
+
+  .nav__info svg,
+  .inspector-toolbar__history-button svg,
+  .inspector-toolbar__settings svg { filter: var(--bar-btn-glyph-shadow); }
+
+  @media (hover: hover) {
+    .nav__info:hover,
+    .inspector-toolbar__history-button:not(:disabled):hover,
+    .inspector-toolbar__settings:hover { background: var(--bar-btn-hover); }
+  }
+
+  .nav__info:active,
+  .inspector-toolbar__history-button:not(:disabled):active,
+  .inspector-toolbar__settings:active {
+    background: var(--bar-btn-press);
+    opacity: var(--bar-btn-fade);
+  }
+
+  /* A toolbar button stays held while the popover it owns is open. Its own
+     token, not the press: a flat theme fades a press and shades a held
+     control, and reusing one for both would either shade every click or leave
+     the gear looking idle with its menu open. */
+  .inspector-toolbar__settings[aria-expanded="true"] {
+    background: var(--bar-btn-held);
+  }
+
+  .nav__info:focus-visible,
+  .inspector-toolbar__history-button:focus-visible,
+  .inspector-toolbar__settings:focus-visible {
+    border-radius: var(--bar-btn-radius);
+  }
+
+  /* ------------------------------------------------------ settings menu */
+
+  .settings-scrim { display: none !important; }
+
+  /* A white popover card hanging from the gear: the alert's radius, and a soft
+     two-part shadow in place of a scrim, since nothing behind it is dimmed or
+     blocked. Grows out of its top-right corner, where the gear is. */
+  .settings {
+    position: fixed;
+    z-index: 55;
+    width: 280px;
+    padding: 14px 14px 16px;
+    background: var(--settings-face);
+    border-radius: var(--radius-alert);
+    box-shadow: var(--settings-shadow);
+    transform-origin: top right;
+    animation: settings-in 0.16s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  @keyframes settings-in {
+    from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .settings { animation: none; }
+  }
+
+  .settings__section + .settings__section { margin-top: 16px; }
+
+  /* Captioned like the inspector's sections. */
+  /* Captioned like the source list's headers, so the popover reads as part
+     of the same window rather than a control panel of its own. */
+  .settings__caption {
+    margin: 0 0 8px 4px;
+    font-size: 12px;
+    font-weight: var(--group-header-weight);
+    line-height: 16px;
+    letter-spacing: var(--group-header-tracking);
+    text-transform: var(--group-header-transform);
+    color: var(--label-secondary);
+  }
+
+  /* Three square tiles to a row, so the four or five themes to come wrap to a
+     second row rather than shrinking. */
+  .settings__themes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  /* Glyph over label on the pane's gray, like an iPadOS settings tile. The
+     choice is a tint ring with the glyph and label in the tint. */
+  .settings__theme {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    aspect-ratio: 1;
+    min-width: 0;
+    padding: 6px 4px;
+    background: var(--settings-tile-face);
+    box-shadow: var(--settings-tile-shadow);
+    border-radius: 12px;
+    color: var(--label);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 14px;
+    transition: background-color 0.1s ease;
+  }
+
+  /* Ink 26px, written as the ink times 24/20; see .cell svg. */
+  .settings__theme svg {
+    width: calc(26px * 1.2);
+    height: calc(26px * 1.2);
+    fill: currentColor;
+  }
+
+  .settings__theme[aria-pressed="true"] {
+    color: var(--tint);
+    box-shadow: var(--settings-tile-selected-ring);
+  }
+
+  /* The desktop focus rule's 4px radius would square the tile off. */
+  .settings__theme:focus-visible { border-radius: 12px; }
+
+  /* The phone's segmented control, glyph beside label. */
+  .settings__appearances {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--fill-segment);
+    border-radius: 9px;
+  }
+
+  .settings__appearance {
+    flex: 1 1 0;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    border-radius: 7px;
+    color: var(--label);
+    font-size: 13px;
+    transition: background-color 0.1s ease;
+  }
+
+  /* Ink 13px, written as the ink times 24/20. */
+  .settings__appearance svg {
+    flex: none;
+    width: calc(13px * 1.2);
+    height: calc(13px * 1.2);
+    fill: currentColor;
+  }
+
+  .settings__appearance[aria-pressed="true"] {
+    background: var(--segment-selected);
+    font-weight: 600;
+    box-shadow: var(--segmented-shadow);
+  }
+
+  .settings__appearance:focus-visible { border-radius: 7px; }
+
+  .settings__history-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .settings__retention,
+  .settings__history-clear {
+    min-width: 0;
+    min-height: 52px;
+    padding: 7px 10px;
+    background: var(--settings-tile-face);
+    box-shadow: var(--settings-tile-shadow);
+    border-radius: 9px;
+    color: var(--label);
+    font-size: 12px;
+    line-height: 15px;
+  }
+
+  .settings__retention {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .settings__retention-select {
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--tint);
+    font: 600 12px/16px var(--font);
+    cursor: pointer;
+  }
+
+  .settings__history-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--danger);
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+
+  .settings__history-clear svg {
+    flex: none;
+    width: calc(14px * 1.2);
+    height: calc(14px * 1.2);
+    fill: currentColor;
+  }
+
+  .settings__history-clear--cleared {
+    background: var(--green);
+    color: var(--on-tint);
+  }
+
+  .settings__history-clear:focus-visible { border-radius: 9px; }
+
+  @media (hover: hover) {
+    .settings__theme:not(:disabled):not([aria-pressed="true"]):hover {
+      background: var(--settings-tile-hover);
+    }
+    .settings__appearance:not(:disabled):not([aria-pressed="true"]):hover {
+      background: var(--surface-hover-soft);
+    }
+    .settings__history-clear:not(.settings__history-clear--cleared):hover {
+      background: var(--settings-tile-hover);
+    }
+  }
+
+  /* Options that do not exist yet: shown, so the menu reads as it will, but
+     faded and inert. Their `title` says "Coming soon". */
+  .settings__theme:disabled,
+  .settings__appearance:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  .settings__done { display: none; }
+
+  /* The panel fills the pane rather than hugging its content, so the
+     placeholder below has the pane's full height to center itself in. With an
+     auto-height panel its `height: 100%` resolved to nothing and it sat in a
+     240px box at the top. */
+  .modal__panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+    width: 100%;
+    max-width: none;
+    padding: var(--inspector-pad);
+    background: none;
+    border-radius: 0;
+    text-align: left;
+    touch-action: auto;
+  }
+
+  .inspector-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex: 1;
+    min-height: 240px;
+    padding: 24px;
+  }
+
+  .inspector-empty__glyph {
+    width: 32px;
+    height: 32px;
+    fill: var(--label-tertiary);
+  }
+
+  .inspector-empty__text {
+    margin: 0;
+    font-size: 13px;
+    color: var(--label-secondary);
+  }
+
+  /* The stage, and the pane's one flourish: a white card carrying the guides
+     of a symbol template. The dashed square is the 20-unit box
+     every symbol is fitted to, drawn at the glyph's true size -- a wide symbol
+     meets its sides, a tall one its top and bottom -- and the hairlines cross
+     at the center it is fitted about. The guides are the label gray, not the
+     tint: blue means the grid's selection and nothing else. */
+  .preview {
+    --stage-ink: 96px;
+    position: relative;
+    width: 100%;
+    height: var(--stage-height);
+    margin: 0 0 var(--stage-gap);
+    border: var(--stage-border);
+    border-radius: var(--stage-radius);
+    background:
+      linear-gradient(var(--guide-faint), var(--guide-faint)) center / 100% 1px no-repeat,
+      linear-gradient(var(--guide-faint), var(--guide-faint)) center / 1px 100% no-repeat,
+      var(--stage-face);
+    box-shadow: var(--stage-shadow);
+  }
+
+  .preview::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--stage-ink);
+    height: var(--stage-ink);
+    transform: translate(-50%, -50%);
+    border: 1px dashed var(--guide);
+    pointer-events: none;
+  }
+
+  /* Written as the ink wanted times 24/20, like every glyph size; see .cell
+     svg. Positioned so it paints over the guides rather than under them. */
+  .preview svg {
+    position: relative;
+    width: calc(var(--stage-ink) * 1.2);
+    height: calc(var(--stage-ink) * 1.2);
+  }
+
+  /* The name is the pane's title, set the way an iPad card sets one: bold and
+     left-aligned over the actions. Selectable -- it is the identifier you
+     type. The phone sets it in monospace, centered. */
+  .modal__name {
+    margin: 0 0 14px;
+    font-family: var(--font);
+    font-size: var(--name-size);
+    font-weight: var(--name-weight);
+    line-height: 1.25;
+    letter-spacing: var(--name-tracking);
+    color: var(--name-ink);
+    text-shadow: var(--name-shadow);
+  }
+
+  /* Copy the name. An inline box after the name's last character, so it trails
+     the last line of a wrapped name as closely as a one-line one.
+
+     The name has no spaces and wraps anywhere, so when its last line was full
+     the button used to drop onto a line of its own -- one name in ten at the
+     default width. Instead every line of the name stops `--name-copy-room`
+     short of the edge, and the button's negative right margin takes that same
+     room back, leaving it a margin box of zero width: it always fits after the
+     last character, and paints into the reserved space. The negative block
+     margins likewise keep it inside the 25px line, so it cannot make its line
+     taller than the others.
+
+     Gray, not the tint: it is an accessory to the title, not one of the
+     actions. Copied, the glyph becomes a green checkmark for a moment. */
+  .modal__name {
+    --name-copy-room: calc(var(--name-copy-box) + 4px);
+    padding-right: var(--name-copy-room);
+  }
+
+  .name-copy {
+    display: inline-grid;
+    place-items: center;
+    width: var(--name-copy-box);
+    height: var(--name-copy-box);
+    margin: -4px calc(-1 * var(--name-copy-room)) -4px 4px;
+    vertical-align: middle;
+    border-radius: 7px;
+    color: var(--label-secondary);
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background-color 0.1s ease, color 0.18s ease;
+  }
+
+  /* Ink 14px, written as the ink times 24/20; see .cell svg. */
+  .name-copy svg {
+    width: calc(var(--name-copy-ink) * 1.2);
+    height: calc(var(--name-copy-ink) * 1.2);
+    fill: currentColor;
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .name-copy:hover { background: var(--sidebar-hover); color: var(--label); }
+  }
+  .name-copy:active { background: var(--surface-press); }
+  .name-copy--copied,
+  .name-copy--copied:hover { color: var(--green); }
+
+  /* The actions as an iPad place or contact card lays them out: one row of
+     equal buttons, glyph over label. Copy is the filled one, since copying
+     is the reason the pane exists; Save and Favorite are white, in the tint.
+     Presses keep the phone's fade, which is what iPadOS does. */
+  .modal__actions {
+    display: grid;
+    grid-template-columns: var(--actions-columns);
+    gap: 8px;
+  }
+
+  /* A theme that gives Copy a row of its own says so here; a theme that puts
+     all three actions on one row leaves the span at `auto`. */
+  #btn-copy { grid-column: var(--action-span); }
+
+  .btn {
+    flex-direction: var(--action-flow);
+    gap: var(--action-gap);
+    min-height: var(--action-height);
+    min-width: 0;
+    padding: var(--action-pad);
+    font-size: var(--action-size);
+    font-weight: 500;
+    border-radius: var(--action-radius);
+  }
+
+  /* Copy is the pane's one filled control. A flat theme leaves the component's
+     tint fill alone by naming it again here; a theme of the glossy decade
+     gives it a ramp, a ring and the emboss white type takes on a dark face. */
+  .btn--primary {
+    font-weight: 600;
+    background: var(--action-primary-face);
+    color: var(--action-primary-ink);
+    box-shadow: var(--action-primary-ring);
+    text-shadow: var(--action-primary-ink-shadow);
+  }
+
+  .btn--copied,
+  .btn--copied:hover { background: var(--action-copied-face); }
+
+  /* The secondary pair. `--action-face` is separate from `--surface` because
+     the two only agree in light: a Mac well is darker than its window in dark,
+     while a Mac push button is lighter than it. */
+  .btn--icon,
+  .btn--star {
+    flex: initial;
+    width: auto;
+    min-width: 0;
+    background: var(--action-face);
+    color: var(--action-ink);
+    box-shadow: var(--action-ring);
+    text-shadow: var(--action-ink-shadow);
+  }
+
+  .btn__icon { width: var(--action-glyph); height: var(--action-glyph); }
+
+  /* On the phone Save is a 44px square beside two labeled buttons. Here each
+     action carries its label, and a lone glyph beside two labeled buttons
+     looked like one still loading. */
+  .btn__desktop-label { display: inline; }
+
+  /* A pointer should see what it is about to press. */
+  @media (hover: hover) {
+    .btn--icon:hover,
+    .btn--star:hover {
+      background: linear-gradient(var(--sidebar-hover), var(--sidebar-hover)) var(--action-face);
+    }
+    .btn--primary:not(.btn--copied):hover { background: var(--action-primary-hover); }
+    .empty__action:hover { background: var(--empty-action-hover); }
+  }
+
+  /* iPadOS fades a pressed button; a Mac darkens it and holds its opacity. A
+     theme that darkens sets `--action-fade` to 1, so the two never overlap. */
+  .btn:active { opacity: var(--action-fade); }
+
+  .btn--icon:active,
+  .btn--star:active { background: var(--action-press); }
+
+  .btn--primary:not(.btn--copied):active { background: var(--action-primary-press); }
+
+  /* Holds two lines at all times, so a failure appearing cannot push the
+     sections below it down. */
+  .modal__hint {
+    margin: 6px 0 0;
+    height: calc(var(--hint-lead) * 2);
+    font-size: var(--hint-size);
+    line-height: var(--hint-lead);
+  }
+
+  /* Sections as iPadOS groups them, and as the sidebar does one pane over: a
+     caption in small caps over a white card, and space between groups rather
+     than rules. */
+  /* Related comes first and can be hidden, and a hidden sibling still matches
+     `+`; Categories must not keep the gap when it follows nothing visible. */
+  /* A theme groups its sections either by space alone -- iPadOS -- or by a
+     rule above each one, which is how a Mac inspector divides a pane. */
+  .inspector-section {
+    padding-top: var(--section-pad);
+    border-top: var(--section-rule);
+  }
+
+  .inspector-section:not([hidden]) + .inspector-section { margin-top: var(--section-gap); }
+
+  /* The caption with the section's length on the same row, set right in the
+     same small gray as the caption and inset as far from the card's right edge
+     as the caption is from its left. */
+  .inspector-section__header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin: var(--caption-inset);
+  }
+
+  .inspector-section__count {
+    font-size: 13px;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--label-secondary);
+  }
+
+  .inspector-section__title {
+    margin: 0;
+    font-size: 13px;
+    font-weight: var(--caption-weight);
+    line-height: 16px;
+    text-transform: var(--caption-transform);
+    letter-spacing: var(--caption-tracking);
+    color: var(--caption-ink);
+    text-shadow: var(--caption-shadow);
+  }
+
+  /* A symbol in no category has nothing to put under the caption. */
+  .inspector-section:has(> .chips:empty) { display: none; }
+
+  /* The categories sit on a white card of their own, like every group. */
+  .chips {
+    justify-content: flex-start;
+    gap: var(--chip-gap);
+    margin-top: 0;
+    padding: var(--chips-pad);
+    background: var(--chips-bg);
+    border-radius: var(--chips-radius);
+    box-shadow: var(--chips-shadow);
+  }
+
+  .chip {
+    padding: var(--chip-pad);
+    font-size: var(--chip-size);
+    line-height: 16px;
+    color: var(--chip-ink);
+    background: var(--chip-face);
+    border-radius: var(--chip-radius);
+    box-shadow: var(--chip-shadow);
+  }
+
+  /* -------------------------------------------------------- related list */
+
+  /* Only the tile well scrolls; everything above it stays put, the section's
+     own title included. The body is a column the section closes, and the
+     section takes whatever height is left -- a zero basis means its length
+     never adds to the panel's. Its minimum does, though: a window too short
+     for the controls plus the title and one row of tiles grows the panel past
+     the pane, and then the whole inspector scrolls instead. */
+  #modal-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 auto;
+  }
+
+  .related {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: var(--related-min);
+  }
+
+  /* A white grouped card, like the categories below, that clips what scrolls
+     inside it at its rounded edge rather than fading it. The track the
+     scrollbar reserves on the right is matched by the left padding, so the
+     tiles sit evenly. Glyphs sit straight on the white -- small white tiles
+     on the gray pane would read as the grid spilling over, one pane across. */
+  .related__well {
+    flex: 1 1 0;
+    min-height: 0;
+    padding: 5px 0 5px var(--scrollbar-size);
+    background: var(--well-face);
+    border: var(--well-border);
+    border-radius: var(--well-radius);
+    box-shadow: var(--well-shadow);
+  }
+
+  /* A tile only shows its shape under the pointer, and never takes the tint
+     -- that means the grid's selection and nothing else. */
+  .related__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+    gap: 2px;
+  }
+
+  /* The card clips to its radius, so the focus ring is drawn inside the tile. */
+  .related__tile {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: 8px;
+    outline-offset: -2px;
+    transition: background-color 0.1s ease;
+  }
+
+  /* Ink at 52% of the tile, written as the ink times 24/20; see .cell svg. */
+  .related__tile svg {
+    width: calc(52% * 1.2);
+    height: calc(52% * 1.2);
+    fill: var(--icon);
+    pointer-events: none;
+  }
+
+  @media (hover: hover) {
+    .related__tile:hover { background: var(--sidebar-hover); }
+  }
+  /* Doubled for the same reason a pressed tile is; see .cell--pressed. */
+  .related__tile.related__tile--pressed { background: var(--surface-press); }
+}

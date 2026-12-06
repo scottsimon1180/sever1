@@ -1,0 +1,54 @@
+* { box-sizing: border-box; }
+
+/* Author `display` rules outrank the UA sheet's [hidden], so every element the
+   app toggles would stay visible without this. */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  /* App, not page: nothing outside the scroll regions may move, and the
+     document must not rubber-band at the edges. The views are already
+     position:fixed, so this only has to stop the document itself moving --
+     making html/body fixed as well collapses the flex layout inside them. */
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--bg);
+  color: var(--label);
+  font: 400 17px/1.35 var(--font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  /* Panning only: no pinch-zoom, no double-tap-to-zoom. `manipulation` would
+     still allow pinch, so the axes are listed explicitly. */
+  touch-action: pan-x pan-y;
+  /* Chrome UI should not be selectable or long-press-able the way a page is. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.visually-hidden {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  border: 0;
+  padding: 0;
+  resize: none;
+}

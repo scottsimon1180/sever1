@@ -1,0 +1,1276 @@
+/* Phone layout.
+ *
+ * This sheet is loaded only when data-layout="mobile". Components are
+ * mobile-first and own the phone's structure; this file owns phone-only
+ * chrome, the themeable surface of that structure, and orientation changes.
+ *
+ * Everything between "canvas" and "settings" is the phone's skin layer: the
+ * component files state the geometry that never varies, and each rule here
+ * restates only the properties a mobile theme is allowed to disagree about.
+ * It is the same division css/layouts/desktop.css draws for the three-pane
+ * window, and it exists for the same reason -- iOS 18 is a flat theme, and a
+ * skeuomorphic one needs gradients, bevels, rules and text shadows in places
+ * a flat theme leaves empty. A theme that forgets one of these tokens fails
+ * tests/theme-contract.mjs immediately. See docs/themes.md.
+ *
+ * Tokens used only in this file are required of mobile themes alone: the
+ * contract derives each theme's list from the CSS its layouts actually load. */
+
+/* ---------------------------------------------------------------- canvas */
+
+/* The ground the navigation stack is painted on. Fill first, then the image
+   layer: the shorthand would reset a texture set before it. A flat theme sets
+   --canvas-texture to `none`, which is legal as a background-image. */
+.view,
+.boot {
+  background: var(--canvas-fill);
+  background-image: var(--canvas-texture);
+}
+
+/* The pushed view may wear its own material: a specimen sheet of 7,151 marks
+   is not the same kind of surface as a list of 31 rows. */
+#view-grid {
+  background: var(--grid-fill);
+  background-image: var(--grid-texture);
+}
+
+/* ------------------------------------------------------------------- nav */
+
+/* Left and right padding stay with the component -- they are the safe-area
+   arithmetic, not a design choice. The block padding is the bar's height, and
+   a theme owns it. */
+.nav {
+  padding-top: calc(var(--safe-top) + var(--nav-pad-top));
+  padding-bottom: var(--nav-pad-bottom);
+  background: var(--nav-fill);
+  background-image: var(--nav-texture);
+  border-bottom: var(--nav-rule);
+  box-shadow: var(--nav-shadow);
+}
+
+/* A bar stacks above everything that scrolls beneath it, so its shadow falls
+   across that content as well as the ground: a 2012 bar darkened a card
+   passing under it exactly as much as the bare table behind it (20, 16, 11,
+   6 and 3 percent, half a point at a time, on both). Left in flow it would
+   paint its shadow before the rows, which are positioned, and the shadow
+   would show only on the ground. The pushed screen's search band relies on
+   the same level to pass behind, never over, the title and Back button. */
+.view > .nav {
+  position: relative;
+  z-index: 2;
+}
+
+/* The pushed screen's search shelf is a child of its bar, so it paints over
+   anything the bar itself draws: a rule and shadow left here would be covered
+   while the shelf is showing. A theme that stacks the shelf under a bar row
+   moves both edges onto that row (--nav-toprow-rule, --nav-toprow-shadow),
+   which the shelf passes beneath, and clears them here. */
+#view-grid > .nav {
+  border-bottom: var(--nav-pushed-rule);
+  box-shadow: var(--nav-pushed-shadow);
+}
+
+/* The dimming a covered view takes during a push covers its bar as well. */
+#view-home::after { z-index: 3; }
+
+/* The home screen's header. A theme that draws a bar here keeps a rule; a
+   theme whose large title sits straight on the canvas sets --nav-large-rule
+   to `0 solid transparent`, which keeps the shorthand's shape. */
+.nav--large {
+  padding-top: calc(var(--safe-top) + var(--nav-large-pad-top));
+  padding-bottom: var(--nav-large-pad-bottom);
+  border-bottom: var(--nav-large-rule);
+}
+
+/* A bar theme centers its title on the *screen*, not on what the buttons leave
+   of the row -- two buttons of different widths would otherwise pull it toward
+   the shorter one. Out of flow it is stretched back across the padding the bar
+   takes, and only the inline edges are given: with `top` auto the static
+   position still places it, which the titlebar's own `align-items: center`
+   centers. Stretched, it lies over both buttons, so it stops taking taps. */
+.nav__title {
+  position: var(--nav-title-position);
+  inset-inline: calc(-1 * (var(--nav-pad) + var(--safe-left)))
+                calc(-1 * (var(--nav-pad) + var(--safe-right)));
+  pointer-events: var(--nav-title-events);
+  color: var(--nav-title-ink);
+  text-shadow: var(--nav-title-shadow);
+  font-size: var(--nav-title-size);
+  font-weight: var(--nav-title-weight);
+  letter-spacing: var(--nav-title-tracking);
+  order: var(--nav-title-order);
+  flex: var(--nav-title-flex);
+  min-width: 0;
+  text-align: var(--nav-title-align);
+}
+
+/* The home header's shape is a theme decision, not a structural one. A large
+   title stacks over a count with both buttons trailing it; a bar title is one
+   centered line between a leading and a trailing button. Both arrangements are
+   the same flex row and the same DOM -- what differs is the order the buttons
+   take, whether the title claims the space between them, and whether the
+   count line exists at all. */
+.nav__subtitle {
+  display: var(--nav-subtitle-display);
+  color: var(--nav-subtitle-ink);
+  text-shadow: var(--nav-subtitle-shadow);
+  font-size: var(--nav-subtitle-size);
+}
+
+/* The heading grows to fill its row, so `justify-content` on the row above it
+   has nothing left to distribute -- centering a bar title is text alignment
+   inside the item, not placement of the item. */
+.nav__heading {
+  text-align: var(--nav-heading-align);
+  color: var(--nav-heading-ink);
+  text-shadow: var(--nav-heading-shadow);
+  font-size: var(--nav-heading-size);
+  font-weight: var(--nav-heading-weight);
+  letter-spacing: var(--nav-heading-tracking);
+}
+
+.nav__count {
+  display: var(--nav-count-display);
+  color: var(--nav-count-ink);
+  font-size: var(--nav-count-size);
+}
+
+/* The pushed screen's first line. A theme either stacks Back above the
+   category name -- the wrapper stays `contents` and both keep their own line
+   -- or draws one bar row with Back leading and the name centered.
+
+   The bar row is a three-column grid, which is how a 2012 bar placed its
+   title: centered on the bar while it fits, slid along just clear of Back
+   when centering would run it underneath, and truncated only once it cannot
+   fit even then. `1fr minmax(0, auto) minmax(0, 1fr)` spells all three. The
+   two outer columns share what the name leaves, so the name sits in the
+   middle of the bar; but the first holds Back and cannot shrink past it, so
+   once half the leftover is narrower than Back, that column stops at Back's
+   width and the name slides right. When the name is wider than everything
+   Back leaves, its column stops there and the heading's ellipsis takes over.
+   The column gap is symmetric, so it never pulls the centered name out of
+   true. */
+.nav__toprow {
+  position: relative;
+  z-index: 2;
+  display: var(--nav-toprow-display);
+  grid-template-columns: var(--nav-toprow-columns);
+  column-gap: var(--nav-toprow-column-gap);
+  align-items: center;
+  min-height: var(--nav-toprow-min-height);
+  margin-right: calc(-1 * (var(--nav-pad) + var(--safe-right)));
+  margin-left: calc(-1 * (var(--nav-pad) + var(--safe-left)));
+  padding-right: calc(var(--nav-pad) + var(--safe-right));
+  padding-left: calc(var(--nav-pad) + var(--safe-left));
+  background: var(--nav-fill);
+  background-image: var(--nav-texture);
+  /* The bar's lower edge, drawn above the search shelf. min-height is a
+     border-box measure, so a theme's row height includes this rule. */
+  border-bottom: var(--nav-toprow-rule);
+  box-shadow: var(--nav-toprow-shadow);
+  /* The gap below the row belongs to the row, not to Back: a margin under
+     Back would drop the centered name half of it out of true. */
+  margin-bottom: var(--nav-toprow-gap);
+}
+
+/* The search has its own structural row. Flat themes dissolve the wrapper so
+   their existing title/search composition is unchanged. Bar themes position
+   it over the top of the grid, where JS moves it one-for-one with scroll until
+   the opaque upper row has covered it completely. A transition here would
+   make the band lag behind the reader's finger, so the transform is direct. */
+.nav__searchrow {
+  position: absolute;
+  inset: 100% 0 auto;
+  z-index: 1;
+  display: var(--nav-searchrow-display);
+  padding: var(--nav-searchrow-pad-top)
+           calc(var(--nav-searchrow-pad-inline) + var(--safe-right))
+           var(--nav-searchrow-pad-bottom)
+           calc(var(--nav-searchrow-pad-inline) + var(--safe-left));
+  background: var(--searchrow-fill);
+  background-image: var(--searchrow-texture);
+  border-bottom: var(--searchrow-rule);
+  box-shadow: var(--searchrow-shadow);
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+/* The middle column of a bar row. Inert when the row is not a grid. */
+.nav__titlerow {
+  grid-column: 2;
+  position: var(--nav-titlerow-position);
+  inset: var(--nav-titlerow-inset);
+  align-items: var(--nav-titlerow-align);
+  justify-content: var(--nav-titlerow-justify);
+  margin: var(--nav-titlerow-margin);
+  /* Out of flow it would otherwise sit over Back and swallow its taps. */
+  pointer-events: var(--nav-titlerow-events);
+}
+
+/* `contents` dissolves this wrapper so its two buttons become items of the
+   titlebar itself and can be ordered to opposite ends of it. */
+.nav__actions {
+  display: var(--nav-actions-display);
+  align-items: center;
+  flex: none;
+  margin-right: var(--nav-actions-pull);
+}
+
+/* The gutter pull is per button and per theme -- whichever end of the row a
+   button sits at is the end whose padding it has to pay back -- so it is a
+   token here rather than the component's trailing-side margin. */
+.nav__info {
+  order: var(--nav-info-order);
+  margin: var(--nav-info-margin);
+}
+
+.nav__settings {
+  flex: none;
+  display: grid;
+  place-items: center;
+  order: var(--nav-settings-order);
+  margin: var(--nav-settings-margin);
+}
+
+/* One rule for both bar buttons: on the phone they are the same control. A
+   flat theme leaves the box at a finger's width and paints nothing in it; a
+   beveled one draws the era's bordered bar button, which is smaller than the
+   box a finger needs, so both the size and the ring are tokens.
+
+   The ring is the same construction Back uses: four transparent borders with
+   the outline painted into them by the second layer of --nav-btn-face,
+   clipped to the border box, because a hairline that has to be a gradient and
+   still follow the radius can be spelled no other way.
+
+   The press is a single decision -- a theme either fades the button, with
+   --nav-btn-press held at its own face, or repaints it, with --nav-btn-fade
+   at 1 -- which is the trap docs/themes.md records for the desktop
+   inspector's actions. */
+.nav__info,
+.nav__settings {
+  position: relative;
+  width: var(--nav-btn-width);
+  height: var(--nav-btn-height);
+  border: var(--nav-btn-ring-width) solid transparent;
+  border-radius: var(--nav-btn-radius);
+  background: var(--nav-btn-face);
+  box-shadow: var(--nav-btn-shadow);
+  color: var(--nav-btn-ink);
+}
+
+.nav__info svg,
+.nav__settings svg {
+  display: var(--nav-btn-glyph-display);
+  width: var(--nav-btn-glyph);
+  height: var(--nav-btn-glyph);
+  fill: currentColor;
+  /* White ink on a beveled bar is engraved, not printed: the shadow goes
+     above the mark, where the body's own highlight is below it. */
+  filter: var(--nav-btn-glyph-shadow);
+}
+
+/* The word, for a theme that says what the button does instead of drawing it.
+   Its padding is the button's side padding: a label theme holds --nav-btn-width
+   at auto, so the word is the only thing setting the width, and keeping the
+   padding here leaves a glyph theme's fixed box untouched. */
+.nav__btn-label {
+  display: var(--nav-btn-label-display);
+  padding: var(--nav-btn-label-pad);
+  text-shadow: var(--nav-btn-label-shadow);
+  font-size: var(--nav-btn-label-size);
+  font-weight: var(--nav-btn-label-weight);
+}
+
+/* A drawn button is smaller than a fingertip. The hit area grows back to a
+   finger's square without moving the face, which is why it is a child and not
+   padding on the button itself. */
+.nav__info::after,
+.nav__settings::after {
+  content: "";
+  position: absolute;
+  inset: var(--nav-btn-hit);
+}
+
+.nav__info:active,
+.nav__settings:active {
+  opacity: var(--nav-btn-fade);
+  background: var(--nav-btn-press);
+}
+
+.nav__info:focus-visible,
+.nav__settings:focus-visible {
+  border-radius: var(--nav-btn-radius);
+}
+
+/* A flat theme's Back is tinted text pulled left so its *glyph* meets the nav
+   gutter; a beveled one is a push button whose *box* meets it, with a drawn
+   arrowhead outside that box. The margin is therefore a token: it is what pays
+   the padding back.
+
+   The body is an ordinary rounded rectangle. Its four sides carry a
+   transparent border and the outline is painted into it by the second layer of
+   --back-face, clipped to the border box. That is the only way a hairline ring
+   can be a gradient and still follow the radius, and the era's ring *is* a
+   gradient: near-black across the top, distinctly blue by the bottom. */
+.nav__back {
+  position: relative;
+  isolation: isolate;
+  height: var(--back-height);
+  margin: var(--back-margin);
+  padding: var(--back-pad);
+  border: var(--back-ring-width) solid transparent;
+  border-radius: var(--back-radius);
+  background: var(--back-face);
+  box-shadow: var(--back-shadow);
+  color: var(--back-ink);
+  text-shadow: var(--back-ink-shadow);
+  font-size: var(--back-size);
+  font-weight: var(--back-weight);
+  /* In a bar row's first column, which is usually wider than Back: a grid
+     item would otherwise stretch to fill it. Inert for an inline Back. */
+  justify-self: start;
+}
+
+/* A classic bar-theme Back is one shape, not a capsule with a triangle glued
+   on. The join is what gives that away: on the real control the top edge runs
+   into the leading diagonal through the *same* corner radius as every other
+   corner, and two overlapping boxes cannot produce that -- their union always
+   keeps the body's square corner.
+
+   So the wedge is cut to stop inside the body, at the point where its diagonal
+   is tangent to the body's own leading arc, and the body draws the rest of the
+   corner. Tangency is the whole trick: the outline turns from straight to
+   curved without a joint, and the wedge's ring meets the body's ring already
+   traveling in the same direction. --back-head-width is measured to that
+   tangent point, so it is not free -- it follows from the height, the reach
+   and the radius. docs/themes.md records the arithmetic.
+
+   Three boxes, because a clip-path clips a box's children too and each copy of
+   the wedge needs a different one: this element is the ring, ::before inside it
+   is the face a hairline further in, and .nav__back::before outside it is the
+   emboss -- the same wedge a hairline lower, which shows only in the sliver the
+   ring leaves uncovered. The emboss cannot be a drop-shadow on the ring: a
+   filter is rasterized before the clip, so the clip would cut the shadow away
+   with it.
+
+   Both wedge gradients run the control's full height, which is what lets them
+   match the body's row for row. An absolutely positioned child is laid against
+   the padding box, so the ring's width is added back to reach the border box
+   the body's gradients are measured from.
+
+   Flat themes switch all three off and keep their SF Symbol chevron. */
+.nav__back::before,
+.nav__back-head {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(-1 * (var(--back-head-reach) + var(--back-ring-width)));
+  display: var(--back-head-display);
+  width: var(--back-head-width);
+  margin: calc(-1 * var(--back-ring-width)) 0;
+  clip-path: var(--back-head-clip);
+  pointer-events: none;
+}
+
+.nav__back::before {
+  content: "";
+  z-index: 0;
+  background: var(--back-head-emboss);
+  transform: translateY(var(--back-ring-width));
+}
+
+.nav__back-head {
+  z-index: 1;
+  background: var(--back-head-ring);
+}
+
+.nav__back-head::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--back-head-face-clip);
+  background: var(--back-head-face);
+}
+
+/* The wedge is positioned, so it would otherwise paint over in-flow content.
+   The label is lifted above it -- but not the wedge itself, which the same
+   specificity would drop back into the flow. */
+.nav__back > :not(.nav__back-head) {
+  position: relative;
+  z-index: 2;
+}
+
+/* The same hit area as the home bar's buttons, carried out over the
+   arrowhead too. A flat theme's --nav-btn-hit and reach are both zero, so
+   the hit area stays the padded label. */
+.nav__back::after {
+  content: "";
+  position: absolute;
+  inset: var(--nav-btn-hit);
+  margin-left: calc(-1 * var(--back-head-reach));
+}
+
+.nav__back:active {
+  opacity: var(--back-fade);
+  background: var(--back-press);
+}
+
+.nav__back:active .nav__back-head::before {
+  background: var(--back-head-press);
+}
+
+.nav__chevron {
+  display: var(--back-chevron-display);
+  width: var(--back-chevron-size);
+  height: var(--back-chevron-size);
+}
+
+/* ---------------------------------------------------------------- search */
+
+/* The field's outline is built the way Back's is: a transparent border with
+   the outline painted into it by the second layer of --search-face, clipped to
+   the border box, so a recessed field can grade its ring from top to bottom
+   and still follow the radius. A flat field sets the width to 0. The shade a
+   recessed well keeps under its upper edge is --search-shadow, an inset shadow
+   drawn inside that ring. */
+.searchbar {
+  height: var(--search-height);
+  padding: var(--search-pad);
+  gap: var(--search-gap);
+  border: var(--search-ring-width) solid transparent;
+  background: var(--search-face);
+  border-radius: var(--search-radius);
+  box-shadow: var(--search-shadow);
+}
+
+/* The magnifier is either the SF Symbol in the markup or a shape the theme
+   cuts out of the <svg> element's own box -- the construction a row's chevron
+   uses. --search-glyph-fill paints the symbol, --search-glyph-face paints the
+   box, --search-glyph-clip is the cut, and the ink is `color` either way. */
+.searchbar__icon {
+  width: var(--search-glyph);
+  height: var(--search-glyph);
+  color: var(--search-glyph-ink);
+  fill: var(--search-glyph-fill);
+  background: var(--search-glyph-face);
+  clip-path: var(--search-glyph-clip);
+}
+
+.searchbar__input {
+  color: var(--search-ink);
+  caret-color: var(--search-caret);
+  font-size: var(--search-size);
+}
+
+.searchbar__input::placeholder { color: var(--search-placeholder); }
+
+.searchbar__clear svg { fill: var(--search-glyph-ink); }
+
+/* A search shelf's editing state: iOS 6's UISearchDisplayController. The bar
+   row lifts out of the header, so the shelf rises to the top of the view and
+   the grid rises with it; Cancel comes in from past the trailing edge while
+   the field makes room for it; and until something is typed the grid is
+   dimmed, and a tap on the dimming ends the search.
+
+   mobile-search-header.js enters and leaves it, only for a shelf that is a
+   row of its own, and supplies the two measurements: --search-lift, the bar
+   row's height, and --search-cancel-room, Cancel's width and the gap before
+   it. Every state here is instant; the script adds the transitions for the
+   moment it animates, so a search ended by leaving the screen just stops. */
+#view-grid.view--searching > .nav {
+  margin-top: calc(-1 * var(--search-lift, 0px));
+}
+
+/* Lifted clear of the screen, the bar would still drop its shadow across the
+   top of the shelf. */
+#view-grid.view--searching .nav__toprow {
+  box-shadow: none;
+}
+
+#view-grid.view--searching .searchbar {
+  margin-right: var(--search-cancel-room, 0px);
+}
+
+/* Centered on the field rather than on the shelf, whose padding a theme may
+   split unevenly above and below it. The button is the bar's bordered button
+   -- its height, ring, corners, word and hit area -- in the shelf's own
+   material. Parked, it waits one gutter past the trailing edge of the screen,
+   so it slides in from off screen rather than out of the shelf. */
+.nav__search-cancel {
+  position: absolute;
+  top: calc(var(--nav-searchrow-pad-top) + var(--search-height) / 2);
+  right: calc(var(--nav-searchrow-pad-inline) + var(--safe-right));
+  display: flex;
+  align-items: center;
+  height: var(--nav-btn-height);
+  padding: var(--nav-btn-label-pad);
+  border: var(--nav-btn-ring-width) solid transparent;
+  border-radius: var(--nav-btn-radius);
+  background: var(--search-cancel-face);
+  box-shadow: var(--nav-btn-shadow);
+  color: var(--nav-btn-ink);
+  text-shadow: var(--nav-btn-label-shadow);
+  font-size: var(--nav-btn-label-size);
+  font-weight: var(--nav-btn-label-weight);
+  white-space: nowrap;
+  transform: translate3d(
+    calc(100% + var(--nav-searchrow-pad-inline) + var(--safe-right)), -50%, 0);
+}
+
+.nav__search-cancel::after {
+  content: "";
+  position: absolute;
+  inset: var(--nav-btn-hit);
+}
+
+#view-grid.view--searching .nav__search-cancel {
+  transform: translate3d(0, -50%, 0);
+}
+
+.nav__search-cancel:active {
+  opacity: var(--nav-btn-fade);
+  background: var(--search-cancel-press);
+}
+
+/* Under the header, over the grid: the shelf covers its top without either
+   one measuring the other. mobile-search-header.js fades it in and out over
+   the lift's own 300ms, as a transition rather than a keyframe pair, so that
+   a search dismissed while the dimming is still arriving reverses from what
+   is on screen instead of flashing to full black first. */
+.search-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--search-dim);
+}
+
+/* --------------------------------------------------------- category list */
+
+/* How far the cards stand off the screen edge is the theme's to say, not the
+   layout's: a 2012 grouped table was inset 9pt and a flat one 16, and that one
+   number is the loudest difference between the two eras of this screen. */
+.groups {
+  padding-top: var(--groups-pad-top);
+  padding-inline: var(--groups-pad-inline);
+}
+
+.group { margin-bottom: var(--group-gap); }
+
+/* Some themes lay their footer over the list's bottom reserve rather than
+   after it. The last group and footer each get a separate token so the
+   ordinary gaps between groups stay untouched. */
+.group:last-child { margin-bottom: var(--group-last-gap); }
+
+.group__header {
+  margin: var(--group-header-pad);
+  color: var(--group-header-ink);
+  text-shadow: var(--group-header-shadow);
+  font-size: var(--group-header-size);
+  font-weight: var(--group-header-weight);
+  text-transform: var(--group-header-transform);
+  letter-spacing: var(--group-header-tracking);
+}
+
+/* The card's edge is drawn as a shadow ring rather than a border: a border
+   would change the row heights inside a card that clips to its radius, and
+   `none` as a shadow needs none of the shape a border shorthand does. A ring
+   spread outside the box also rounds with the box, one pixel wider. */
+.group__card {
+  background: var(--group-card-bg);
+  border-radius: var(--group-card-radius);
+  box-shadow: var(--group-card-shadow);
+}
+
+/* The label's size is the theme's, the way the desktop sidebar already has it:
+   rows of different heights carry different type. The count keeps its own
+   token and overrides this one. */
+.row {
+  gap: var(--row-gap);
+  padding: var(--row-pad);
+  font-size: var(--row-size);
+}
+
+/* A row after the first carries its separator in its own top pixels, so a
+   theme can give it padding that centers its contents in what that line
+   leaves. The first row's top edge is the card's. */
+.row + .row { padding: var(--row-pad-ruled); }
+
+/* A separator is one line in a flat theme and two in a beveled one: the rule
+   itself, then a hairline of white directly beneath it, which is what makes the
+   row below read as standing a step proud of the row above. Themes that want
+   the single line hold --row-rule-glow at `none`. */
+.row + .row::before {
+  display: var(--row-rule);
+  left: var(--row-rule-inset);
+  height: var(--row-rule-height);
+  background: var(--row-rule-fill);
+  box-shadow: var(--row-rule-glow);
+}
+
+/* A flat theme washes the row gray and leaves its contents alone; a
+   skeuomorphic one lays a tinted gradient over it, which the label, the count
+   and every glyph on the row have to survive. Four inks rather than one,
+   because at rest the row already draws four: a theme that repaints the row
+   has to say what each becomes, and a flat theme hands each its own resting
+   color back. The star keeps its own: a white star on a blue wash would just
+   read as the wrong star. */
+.row--pressed { background: var(--row-press); }
+
+.row--pressed .row__label { color: var(--row-press-ink); }
+.row--pressed .row__count { color: var(--row-press-count); }
+.row--pressed .row__glyph svg { fill: var(--row-press-glyph); }
+.row--pressed .row__chevron { color: var(--row-press-chevron); }
+.row--pressed .row__glyph--star svg { fill: var(--star); }
+
+/* A repainted row keeps the separator above it but not the white line under
+   that separator: the line is the lit edge of a raised cell, and a held cell
+   is not lit. A flat theme draws no such line, so nothing changes there. */
+.row + .row--pressed::before { box-shadow: none; }
+
+/* Weight on the label alone, so the count beside it keeps the regular face. */
+.row__label { font-weight: var(--row-label-weight); }
+
+.row__glyph {
+  width: var(--row-glyph-box);
+  height: var(--row-glyph-box);
+  background: var(--row-glyph-face);
+  border-radius: var(--row-glyph-radius);
+  box-shadow: var(--row-glyph-shadow);
+}
+
+.row__glyph svg {
+  width: var(--row-glyph-ink);
+  height: var(--row-glyph-ink);
+  fill: var(--row-glyph-fill);
+}
+
+.row__count {
+  color: var(--row-count-ink);
+  font-size: var(--row-count-size);
+}
+
+/* The disclosure chevron is either the SF Symbol in the markup or a shape the
+   theme cuts out of the element's own box. The ink is `color` either way, and
+   the theme says which part carries it: the symbol's path, as its fill, or
+   the box's background, clipped to --row-chevron-clip, with the path left
+   unpainted. A press repaints `color`, so it reaches whichever is showing.
+
+   Its distance from the count is its own, not the row's gap: a chevron sits
+   closer to the value beside it than the value sits to the label. The margin
+   pays back the difference, and is zero when a theme wants the row's gap. */
+.row__chevron {
+  display: var(--row-chevron);
+  width: var(--row-chevron-width);
+  height: var(--row-chevron-height);
+  margin-left: calc(var(--row-chevron-gap) - var(--row-gap));
+  color: var(--row-chevron-ink);
+  fill: var(--row-chevron-fill);
+  background: var(--row-chevron-face);
+  clip-path: var(--row-chevron-clip);
+}
+
+.credits {
+  margin-top: var(--credits-margin-top);
+  position: relative;
+  height: var(--credits-area-height);
+  color: var(--credits-ink);
+  text-shadow: var(--credits-shadow);
+  font-size: var(--credits-size);
+}
+
+.credits__text {
+  position: var(--credits-text-position);
+  top: var(--credits-text-top);
+  right: 16px;
+  left: 16px;
+  transform: var(--credits-text-transform);
+}
+
+/* ------------------------------------------------------------------ grid */
+
+/* The side padding is the theme's, as the list's card inset is: grid.js reads
+   it back as the ceiling on the gap between tiles, so the two stay one
+   decision. */
+.grid {
+  padding-top: var(--grid-pad-top);
+  padding-right: var(--grid-pad-inline);
+  padding-left: var(--grid-pad-inline);
+}
+
+.cell {
+  background: var(--cell-face);
+  border-radius: var(--radius-cell);
+  box-shadow: var(--cell-shadow);
+}
+
+/* A press is either a wash under the mark or a repaint of the whole tile, the
+   same choice a row makes. A repainting theme restates the edge, since an
+   inset shade drawn over the new face would show on it, and inks the mark to
+   match. */
+.cell--pressed {
+  background: var(--cell-press);
+  box-shadow: var(--cell-press-shadow);
+}
+
+/* Written as the ink a reader sees, times 24/20: every symbol is scaled to a
+   20-unit box inside its 24-unit viewBox, so the <svg> always measures a
+   fifth more than the mark in it. See docs/ui-conventions.md. */
+.cell svg {
+  width: calc(var(--cell-ink) * 1.2);
+  height: calc(var(--cell-ink) * 1.2);
+  fill: var(--cell-fill);
+}
+
+.cell--pressed svg { fill: var(--cell-press-fill); }
+
+/* An empty grid -- no favorites, no history, no match -- in whatever form the
+   theme gives the rest of the screen. A flat theme centers a line of gray and
+   a capsule button under it; a grouped one sets the line as a table footer on
+   the ground and the action as a one-row card, where the list would set them.
+   The block can overlay the grid's bottom reserve the way the credit does
+   (--empty-margin-top), so its spacing is measured from the shelf. */
+.empty {
+  margin-top: var(--empty-margin-top);
+  padding: var(--empty-pad);
+}
+
+.empty__title {
+  padding: var(--empty-title-pad);
+  color: var(--empty-ink);
+  text-shadow: var(--empty-shadow);
+  font-size: var(--empty-size);
+}
+
+.empty__action {
+  width: var(--empty-action-width);
+  height: var(--empty-action-height);
+  margin-top: var(--empty-action-gap);
+  padding: var(--empty-action-pad);
+  background: var(--empty-action-face);
+  border-radius: var(--empty-action-radius);
+  box-shadow: var(--empty-action-shadow);
+  color: var(--empty-action-ink);
+  font-size: var(--empty-action-size);
+  font-weight: var(--empty-action-weight);
+}
+
+.empty__action:active {
+  background: var(--empty-action-press);
+  box-shadow: var(--empty-action-press-shadow);
+  color: var(--empty-action-press-ink);
+}
+
+/* ---------------------------------------------------------- detail sheet */
+
+/* The sheet and the strip that carries its material below the viewport are
+   one surface, so both take the same fill -- lifting the sheet past its
+   resting position must not expose the grid through the gap it leaves.
+   Nothing here may change the sheet's height. */
+.modal__panel {
+  background: var(--sheet-fill);
+  background-image: var(--sheet-texture);
+  box-shadow: var(--sheet-shadow);
+}
+
+.modal__panel::after { background: var(--sheet-fill); }
+
+.modal__grabber { background: var(--grabber-fill); }
+
+.modal__close {
+  background: var(--sheet-close-face);
+  border-radius: var(--sheet-close-radius);
+  box-shadow: var(--sheet-close-shadow);
+}
+
+.modal__close svg { fill: var(--sheet-close-ink); }
+
+.preview {
+  background: var(--preview-face);
+  border-radius: var(--preview-radius);
+  box-shadow: var(--preview-shadow);
+}
+
+.preview svg { fill: var(--preview-fill); }
+
+.modal__name {
+  color: var(--sheet-name-ink);
+  font-size: var(--sheet-name-size);
+}
+
+.segmented {
+  gap: var(--segment-gap);
+  padding: var(--segment-track-pad);
+  background: var(--segment-track-face);
+  border-radius: var(--segment-track-radius);
+  box-shadow: var(--segment-track-shadow);
+}
+
+.segmented__option {
+  border-radius: var(--segment-radius);
+  color: var(--segment-ink);
+  text-shadow: var(--segment-ink-shadow);
+  font-size: var(--segment-size);
+}
+
+.segmented__option[aria-pressed="true"] {
+  background: var(--segment-face);
+  color: var(--segment-selected-ink);
+  font-weight: var(--segment-selected-weight);
+  box-shadow: var(--control-shadow);
+}
+
+.btn {
+  border-radius: var(--btn-radius);
+  font-size: var(--btn-size);
+  font-weight: var(--btn-weight);
+}
+
+.btn:active { opacity: var(--btn-fade); }
+
+.btn--icon,
+.btn--star {
+  background: var(--btn-face);
+  box-shadow: var(--btn-shadow);
+  color: var(--btn-ink);
+  text-shadow: var(--btn-ink-shadow);
+}
+
+.btn--icon:active,
+.btn--star:active { background: var(--btn-press); }
+
+.btn--primary {
+  background: var(--btn-primary-face);
+  box-shadow: var(--btn-primary-shadow);
+  color: var(--btn-primary-ink);
+  text-shadow: var(--btn-primary-ink-shadow);
+}
+
+.btn--primary:active { background: var(--btn-primary-press); }
+
+/* Confirmation is carried by color and the label alone -- no element appears
+   or disappears, so the sheet keeps its height. It outranks the press states
+   above it, since a tap is still down when the copy lands. */
+.btn--copied,
+.btn--copied:active {
+  background: var(--btn-copied-face);
+  color: var(--btn-copied-ink);
+}
+
+.modal__hint {
+  color: var(--hint-ink);
+  font-size: var(--hint-size);
+}
+
+.chip {
+  padding: var(--chip-pad);
+  background: var(--chip-face);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
+  color: var(--chip-ink);
+  font-size: var(--chip-size);
+}
+
+/* ----------------------------------------------------------------- alert */
+
+/* The phone's alert is the one surface two mobile themes draw as different
+   objects rather than different colors: a flat card with a full-bleed action
+   row, or a 2012 UIAlertView -- a translucent glass panel with a gloss, a
+   lit ring and a separate push button inside it, over a vignette rather than
+   a flat wash. So every measure the component states is restated here, and
+   the component's own values are what the flat theme declares. */
+
+.alert__scrim {
+  background: var(--alert-scrim);
+  animation: var(--alert-scrim-enter);
+}
+
+/* The way out belongs to the theme as much as the way in, so both halves are
+   restated at the component's specificity. info-dialog.js times the close
+   from the panel's exit animation, whatever duration the theme gives it. */
+.alert--closing .alert__scrim { animation: var(--alert-scrim-exit); }
+.alert--closing .alert__panel { animation: var(--alert-exit); }
+
+/* The panel carries the shadow and the words; the material is a layer under
+   them. A translucent material cannot be painted as the panel's background:
+   the text would take its opacity, and a gloss laid over a translucent body
+   would double up where the two overlap. So ::before draws it -- ring, gloss
+   and body as opaque layers -- and takes the opacity once, as the real asset
+   did. The panel isolates so that layer stays behind its own content. A theme
+   with an opaque card leaves the layer empty and paints --alert-fill. */
+.alert__panel {
+  isolation: isolate;
+  max-width: var(--alert-width);
+  margin: var(--alert-margin);
+  padding: var(--alert-pad);
+  border-radius: var(--alert-radius);
+  background: var(--alert-fill);
+  background-image: var(--alert-texture);
+  box-shadow: var(--alert-shadow);
+  color: var(--alert-ink);
+  animation: var(--alert-enter);
+}
+
+/* The ring is padding, not a border: layouts snap a border to whole device
+   pixels, and a 2pt ring measured to a hundredth would come out a pixel thin
+   or thick depending on the screen. A theme's material paints the ring into
+   the padding (border-box layers) and the face inside it (content-box ones),
+   whose corners the padding rounds for it. */
+.alert__panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  padding: var(--alert-ring-width);
+  border-radius: inherit;
+  background: var(--alert-material);
+  opacity: var(--alert-material-opacity);
+  pointer-events: none;
+}
+
+/* UIAlertView's popup, as UIKit chained it. UIKit's private headers name its
+   three stages -- _growAnimation, then _bubbleAnimationShrink, then
+   _bubbleAnimationNormal, each started from the last one's did-stop callback
+   -- and each is a plain UIView animation, on UIKit's default ease-in-out
+   curve: cubic-bezier(0.42, 0, 0.58, 1), which is CSS's ease-in-out exactly.
+   The values are the ones reverse-engineered from UIKit in 2009 (delackner.com,
+   carried into TSAlertView): grow from 0.6 to 1.1 in 0.2s as the alert's
+   window fades in, shrink to 0.9 in 1/15s, and settle at 1 in 1/7.5s. That is
+   0.4s split 50%, 16.67% and 33.33%.
+
+   A keyframe's timing function governs the interval that begins at it, so
+   each stage eases in and out on its own, exactly as three chained
+   animations do, rather than one curve running across the whole pop. Written
+   here rather than in the theme, since a theme file holds tokens only. */
+@keyframes alert-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+    animation-timing-function: ease-in-out;
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+    animation-timing-function: ease-in-out;
+  }
+  66.6667% {
+    transform: scale(0.9);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.alert__title {
+  margin: var(--alert-title-margin);
+  color: var(--alert-title-ink);
+  text-shadow: var(--alert-title-shadow);
+  font-size: var(--alert-title-size);
+  font-weight: var(--alert-title-weight);
+  line-height: var(--alert-title-leading);
+}
+
+.alert__rows {
+  margin: var(--alert-rows-margin);
+  text-shadow: var(--alert-rows-shadow);
+  font-size: var(--alert-rows-size);
+  line-height: var(--alert-rows-leading);
+}
+
+.alert__section { padding: var(--alert-section-pad); }
+.alert__section + .alert__section { margin-top: var(--alert-section-gap); }
+
+.alert__label { color: var(--alert-label-ink); }
+.alert__value { color: var(--alert-value-ink); }
+
+.alert__note {
+  margin: var(--alert-note-margin);
+  padding-top: var(--alert-note-pad);
+  border-top: var(--alert-rule);
+  color: var(--alert-note-ink);
+  font-size: var(--alert-note-size);
+  line-height: var(--alert-note-leading);
+  text-wrap: var(--alert-note-wrap);
+}
+
+/* The action is either a row across the card's foot, under a hairline, or a
+   push button standing inside the panel with its own ring. Both are the same
+   box: --alert-ok-ring draws all four sides and --alert-ok-rule restates the
+   top, which is all a flat theme draws. */
+.alert__ok {
+  width: var(--alert-ok-width);
+  min-height: var(--alert-ok-height);
+  margin: var(--alert-ok-margin);
+  padding: var(--alert-ok-pad);
+  border: var(--alert-ok-ring);
+  border-top: var(--alert-ok-rule);
+  border-radius: var(--alert-ok-radius);
+  background: var(--alert-ok-face);
+  box-shadow: var(--alert-ok-shadow);
+  color: var(--alert-ok-ink);
+  font-size: var(--alert-ok-size);
+  font-weight: var(--alert-ok-weight);
+  text-shadow: var(--alert-ok-ink-shadow);
+}
+
+.alert__ok:active {
+  background: var(--alert-ok-press);
+  box-shadow: var(--alert-ok-press-shadow);
+}
+
+.alert__ok:focus-visible {
+  border-radius: var(--alert-ok-radius);
+}
+
+/* The alert is the same card at every width, so its hover cue cannot live in
+   the desktop sheet, and a plain :hover would stick after a tap. */
+@media (hover: hover) {
+  .alert__ok:hover {
+    background: var(--alert-ok-press);
+    box-shadow: var(--alert-ok-press-shadow);
+  }
+}
+
+/* The animations above outrank the component's own reduced-motion rule, so
+   they are withdrawn again here. */
+@media (prefers-reduced-motion: reduce) {
+  .alert__panel,
+  .alert__scrim,
+  .alert--closing .alert__panel,
+  .alert--closing .alert__scrim {
+    animation: none;
+  }
+}
+
+/* The developer words view is the alert's card widened; only the parts it
+   adds need a theme's word. */
+.words__name,
+.words__caption,
+.words__none { color: var(--alert-label-ink); }
+
+.words__chip {
+  background: var(--chip-face);
+  border-radius: var(--chip-radius);
+  box-shadow: var(--chip-shadow);
+  color: var(--alert-value-ink);
+}
+
+/* -------------------------------------------------------------- settings */
+
+.settings-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: var(--scrim);
+  animation: fade 0.18s ease-out;
+}
+
+.settings {
+  position: fixed;
+  z-index: 55;
+  left: max(12px, var(--safe-left));
+  right: max(12px, var(--safe-right));
+  bottom: max(12px, var(--safe-bottom));
+  max-width: 420px;
+  max-height: calc(100dvh - var(--safe-top) - var(--safe-bottom) - 24px);
+  margin-inline: auto;
+  padding: 18px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--settings-panel-face);
+  background-image: var(--settings-panel-texture);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--settings-shadow);
+  animation: settings-mobile-in 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes settings-mobile-in {
+  from { opacity: 0; transform: translateY(24px); }
+}
+
+.settings__section + .settings__section { margin-top: 18px; }
+
+.settings__caption {
+  margin: 0 0 8px 4px;
+  color: var(--settings-caption-ink);
+  text-shadow: var(--settings-caption-shadow);
+  font-size: var(--settings-caption-size);
+  font-weight: 400;
+  line-height: 16px;
+  letter-spacing: var(--settings-caption-tracking);
+  text-transform: var(--settings-caption-transform);
+}
+
+.settings__themes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings__theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  background: var(--settings-tile-face);
+  border-radius: var(--settings-tile-radius);
+  box-shadow: var(--settings-tile-shadow);
+  color: var(--settings-tile-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 14px;
+}
+
+.settings__theme svg {
+  width: calc(28px * 1.2);
+  height: calc(28px * 1.2);
+  fill: currentColor;
+}
+
+.settings__theme[aria-pressed="true"] {
+  color: var(--settings-tile-selected-ink);
+  box-shadow: var(--settings-tile-selected-ring);
+}
+
+.settings__appearances {
+  display: flex;
+  gap: var(--segment-gap);
+  padding: var(--segment-track-pad);
+  background: var(--segment-track-face);
+  border-radius: var(--segment-track-radius);
+  box-shadow: var(--segment-track-shadow);
+}
+
+.settings__appearance {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  border-radius: var(--segment-radius);
+  color: var(--segment-ink);
+  text-shadow: var(--segment-ink-shadow);
+  font-size: 13px;
+}
+
+.settings__appearance svg {
+  flex: none;
+  width: calc(14px * 1.2);
+  height: calc(14px * 1.2);
+  fill: currentColor;
+}
+
+.settings__appearance[aria-pressed="true"] {
+  background: var(--segment-face);
+  color: var(--segment-selected-ink);
+  font-weight: var(--segment-selected-weight);
+  box-shadow: var(--segmented-shadow);
+}
+
+.settings__history-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.settings__retention,
+.settings__history-clear {
+  min-width: 0;
+  min-height: 56px;
+  padding: 7px 11px;
+  background: var(--settings-tile-face);
+  border-radius: var(--settings-tile-radius);
+  box-shadow: var(--settings-tile-shadow);
+  color: var(--settings-tile-ink);
+  font-size: 13px;
+  line-height: 16px;
+}
+
+.settings__retention {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2px;
+}
+
+.settings__retention-select {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--tint);
+  font: 600 13px/17px var(--font);
+}
+
+.settings__history-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--danger);
+  text-shadow: var(--settings-done-ink-shadow);
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.settings__history-clear svg {
+  flex: none;
+  width: calc(15px * 1.2);
+  height: calc(15px * 1.2);
+  fill: currentColor;
+}
+
+.settings__history-clear:active { background: var(--settings-done-press); }
+
+.settings__history-clear--cleared {
+  background: var(--green);
+  color: var(--on-tint);
+  text-shadow: none;
+}
+
+.settings__theme:disabled,
+.settings__appearance:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.settings__done {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 18px;
+  background: var(--settings-done-face);
+  border-radius: var(--settings-done-radius);
+  box-shadow: var(--settings-done-shadow);
+  color: var(--settings-done-ink);
+  text-shadow: var(--settings-done-ink-shadow);
+  font-weight: 600;
+}
+
+.settings__done:active { background: var(--settings-done-press); }
+
+@media (orientation: landscape) {
+  .settings {
+    width: min(560px, calc(100vw - var(--safe-left) - var(--safe-right) - 24px));
+    max-width: 560px;
+  }
+
+  .settings__themes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings,
+  .settings-scrim {
+    animation: none;
+  }
+}

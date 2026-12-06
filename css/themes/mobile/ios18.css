@@ -1,0 +1,843 @@
+/* iOS 18 — phone layout, light and dark appearances.
+ *
+ * Both blocks declare the complete token set; do not duplicate component or
+ * orientation rules here. Values are UIKit's semantic system colors.
+ *
+ * The second half of each block is the phone chrome vocabulary that
+ * css/layouts/mobile.css consumes. iOS 18 is a flat theme, so nearly every
+ * material token there is `none` and every ink defers to a semantic color
+ * above it: this is the baseline a skeuomorphic theme departs from, written
+ * out in full rather than left implicit. See docs/themes.md. */
+
+:root[data-layout="mobile"][data-theme="ios18"][data-color-mode="light"] {
+  color-scheme: light;
+
+  --bg: #f2f2f7;
+  --bg-elevated: #f2f2f7;
+  --surface: #ffffff;
+  --surface-elevated: #ffffff;
+  --surface-press: #e5e5ea;
+  --segment-selected: #ffffff;
+  --label: #000000;
+  --label-secondary: rgba(60, 60, 67, 0.6);
+  --label-tertiary: rgba(60, 60, 67, 0.3);
+  --separator: rgba(60, 60, 67, 0.29);
+  --fill-search: rgba(118, 118, 128, 0.12);
+  --fill-segment: rgba(118, 118, 128, 0.16);
+
+  --tint: #007aff;
+  --green: #34c759;
+  --star: #ffcc00;
+  --danger: #d70015;
+  --icon: #1c1c1e;
+  --on-tint: #ffffff;
+
+  --radius-group: 10px;
+  --radius-cell: 12px;
+  --radius-panel: 16px;
+  --radius-alert: 14px;
+
+  --font: var(--font-system);
+  --font-mono: var(--font-monospace);
+
+  --scrim: rgba(0, 0, 0, 0.35);
+  --stack-shadow: rgba(0, 0, 0, 0.13);
+  --stack-overlay: #000000;
+  --control-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --settings-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.06),
+    0 12px 32px rgba(0, 0, 0, 0.16);
+  --segmented-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  --scrollbar: rgba(0, 0, 0, 0.22);
+  --browser-chrome: #f2f2f7;
+  /* What the foot of the screen shows: Safari's bottom toolbar area takes it
+     from .bottom-band. See css/components/system-bars.css. */
+  --browser-foot: var(--bg);
+
+  /* Canvas */
+  --canvas-fill: var(--bg);
+  --canvas-texture: none;
+  --grid-fill: var(--bg);
+  --grid-texture: none;
+
+  /* Navigation bar */
+  --nav-fill: var(--bg);
+  --nav-texture: none;
+  --nav-rule: 0.5px solid var(--separator);
+  --nav-shadow: none;
+  --nav-pushed-rule: var(--nav-rule);
+  --nav-pushed-shadow: none;
+  --searchrow-fill: var(--bg);
+  --searchrow-texture: none;
+  --searchrow-rule: 0.5px solid var(--separator);
+  --searchrow-shadow: none;
+  --nav-pad-top: 8px;
+  --nav-pad-bottom: 8px;
+  --nav-large-rule: 0 solid transparent;
+  --nav-large-pad-top: 20px;
+  --nav-large-pad-bottom: 14px;
+  --nav-title-ink: var(--label);
+  --nav-title-shadow: none;
+  --nav-title-size: 34px;
+  --nav-title-weight: 700;
+  --nav-title-tracking: -0.4px;
+  --nav-subtitle-ink: var(--label-secondary);
+  --nav-subtitle-shadow: none;
+  --nav-subtitle-size: 15px;
+  --nav-subtitle-display: block;
+
+  /* Large-title home header: place Info before Settings at the trailing end. */
+  --nav-title-position: static;
+  --nav-title-events: auto;
+  --nav-title-order: 0;
+  --nav-title-flex: 0 1 auto;
+  --nav-title-align: left;
+  --nav-actions-display: flex;
+  --nav-actions-pull: -8px;
+  --nav-info-order: -1;
+  --nav-info-margin: 0;
+  --nav-settings-order: 1;
+  --nav-settings-margin: 0;
+  --nav-heading-ink: var(--label);
+  --nav-heading-shadow: none;
+  --nav-heading-size: 28px;
+  --nav-heading-weight: 700;
+  --nav-heading-tracking: -0.3px;
+  --nav-heading-align: left;
+  --nav-count-ink: var(--label-secondary);
+  --nav-count-size: 13px;
+  --nav-count-display: block;
+
+  /* Pushed header: Back on its own line, then the category name and its
+     count. The wrapper stays out of the way and the name stays in flow. */
+  --nav-toprow-display: contents;
+  --nav-toprow-columns: none;
+  --nav-toprow-column-gap: 0;
+  --nav-toprow-min-height: 0px;
+  --nav-toprow-rule: 0 solid transparent;
+  --nav-toprow-shadow: none;
+  --nav-toprow-gap: 0;
+  --nav-searchrow-display: contents;
+  --nav-searchrow-pad-top: 7px;
+  --nav-searchrow-pad-bottom: 7px;
+  --nav-searchrow-pad-inline: var(--nav-pad);
+  --nav-titlerow-position: static;
+  --nav-titlerow-inset: auto;
+  --nav-titlerow-align: baseline;
+  --nav-titlerow-justify: flex-start;
+  --nav-titlerow-margin: 0 0 10px;
+  --nav-titlerow-events: auto;
+  --nav-btn-width: 44px;
+  --nav-btn-height: 44px;
+  --nav-btn-ring-width: 0px;
+  --nav-btn-face: none;
+  --nav-btn-ink: var(--tint);
+  --nav-btn-radius: 50%;
+  --nav-btn-shadow: none;
+  --nav-btn-fade: 0.4;
+  --nav-btn-press: none;
+  --nav-btn-glyph-display: block;
+  --nav-btn-glyph: 25px;
+  --nav-btn-glyph-shadow: none;
+  --nav-btn-label-display: none;
+  --nav-btn-label-pad: 0;
+  --nav-btn-label-shadow: none;
+  --nav-btn-label-size: 17px;
+  --nav-btn-label-weight: 400;
+  /* The box is already a finger wide, so the hit pseudo-element lies flat
+     against it and adds nothing. */
+  --nav-btn-hit: 0;
+
+  /* Back button: tinted text, not a control with a face of its own. */
+  --back-height: auto;
+  --back-ring-width: 0px;
+  --back-face: none;
+  --back-ink: var(--tint);
+  --back-ink-shadow: none;
+  --back-margin: 0 0 4px -6px;
+  --back-pad: 4px 6px;
+  --back-radius: 8px;
+  --back-shadow: none;
+  --back-size: 17px;
+  --back-weight: 400;
+  --back-fade: 0.4;
+  --back-press: none;
+  --back-chevron-display: block;
+  --back-chevron-size: 20px;
+  --back-head-display: none;
+  --back-head-reach: 0px;
+  --back-head-width: 0px;
+  --back-head-clip: none;
+  --back-head-face-clip: none;
+  --back-head-ring: none;
+  --back-head-face: none;
+  --back-head-press: none;
+  --back-head-emboss: none;
+
+  /* Search field */
+  --search-face: var(--fill-search);
+  --search-ring-width: 0px;
+  --search-shadow: none;
+  --search-height: 36px;
+  --search-radius: 10px;
+  --search-pad: 0 8px;
+  --search-gap: 6px;
+  --search-size: 17px;
+  --search-ink: var(--label);
+  --search-caret: auto;
+  --search-placeholder: var(--label-secondary);
+  --search-glyph: 17px;
+  --search-glyph-ink: var(--label-secondary);
+  --search-glyph-fill: currentColor;
+  --search-glyph-face: transparent;
+  --search-glyph-clip: none;
+  /* The flat header keeps its search field in place, so it never enters the
+     shelf's editing state; these only complete the vocabulary. */
+  --search-cancel-face: var(--fill-search);
+  --search-cancel-press: var(--fill-search);
+  --search-dim: var(--scrim);
+  --grid-pad-top: 10px;
+
+  /* Category list */
+  --groups-pad-top: 8px;
+  --groups-pad-inline: 16px;
+  --group-gap: 26px;
+  --group-last-gap: var(--group-gap);
+  --group-header-ink: var(--label-secondary);
+  --group-header-shadow: none;
+  --group-header-size: 13px;
+  --group-header-weight: 400;
+  --group-header-transform: uppercase;
+  --group-header-tracking: 0.5px;
+  --group-header-pad: 0 0 7px 16px;
+  --group-card-bg: var(--surface);
+  --group-card-radius: var(--radius-group);
+  --group-card-shadow: none;
+  --row-pad: 11px 14px;
+  --row-pad-ruled: var(--row-pad);
+  --row-gap: 12px;
+  --row-size: 17px;
+  --row-label-weight: 400;
+  --row-rule: block;
+  --row-rule-fill: var(--separator);
+  --row-rule-height: 0.5px;
+  --row-rule-glow: none;
+  --row-rule-inset: 50px;
+  --row-press: var(--surface-press);
+  --row-press-ink: var(--label);
+  --row-press-count: var(--label-secondary);
+  --row-press-glyph: var(--icon);
+  --row-press-chevron: var(--label-tertiary);
+  --row-glyph-box: 28px;
+  --row-glyph-radius: 7px;
+  --row-glyph-face: var(--fill-search);
+  --row-glyph-shadow: none;
+  --row-glyph-ink: 19px;
+  --row-glyph-fill: var(--icon);
+  --row-count-ink: var(--label-secondary);
+  --row-count-size: 16px;
+  --row-chevron: block;
+  --row-chevron-width: 16px;
+  --row-chevron-height: 16px;
+  --row-chevron-gap: var(--row-gap);
+  --row-chevron-ink: var(--label-tertiary);
+  --row-chevron-fill: currentColor;
+  --row-chevron-face: transparent;
+  --row-chevron-clip: none;
+  --credits-size: 13px;
+  --credits-ink: var(--label-secondary);
+  --credits-shadow: none;
+  --credits-margin-top: 0px;
+  --credits-area-height: auto;
+  --credits-text-position: static;
+  --credits-text-top: auto;
+  --credits-text-transform: none;
+
+  /* Grid */
+  --grid-pad-inline: var(--grid-gutter);
+  --cell-face: var(--surface);
+  --cell-shadow: none;
+  --cell-press: var(--surface-press);
+  --cell-press-shadow: none;
+  --cell-press-fill: var(--cell-fill);
+  --cell-ink: 56%;
+  --cell-fill: var(--icon);
+  --empty-margin-top: 0px;
+  --empty-pad: 56px 32px;
+  --empty-title-pad: 0;
+  --empty-ink: var(--label-secondary);
+  --empty-shadow: none;
+  --empty-size: 16px;
+  --empty-action-width: auto;
+  --empty-action-height: auto;
+  --empty-action-gap: 14px;
+  --empty-action-pad: 9px 18px;
+  --empty-action-face: var(--fill-search);
+  --empty-action-ink: var(--tint);
+  --empty-action-radius: 20px;
+  --empty-action-shadow: none;
+  --empty-action-size: var(--empty-size);
+  --empty-action-weight: 400;
+  --empty-action-press: var(--empty-action-face);
+  --empty-action-press-shadow: none;
+  --empty-action-press-ink: var(--empty-action-ink);
+
+  /* Detail sheet */
+  --sheet-fill: var(--bg-elevated);
+  --sheet-texture: none;
+  --sheet-shadow: none;
+  --grabber-fill: var(--label-tertiary);
+  --sheet-close-face: var(--fill-segment);
+  --sheet-close-ink: var(--label-secondary);
+  --sheet-close-radius: 50%;
+  --sheet-close-shadow: none;
+  --preview-face: var(--surface-elevated);
+  --preview-radius: 22px;
+  --preview-shadow: none;
+  --preview-fill: var(--icon);
+  --sheet-name-ink: var(--label);
+  --sheet-name-size: 13px;
+
+  /* Segmented control: the sheet's variant picker and Settings' appearances */
+  --segment-gap: 2px;
+  --segment-track-pad: 2px;
+  --segment-track-face: var(--fill-segment);
+  --segment-track-radius: 9px;
+  --segment-track-shadow: none;
+  --segment-face: var(--segment-selected);
+  --segment-radius: 7px;
+  --segment-ink: var(--label);
+  --segment-ink-shadow: none;
+  --segment-selected-ink: var(--label);
+  --segment-selected-weight: 600;
+  --segment-size: 14px;
+
+  /* Sheet actions. iOS 18 fades a pressed button and leaves its background
+     alone, so every press token holds the button's own face. */
+  --btn-radius: 12px;
+  --btn-size: 16px;
+  --btn-weight: 500;
+  --btn-fade: 0.65;
+  --btn-face: var(--surface-elevated);
+  --btn-ink: var(--label);
+  --btn-ink-shadow: none;
+  --btn-shadow: none;
+  --btn-press: var(--surface-elevated);
+  --btn-primary-face: var(--tint);
+  --btn-primary-ink: var(--on-tint);
+  --btn-primary-ink-shadow: none;
+  --btn-primary-shadow: none;
+  --btn-primary-press: var(--tint);
+  --btn-copied-face: var(--green);
+  --btn-copied-ink: var(--on-tint);
+  --hint-ink: var(--danger);
+  --hint-size: 13px;
+  --chip-face: var(--fill-segment);
+  --chip-ink: var(--label-secondary);
+  --chip-pad: 4px 10px;
+  --chip-radius: 20px;
+  --chip-shadow: none;
+  --chip-size: 12px;
+
+  /* Alert, and the words view built on its card */
+  --alert-fill: var(--surface-elevated);
+  --alert-texture: none;
+  --alert-shadow: none;
+  --alert-ink: var(--label);
+  --alert-title-ink: var(--label);
+  --alert-title-shadow: none;
+  --alert-title-size: 17px;
+  --alert-title-weight: 600;
+  --alert-label-ink: var(--label-secondary);
+  --alert-value-ink: var(--label);
+  --alert-note-ink: var(--label-secondary);
+  --alert-rule: 0.5px solid var(--separator);
+  --alert-ok-face: none;
+  --alert-ok-ink: var(--tint);
+  --alert-ok-ink-shadow: none;
+  --alert-ok-press: var(--surface-press);
+  /* The card's geometry, as the component states it. */
+  --alert-scrim: var(--scrim);
+  --alert-width: 270px;
+  --alert-margin: 0;
+  --alert-pad: 19px 16px 0;
+  --alert-radius: var(--radius-alert);
+  --alert-enter: zoomIn 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  --alert-exit: fadeOut 0.18s ease-in forwards;
+  --alert-scrim-enter: fade 0.18s ease-out;
+  --alert-scrim-exit: fadeOut 0.18s ease-in forwards;
+  --alert-ring-width: 0px;
+  --alert-material: none;
+  --alert-material-opacity: 1;
+  --alert-title-margin: 0 0 8px;
+  --alert-title-leading: normal;
+  --alert-rows-margin: 0 0 18px;
+  --alert-rows-shadow: none;
+  --alert-rows-size: 13px;
+  --alert-rows-leading: 1.5;
+  --alert-section-pad: 0;
+  --alert-section-gap: 10px;
+  --alert-note-margin: 14px 0 0;
+  --alert-note-pad: 11px;
+  --alert-note-size: 11px;
+  --alert-note-leading: 1.45;
+  --alert-note-wrap: balance;
+  --alert-ok-width: calc(100% + 32px);
+  --alert-ok-height: 44px;
+  --alert-ok-pad: 0;
+  --alert-ok-margin: 0 -16px;
+  --alert-ok-ring: 0 solid transparent;
+  --alert-ok-rule: var(--alert-rule);
+  --alert-ok-radius: 0 0 var(--radius-alert) var(--radius-alert);
+  --alert-ok-shadow: none;
+  --alert-ok-press-shadow: none;
+  --alert-ok-size: 17px;
+  --alert-ok-weight: 400;
+
+  /* Settings sheet */
+  --settings-panel-face: var(--surface-elevated);
+  --settings-panel-texture: none;
+  --settings-caption-ink: var(--label-secondary);
+  --settings-caption-shadow: none;
+  --settings-caption-size: 13px;
+  --settings-caption-tracking: 0.5px;
+  --settings-caption-transform: uppercase;
+  --settings-tile-face: var(--bg-elevated);
+  --settings-tile-ink: var(--label);
+  --settings-tile-radius: 12px;
+  --settings-tile-shadow: none;
+  --settings-tile-selected-ink: var(--tint);
+  --settings-tile-selected-ring: inset 0 0 0 2px var(--tint);
+  --settings-done-face: var(--fill-search);
+  --settings-done-ink: var(--tint);
+  --settings-done-ink-shadow: none;
+  --settings-done-press: var(--fill-segment);
+  --settings-done-radius: 12px;
+  --settings-done-shadow: none;
+}
+
+/* Dark is iOS's own dark palette, not an inversion. The screen is true black
+   with #1c1c1e cards, as Settings draws it on an OLED phone. Anything
+   presented over it -- the detail sheet, alerts, the Settings sheet -- takes
+   the elevated levels (#1c1c1e ground, #2c2c2e cards), which is how iOS keeps
+   a sheet distinct from a dimmed black screen when a shadow cannot. Accents
+   are the dark system variants: brighter, so they hold contrast on black.
+
+   The chrome vocabulary below is identical to light because every one of its
+   inks and fills defers to a semantic color that has already changed. That
+   is the point of the flat baseline; a theme with its own materials states
+   different values here per appearance. */
+:root[data-layout="mobile"][data-theme="ios18"][data-color-mode="dark"] {
+  color-scheme: dark;
+
+  --bg: #000000;
+  --bg-elevated: #1c1c1e;
+  --surface: #1c1c1e;
+  --surface-elevated: #2c2c2e;
+  --surface-press: #3a3a3c;
+  --segment-selected: #636366;
+  --label: #ffffff;
+  --label-secondary: rgba(235, 235, 245, 0.6);
+  --label-tertiary: rgba(235, 235, 245, 0.3);
+  --separator: rgba(84, 84, 88, 0.65);
+  --fill-search: rgba(118, 118, 128, 0.24);
+  --fill-segment: rgba(120, 120, 128, 0.32);
+
+  --tint: #0a84ff;
+  --green: #30d158;
+  --star: #ffd60a;
+  --danger: #ff6961;
+  --icon: #f2f2f7;
+  --on-tint: #ffffff;
+
+  --radius-group: 10px;
+  --radius-cell: 12px;
+  --radius-panel: 16px;
+  --radius-alert: 14px;
+
+  --font: var(--font-system);
+  --font-mono: var(--font-monospace);
+
+  --scrim: rgba(0, 0, 0, 0.48);
+  --stack-shadow: rgba(0, 0, 0, 0.5);
+  --stack-overlay: #000000;
+  --control-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  /* Shadows barely register on black, so the floating card also carries a
+     faint light rim, the edge iOS gives its dark popovers. */
+  --settings-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    0 0 0 0.5px rgba(0, 0, 0, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 12px 32px rgba(0, 0, 0, 0.55);
+  --segmented-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --scrollbar: rgba(255, 255, 255, 0.26);
+  --browser-chrome: #000000;
+  /* What the foot of the screen shows: Safari's bottom toolbar area takes it
+     from .bottom-band. See css/components/system-bars.css. */
+  --browser-foot: var(--bg);
+
+  /* Canvas */
+  --canvas-fill: var(--bg);
+  --canvas-texture: none;
+  --grid-fill: var(--bg);
+  --grid-texture: none;
+
+  /* Navigation bar */
+  --nav-fill: var(--bg);
+  --nav-texture: none;
+  --nav-rule: 0.5px solid var(--separator);
+  --nav-shadow: none;
+  --nav-pushed-rule: var(--nav-rule);
+  --nav-pushed-shadow: none;
+  --searchrow-fill: var(--bg);
+  --searchrow-texture: none;
+  --searchrow-rule: 0.5px solid var(--separator);
+  --searchrow-shadow: none;
+  --nav-pad-top: 8px;
+  --nav-pad-bottom: 8px;
+  --nav-large-rule: 0 solid transparent;
+  --nav-large-pad-top: 20px;
+  --nav-large-pad-bottom: 14px;
+  --nav-title-ink: var(--label);
+  --nav-title-shadow: none;
+  --nav-title-size: 34px;
+  --nav-title-weight: 700;
+  --nav-title-tracking: -0.4px;
+  --nav-subtitle-ink: var(--label-secondary);
+  --nav-subtitle-shadow: none;
+  --nav-subtitle-size: 15px;
+  --nav-subtitle-display: block;
+
+  /* Large-title home header: place Info before Settings at the trailing end. */
+  --nav-title-position: static;
+  --nav-title-events: auto;
+  --nav-title-order: 0;
+  --nav-title-flex: 0 1 auto;
+  --nav-title-align: left;
+  --nav-actions-display: flex;
+  --nav-actions-pull: -8px;
+  --nav-info-order: -1;
+  --nav-info-margin: 0;
+  --nav-settings-order: 1;
+  --nav-settings-margin: 0;
+  --nav-heading-ink: var(--label);
+  --nav-heading-shadow: none;
+  --nav-heading-size: 28px;
+  --nav-heading-weight: 700;
+  --nav-heading-tracking: -0.3px;
+  --nav-heading-align: left;
+  --nav-count-ink: var(--label-secondary);
+  --nav-count-size: 13px;
+  --nav-count-display: block;
+
+  /* Pushed header: Back on its own line, then the category name and its
+     count. The wrapper stays out of the way and the name stays in flow. */
+  --nav-toprow-display: contents;
+  --nav-toprow-columns: none;
+  --nav-toprow-column-gap: 0;
+  --nav-toprow-min-height: 0px;
+  --nav-toprow-rule: 0 solid transparent;
+  --nav-toprow-shadow: none;
+  --nav-toprow-gap: 0;
+  --nav-searchrow-display: contents;
+  --nav-searchrow-pad-top: 7px;
+  --nav-searchrow-pad-bottom: 7px;
+  --nav-searchrow-pad-inline: var(--nav-pad);
+  --nav-titlerow-position: static;
+  --nav-titlerow-inset: auto;
+  --nav-titlerow-align: baseline;
+  --nav-titlerow-justify: flex-start;
+  --nav-titlerow-margin: 0 0 10px;
+  --nav-titlerow-events: auto;
+  --nav-btn-width: 44px;
+  --nav-btn-height: 44px;
+  --nav-btn-ring-width: 0px;
+  --nav-btn-face: none;
+  --nav-btn-ink: var(--tint);
+  --nav-btn-radius: 50%;
+  --nav-btn-shadow: none;
+  --nav-btn-fade: 0.4;
+  --nav-btn-press: none;
+  --nav-btn-glyph-display: block;
+  --nav-btn-glyph: 25px;
+  --nav-btn-glyph-shadow: none;
+  --nav-btn-label-display: none;
+  --nav-btn-label-pad: 0;
+  --nav-btn-label-shadow: none;
+  --nav-btn-label-size: 17px;
+  --nav-btn-label-weight: 400;
+  /* The box is already a finger wide, so the hit pseudo-element lies flat
+     against it and adds nothing. */
+  --nav-btn-hit: 0;
+
+  /* Back button */
+  --back-height: auto;
+  --back-ring-width: 0px;
+  --back-face: none;
+  --back-ink: var(--tint);
+  --back-ink-shadow: none;
+  --back-margin: 0 0 4px -6px;
+  --back-pad: 4px 6px;
+  --back-radius: 8px;
+  --back-shadow: none;
+  --back-size: 17px;
+  --back-weight: 400;
+  --back-fade: 0.4;
+  --back-press: none;
+  --back-chevron-display: block;
+  --back-chevron-size: 20px;
+  --back-head-display: none;
+  --back-head-reach: 0px;
+  --back-head-width: 0px;
+  --back-head-clip: none;
+  --back-head-face-clip: none;
+  --back-head-ring: none;
+  --back-head-face: none;
+  --back-head-press: none;
+  --back-head-emboss: none;
+
+  /* Search field */
+  --search-face: var(--fill-search);
+  --search-ring-width: 0px;
+  --search-shadow: none;
+  --search-height: 36px;
+  --search-radius: 10px;
+  --search-pad: 0 8px;
+  --search-gap: 6px;
+  --search-size: 17px;
+  --search-ink: var(--label);
+  --search-caret: auto;
+  --search-placeholder: var(--label-secondary);
+  --search-glyph: 17px;
+  --search-glyph-ink: var(--label-secondary);
+  --search-glyph-fill: currentColor;
+  --search-glyph-face: transparent;
+  --search-glyph-clip: none;
+  /* The flat header keeps its search field in place, so it never enters the
+     shelf's editing state; these only complete the vocabulary. */
+  --search-cancel-face: var(--fill-search);
+  --search-cancel-press: var(--fill-search);
+  --search-dim: var(--scrim);
+  --grid-pad-top: 10px;
+
+  /* Category list */
+  --groups-pad-top: 8px;
+  --groups-pad-inline: 16px;
+  --group-gap: 26px;
+  --group-last-gap: var(--group-gap);
+  --group-header-ink: var(--label-secondary);
+  --group-header-shadow: none;
+  --group-header-size: 13px;
+  --group-header-weight: 400;
+  --group-header-transform: uppercase;
+  --group-header-tracking: 0.5px;
+  --group-header-pad: 0 0 7px 16px;
+  --group-card-bg: var(--surface);
+  --group-card-radius: var(--radius-group);
+  --group-card-shadow: none;
+  --row-pad: 11px 14px;
+  --row-pad-ruled: var(--row-pad);
+  --row-gap: 12px;
+  --row-size: 17px;
+  --row-label-weight: 400;
+  --row-rule: block;
+  --row-rule-fill: var(--separator);
+  --row-rule-height: 0.5px;
+  --row-rule-glow: none;
+  --row-rule-inset: 50px;
+  --row-press: var(--surface-press);
+  --row-press-ink: var(--label);
+  --row-press-count: var(--label-secondary);
+  --row-press-glyph: var(--icon);
+  --row-press-chevron: var(--label-tertiary);
+  --row-glyph-box: 28px;
+  --row-glyph-radius: 7px;
+  --row-glyph-face: var(--fill-search);
+  --row-glyph-shadow: none;
+  --row-glyph-ink: 19px;
+  --row-glyph-fill: var(--icon);
+  --row-count-ink: var(--label-secondary);
+  --row-count-size: 16px;
+  --row-chevron: block;
+  --row-chevron-width: 16px;
+  --row-chevron-height: 16px;
+  --row-chevron-gap: var(--row-gap);
+  --row-chevron-ink: var(--label-tertiary);
+  --row-chevron-fill: currentColor;
+  --row-chevron-face: transparent;
+  --row-chevron-clip: none;
+  --credits-size: 13px;
+  --credits-ink: var(--label-secondary);
+  --credits-shadow: none;
+  --credits-margin-top: 0px;
+  --credits-area-height: auto;
+  --credits-text-position: static;
+  --credits-text-top: auto;
+  --credits-text-transform: none;
+
+  /* Grid */
+  --grid-pad-inline: var(--grid-gutter);
+  --cell-face: var(--surface);
+  --cell-shadow: none;
+  --cell-press: var(--surface-press);
+  --cell-press-shadow: none;
+  --cell-press-fill: var(--cell-fill);
+  --cell-ink: 56%;
+  --cell-fill: var(--icon);
+  --empty-margin-top: 0px;
+  --empty-pad: 56px 32px;
+  --empty-title-pad: 0;
+  --empty-ink: var(--label-secondary);
+  --empty-shadow: none;
+  --empty-size: 16px;
+  --empty-action-width: auto;
+  --empty-action-height: auto;
+  --empty-action-gap: 14px;
+  --empty-action-pad: 9px 18px;
+  --empty-action-face: var(--fill-search);
+  --empty-action-ink: var(--tint);
+  --empty-action-radius: 20px;
+  --empty-action-shadow: none;
+  --empty-action-size: var(--empty-size);
+  --empty-action-weight: 400;
+  --empty-action-press: var(--empty-action-face);
+  --empty-action-press-shadow: none;
+  --empty-action-press-ink: var(--empty-action-ink);
+
+  /* Detail sheet */
+  --sheet-fill: var(--bg-elevated);
+  --sheet-texture: none;
+  --sheet-shadow: none;
+  --grabber-fill: var(--label-tertiary);
+  --sheet-close-face: var(--fill-segment);
+  --sheet-close-ink: var(--label-secondary);
+  --sheet-close-radius: 50%;
+  --sheet-close-shadow: none;
+  --preview-face: var(--surface-elevated);
+  --preview-radius: 22px;
+  --preview-shadow: none;
+  --preview-fill: var(--icon);
+  --sheet-name-ink: var(--label);
+  --sheet-name-size: 13px;
+
+  /* Segmented control */
+  --segment-gap: 2px;
+  --segment-track-pad: 2px;
+  --segment-track-face: var(--fill-segment);
+  --segment-track-radius: 9px;
+  --segment-track-shadow: none;
+  --segment-face: var(--segment-selected);
+  --segment-radius: 7px;
+  --segment-ink: var(--label);
+  --segment-ink-shadow: none;
+  --segment-selected-ink: var(--label);
+  --segment-selected-weight: 600;
+  --segment-size: 14px;
+
+  /* Sheet actions */
+  --btn-radius: 12px;
+  --btn-size: 16px;
+  --btn-weight: 500;
+  --btn-fade: 0.65;
+  --btn-face: var(--surface-elevated);
+  --btn-ink: var(--label);
+  --btn-ink-shadow: none;
+  --btn-shadow: none;
+  --btn-press: var(--surface-elevated);
+  --btn-primary-face: var(--tint);
+  --btn-primary-ink: var(--on-tint);
+  --btn-primary-ink-shadow: none;
+  --btn-primary-shadow: none;
+  --btn-primary-press: var(--tint);
+  --btn-copied-face: var(--green);
+  --btn-copied-ink: var(--on-tint);
+  --hint-ink: var(--danger);
+  --hint-size: 13px;
+  --chip-face: var(--fill-segment);
+  --chip-ink: var(--label-secondary);
+  --chip-pad: 4px 10px;
+  --chip-radius: 20px;
+  --chip-shadow: none;
+  --chip-size: 12px;
+
+  /* Alert, and the words view built on its card */
+  --alert-fill: var(--surface-elevated);
+  --alert-texture: none;
+  --alert-shadow: none;
+  --alert-ink: var(--label);
+  --alert-title-ink: var(--label);
+  --alert-title-shadow: none;
+  --alert-title-size: 17px;
+  --alert-title-weight: 600;
+  --alert-label-ink: var(--label-secondary);
+  --alert-value-ink: var(--label);
+  --alert-note-ink: var(--label-secondary);
+  --alert-rule: 0.5px solid var(--separator);
+  --alert-ok-face: none;
+  --alert-ok-ink: var(--tint);
+  --alert-ok-ink-shadow: none;
+  --alert-ok-press: var(--surface-press);
+  /* The card's geometry, as the component states it. */
+  --alert-scrim: var(--scrim);
+  --alert-width: 270px;
+  --alert-margin: 0;
+  --alert-pad: 19px 16px 0;
+  --alert-radius: var(--radius-alert);
+  --alert-enter: zoomIn 0.2s cubic-bezier(0.32, 0.72, 0, 1);
+  --alert-exit: fadeOut 0.18s ease-in forwards;
+  --alert-scrim-enter: fade 0.18s ease-out;
+  --alert-scrim-exit: fadeOut 0.18s ease-in forwards;
+  --alert-ring-width: 0px;
+  --alert-material: none;
+  --alert-material-opacity: 1;
+  --alert-title-margin: 0 0 8px;
+  --alert-title-leading: normal;
+  --alert-rows-margin: 0 0 18px;
+  --alert-rows-shadow: none;
+  --alert-rows-size: 13px;
+  --alert-rows-leading: 1.5;
+  --alert-section-pad: 0;
+  --alert-section-gap: 10px;
+  --alert-note-margin: 14px 0 0;
+  --alert-note-pad: 11px;
+  --alert-note-size: 11px;
+  --alert-note-leading: 1.45;
+  --alert-note-wrap: balance;
+  --alert-ok-width: calc(100% + 32px);
+  --alert-ok-height: 44px;
+  --alert-ok-pad: 0;
+  --alert-ok-margin: 0 -16px;
+  --alert-ok-ring: 0 solid transparent;
+  --alert-ok-rule: var(--alert-rule);
+  --alert-ok-radius: 0 0 var(--radius-alert) var(--radius-alert);
+  --alert-ok-shadow: none;
+  --alert-ok-press-shadow: none;
+  --alert-ok-size: 17px;
+  --alert-ok-weight: 400;
+
+  /* Settings sheet */
+  --settings-panel-face: var(--surface-elevated);
+  --settings-panel-texture: none;
+  --settings-caption-ink: var(--label-secondary);
+  --settings-caption-shadow: none;
+  --settings-caption-size: 13px;
+  --settings-caption-tracking: 0.5px;
+  --settings-caption-transform: uppercase;
+  --settings-tile-face: var(--bg-elevated);
+  --settings-tile-ink: var(--label);
+  --settings-tile-radius: 12px;
+  --settings-tile-shadow: none;
+  --settings-tile-selected-ink: var(--tint);
+  --settings-tile-selected-ring: inset 0 0 0 2px var(--tint);
+  --settings-done-face: var(--fill-search);
+  --settings-done-ink: var(--tint);
+  --settings-done-ink-shadow: none;
+  --settings-done-press: var(--fill-segment);
+  --settings-done-radius: 12px;
+  --settings-done-shadow: none;
+}
